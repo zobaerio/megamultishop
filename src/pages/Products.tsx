@@ -37,9 +37,14 @@ const SUB_TILE_STYLES = [
   "from-amber-400 to-orange-500",
 ];
 
-function getColumnsForWidth(w: number) {
-  if (w >= 1024) return 4; // lg
-  if (w >= 640) return 3; // sm
+function getColumnsForWidth(_gridWidth: number) {
+  // Owner layout: 6 products per row on desktop (xl, incl. ~1366px
+  // laptops), 5 at lg where the filter sidebar leaves less room,
+  // 3 on small tablets, 2 on phones.
+  const vw = typeof window !== "undefined" ? window.innerWidth : 0;
+  if (vw >= 1280) return 6; // xl desktop
+  if (vw >= 1024) return 5; // lg
+  if (vw >= 640) return 3; // sm
   return 2; // mobile: 2 per row — 3-across at ~101px was too cramped to read
 }
 
@@ -642,7 +647,7 @@ export default function Products() {
           <h2 className="mb-3 font-display text-base font-extrabold text-foreground sm:text-lg">
             সাব-ক্যাটাগরি বেছে নিন
           </h2>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
             {activeGroup.subcategories.map((sub, i) => {
               const count = subCounts.get(sub.slug) || 0;
               const img = (subImagesBySlug.get(sub.slug) || []).find((u) => !failedTileImgs.has(u));
@@ -914,7 +919,7 @@ export default function Products() {
           )}
 
           {loading || (isTyping && filteredProducts.length === 0) ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 gap-3">
               {Array.from({ length: 8 }).map((_, i) => (
                 <ProductSkeleton key={i} />
               ))}

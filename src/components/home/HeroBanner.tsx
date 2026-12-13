@@ -1,8 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import { categories } from "@/data/categories";
-import { useAllProducts } from "@/hooks/useProducts";
+import { useHomepageData } from "@/hooks/useProducts";
 import { PRODUCT_COUNT_LABEL } from "@/lib/siteStats";
 
 /**
@@ -16,23 +15,20 @@ import { PRODUCT_COUNT_LABEL } from "@/lib/siteStats";
 const HERO_PHOTO_GROUPS = ["womens-clothing", "gents-winter", "bag-collection"];
 
 export default function HeroBanner() {
-  const { products } = useAllProducts();
+  const { data } = useHomepageData();
   const [failed, setFailed] = useState<ReadonlySet<string>>(new Set());
 
   // First in-stock real photo per chosen group (with dead-image fallback).
   const photos = useMemo(() => {
     const picked: string[] = [];
     for (const slug of HERO_PHOTO_GROUPS) {
-      const group = categories.find((c) => c.slug === slug);
-      const slugs = new Set([slug, ...(group?.subcategories || []).map((s) => s.slug)]);
-      const candidates = products
-        .filter((p) => p.stock > 0 && slugs.has(p.category) && p.images?.[0])
-        .map((p) => p.images[0]);
-      const img = candidates.find((c) => !failed.has(c) && !picked.includes(c));
+      const img = (data.hero[slug] || []).find(
+        (candidate) => !failed.has(candidate) && !picked.includes(candidate)
+      );
       if (img) picked.push(img);
     }
     return picked;
-  }, [products, failed]);
+  }, [data.hero, failed]);
 
   const markFailed = (img: string) =>
     setFailed((prev) => {
@@ -90,6 +86,8 @@ export default function HeroBanner() {
                     src={photos[0]}
                     alt="Mega Multi Shop কালেকশন"
                     loading="eager"
+                    fetchPriority="high"
+                    decoding="async"
                     onError={() => markFailed(photos[0])}
                     className="h-full w-full object-cover"
                   />
@@ -105,6 +103,7 @@ export default function HeroBanner() {
                       src={photos[1]}
                       alt=""
                       loading="eager"
+                      decoding="async"
                       onError={() => markFailed(photos[1])}
                       className="h-full w-full object-cover"
                     />
@@ -118,6 +117,7 @@ export default function HeroBanner() {
                       src={photos[2]}
                       alt=""
                       loading="lazy"
+                      decoding="async"
                       onError={() => markFailed(photos[2])}
                       className="h-full w-full object-cover"
                     />

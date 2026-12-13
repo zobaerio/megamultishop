@@ -75,6 +75,7 @@ export default function ProductCard({ product, isWishlisted, onToggleWishlist }:
             src={product.images[0]}
             alt={product.name}
             loading="lazy"
+            decoding="async"
             onError={() => setImgError(true)}
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
           />

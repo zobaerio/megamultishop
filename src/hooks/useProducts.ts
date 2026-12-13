@@ -120,6 +120,104 @@ export function useAllProducts() {
   return { products: data || [], loading: isLoading };
 }
 
+export interface HomepageCategoryData {
+  count: number;
+  images: string[];
+}
+
+export interface HomepageData {
+  totalProducts: number;
+  categories: Record<string, HomepageCategoryData>;
+  popular: Product[];
+  deals: Product[];
+  hero: Record<string, string[]>;
+  winter: {
+    maxDiscountPct: number;
+    image: string | null;
+  };
+}
+
+const EMPTY_HOMEPAGE_DATA: HomepageData = {
+  totalProducts: 0,
+  categories: {},
+  popular: [],
+  deals: [],
+  hero: {},
+  winter: { maxDiscountPct: 0, image: null },
+};
+
+/**
+ * Homepage-only data: one homepage_data() RPC (~10 KB on the wire)
+ * instead of downloading the full 9,521-product catalogue before the
+ * hero/categories/rails can render. The shop page keeps useAllProducts
+ * for its client-side filtering. On RPC error this resolves to empty
+ * data so sections degrade to skeletons/placeholders — it must never
+ * fall back to fetching every product.
+ */
+export function useHomepageData() {
+  const { data, isLoading } = useQuery({
+    queryKey: ["homepage-data"],
+    queryFn: async (): Promise<HomepageData> => {
+      const { data, error } = await (supabase as any).rpc("homepage_data");
+      if (error || !data) return EMPTY_HOMEPAGE_DATA;
+
+      const categories: Record<string, HomepageCategoryData> = {};
+      for (const [slug, value] of Object.entries<any>(data.categories || {})) {
+        categories[slug] = {
+          count: Number(value?.count) || 0,
+          images: Array.isArray(value?.images)
+            ? value.images.filter((u: unknown) => typeof u === "string" && u).map(fixImageUrl)
+            : [],
+        };
+      }
+
+      const hero: Record<string, string[]> = {};
+      for (const [slug, value] of Object.entries<any>(data.hero || {})) {
+        hero[slug] = Array.isArray(value)
+          ? value.filter((u: unknown) => typeof u === "string" && u).map(fixImageUrl)
+          : [];
+      }
+
+      return {
+        totalProducts: Number(data.total_products) || 0,
+        categories,
+        popular: Array.isArray(data.popular) ? data.popular.map(mapDbProduct) : [],
+        deals: Array.isArray(data.deals) ? data.deals.map(mapDbProduct) : [],
+        hero,
+        winter: {
+          maxDiscountPct: Number(data.winter?.max_discount_pct) || 0,
+          image: data.winter?.image ? fixImageUrl(data.winter.image) : null,
+        },
+      };
+    },
+    staleTime: 10 * 60 * 1000,
+    gcTime: 30 * 60 * 1000,
+  });
+  return { data: data || EMPTY_HOMEPAGE_DATA, loading: isLoading };
+}
+
+/** Recently-viewed rail: fetch only the stored product IDs. */
+export function useProductsByIds(ids: string[]) {
+  const { data, isLoading } = useQuery({
+    queryKey: ["products", "by-ids", ids],
+    queryFn: async () => {
+      if (ids.length === 0) return [];
+      const { data, error } = await supabase
+        .from("products")
+        .select(LIST_COLUMNS as typeof LIST_COLUMNS)
+        .in("id", ids);
+      if (error || !data) return [];
+      const byId = new Map(data.map((p: any) => [p.id, mapDbProduct(p)]));
+      return ids
+        .map((id) => byId.get(id))
+        .filter((p): p is Product => !!p);
+    },
+    enabled: ids.length > 0,
+    staleTime: 5 * 60 * 1000,
+  });
+  return { products: data || [], loading: ids.length > 0 && isLoading };
+}
+
 export function useFeaturedProducts(limit = 12) {
   const { data, isLoading } = useQuery({
     queryKey: ["products", "featured", limit],

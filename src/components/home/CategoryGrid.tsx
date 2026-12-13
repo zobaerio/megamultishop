@@ -1,8 +1,8 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { categories } from "@/data/categories";
-import { useAllProducts } from "@/hooks/useProducts";
+import { useHomepageData } from "@/hooks/useProducts";
 import { PRODUCT_COUNT_FLOOR } from "@/lib/siteStats";
 
 /**
@@ -12,34 +12,22 @@ import { PRODUCT_COUNT_FLOOR } from "@/lib/siteStats";
  * pages are unchanged. Counts are live from the catalogue.
  */
 export default function CategoryGrid() {
-  const { products } = useAllProducts();
-  const liveReady = products.length > 0;
+  const { data } = useHomepageData();
+  const liveReady = data.totalProducts > 0;
   const [failedImgs, setFailedImgs] = useState<ReadonlySet<string>>(new Set());
 
   const countFor = (slug: string, subs?: { slug: string }[]) => {
     if (!liveReady) return undefined;
-    const slugs = new Set([slug, ...(subs || []).map((s) => s.slug)]);
-    return products.reduce((n, p) => (slugs.has(p.category) ? n + 1 : n), 0);
+    return [slug, ...(subs || []).map((s) => s.slug)].reduce(
+      (n, s) => n + (data.categories[s]?.count || 0),
+      0
+    );
   };
-  const totalLive = liveReady ? products.length : PRODUCT_COUNT_FLOOR;
-
-  const imagesBySlug = useMemo(() => {
-    const m = new Map<string, string[]>();
-    for (const p of products) {
-      const img = p.images?.[0];
-      if (!img) continue;
-      const arr = m.get(p.category) || [];
-      if (arr.length < 3 && !arr.includes(img)) {
-        arr.push(img);
-        m.set(p.category, arr);
-      }
-    }
-    return m;
-  }, [products]);
+  const totalLive = liveReady ? data.totalProducts : PRODUCT_COUNT_FLOOR;
 
   const imageFor = (slug: string, subs?: { slug: string }[]) => {
     for (const s of [slug, ...(subs || []).map((x) => x.slug)]) {
-      for (const img of imagesBySlug.get(s) || []) {
+      for (const img of data.categories[s]?.images || []) {
         if (!failedImgs.has(img)) return img;
       }
     }
@@ -85,6 +73,7 @@ export default function CategoryGrid() {
                     src={img}
                     alt={cat.name}
                     loading="lazy"
+                    decoding="async"
                     onError={() =>
                       setFailedImgs((prev) => {
                         const next = new Set(prev);

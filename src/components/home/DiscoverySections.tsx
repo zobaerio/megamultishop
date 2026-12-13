@@ -1,44 +1,31 @@
 import { useMemo } from "react";
 import ProductRail from "./ProductRail";
-import { useAllProducts } from "@/hooks/useProducts";
+import { useHomepageData, useProductsByIds } from "@/hooks/useProducts";
 import type { Product } from "@/types";
 
 /**
  * Homepage curated rails (2026-12-12 redesign): জনপ্রিয় প্রোডাক্ট and
- * আজকের সেরা ডিল — computed from the live catalogue. No sales ledger
- * exists yet, so "popular" ranks by review count + rating (honest
- * proxy, no invented sales numbers); deals rank by real discount %.
+ * আজকের সেরা ডিল — candidates come from the homepage_data() RPC
+ * (review/rating-ranked and real-discount-ranked, 30 each) instead of
+ * downloading the full catalogue. No sales ledger exists yet, so
+ * "popular" remains the honest review proxy; deals rank by real
+ * discount %. Client dedupes duplicate SKUs and shows 12 (two full
+ * desktop rows of 6).
  */
+function dedupe(list: Product[]) {
+  const seen = new Set<string>();
+  return list.filter((p) => {
+    const key = p.name.toLowerCase().replace(/[-\s]\d+$/, "").trim();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
 function useRails() {
-  const { products, loading } = useAllProducts();
-
-  const { popular, todaysDeals } = useMemo(() => {
-    const inStock = products.filter((p) => p.stock > 0);
-    const byReviews = [...inStock].sort(
-      (a, b) => b.reviewCount - a.reviewCount || b.rating - a.rating
-    );
-    const discountPct = (p: Product) =>
-      p.discountPrice && p.discountPrice < p.price ? (p.price - p.discountPrice) / p.price : 0;
-    const deals = inStock
-      .filter((p) => discountPct(p) > 0)
-      .sort((a, b) => discountPct(b) - discountPct(a));
-    // Catalogue holds duplicate SKUs under near-identical names —
-    // dedupe so a rail never shows the same product twice.
-    const dedupe = (list: Product[]) => {
-      const seen = new Set<string>();
-      return list.filter((p) => {
-        const key = p.name.toLowerCase().replace(/[-\s]\d+$/, "").trim();
-        if (seen.has(key)) return false;
-        seen.add(key);
-        return true;
-      });
-    };
-    return {
-      popular: dedupe(byReviews).slice(0, 10),
-      todaysDeals: dedupe(deals).slice(0, 10),
-    };
-  }, [products]);
-
+  const { data, loading } = useHomepageData();
+  const popular = useMemo(() => dedupe(data.popular).slice(0, 12), [data.popular]);
+  const todaysDeals = useMemo(() => dedupe(data.deals).slice(0, 12), [data.deals]);
   return { popular, todaysDeals, loading };
 }
 
@@ -78,22 +65,19 @@ export default function DiscoverySections() {
 }
 
 export function RecentlyViewedRail() {
-  const { products, loading } = useAllProducts();
-  const recent = useMemo(() => {
-    let ids: string[] = [];
+  const ids = useMemo<string[]>(() => {
     try {
-      ids = JSON.parse(localStorage.getItem("mms_recently_viewed") || "[]");
+      const parsed = JSON.parse(localStorage.getItem("mms_recently_viewed") || "[]");
+      return Array.isArray(parsed)
+        ? parsed.filter((id): id is string => typeof id === "string").slice(0, 12)
+        : [];
     } catch {
-      ids = [];
+      return [];
     }
-    const byId = new Map(products.map((p) => [p.id, p]));
-    return ids
-      .map((id) => byId.get(id))
-      .filter((p): p is Product => !!p)
-      .slice(0, 10);
-  }, [products]);
+  }, []);
+  const { products: recent, loading } = useProductsByIds(ids);
 
-  if (!loading && recent.length === 0) return null;
+  if (ids.length === 0 || (!loading && recent.length === 0)) return null;
   return (
     <ProductRail
       eyebrow="Recently Viewed"

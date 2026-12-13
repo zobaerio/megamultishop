@@ -1,37 +1,18 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Store } from "lucide-react";
-import { categories } from "@/data/categories";
-import { useAllProducts } from "@/hooks/useProducts";
+import { useHomepageData } from "@/hooks/useProducts";
 
 /**
  * Two soft promo banners (2026-12-12 redesign): winter collection
  * (real category, real photo, discount claim computed from live data)
  * and the reseller programme. Stacked on mobile, side by side on desktop.
  */
-const WINTER_GROUPS = ["gents-winter", "ladies-winter", "kids-winter"];
-
 export default function PromoBanners() {
-  const { products } = useAllProducts();
+  const { data } = useHomepageData();
   const [imgFailed, setImgFailed] = useState(false);
-
-  const { winterPhoto, maxDiscount } = useMemo(() => {
-    const slugs = new Set<string>();
-    for (const slug of WINTER_GROUPS) {
-      slugs.add(slug);
-      const group = categories.find((c) => c.slug === slug);
-      for (const s of group?.subcategories || []) slugs.add(s.slug);
-    }
-    const winter = products.filter((p) => p.stock > 0 && slugs.has(p.category));
-    const photo = winter.find((p) => p.images?.[0])?.images[0];
-    let max = 0;
-    for (const p of winter) {
-      if (p.discountPrice && p.discountPrice < p.price) {
-        max = Math.max(max, Math.round(((p.price - p.discountPrice) / p.price) * 100));
-      }
-    }
-    return { winterPhoto: photo, maxDiscount: max };
-  }, [products]);
+  const winterPhoto = data.winter.image || undefined;
+  const maxDiscount = data.winter.maxDiscountPct;
 
   return (
     <section className="container py-2 sm:py-4">
@@ -61,6 +42,7 @@ export default function PromoBanners() {
               src={winterPhoto}
               alt="শীতের কালেকশন"
               loading="lazy"
+              decoding="async"
               onError={() => setImgFailed(true)}
               className="absolute inset-y-0 right-0 h-full w-[46%] object-cover [mask-image:linear-gradient(to_left,black_72%,transparent)]"
             />
