@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { categories } from "@/data/categories";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
@@ -45,6 +45,24 @@ export default function AdminDashboard() {
   const navigate = useNavigate();
   const { user, isAdmin, loading, rolesLoaded, signOut } = useAuth();
   const [activeTab, setActiveTab] = useState<Tab>("dashboard");
+  const [pendingResellerCount, setPendingResellerCount] = useState(0);
+
+  // Pending reseller applications must be impossible to miss: the count
+  // rides on the Resellers tab itself, refreshed on mount and on every
+  // tab switch (so approving/rejecting inside the tab clears the badge
+  // as soon as the admin moves on — ResellersTab also reports live
+  // changes up via onPendingCountChange).
+  const loadPendingResellerCount = useCallback(async () => {
+    const { count } = await supabase
+      .from("reseller_registrations")
+      .select("id", { count: "exact", head: true })
+      .in("status", ["pending", "under_review"]);
+    setPendingResellerCount(count ?? 0);
+  }, []);
+
+  useEffect(() => {
+    if (user && isAdmin) loadPendingResellerCount();
+  }, [user, isAdmin, activeTab, loadPendingResellerCount]);
 
   useEffect(() => {
     if (!loading && rolesLoaded && (!user || !isAdmin)) {
@@ -108,12 +126,12 @@ export default function AdminDashboard() {
               <LogOut className="w-4 h-4" /> Logout
             </button>
           </div>
-          <nav className="flex items-center gap-1 overflow-x-auto px-3 pb-2">
+          <nav className="flex items-center gap-1 overflow-x-auto px-3 pt-2 pb-2">
             {tabs.map((tab) => (
               <div key={tab.id} className="flex items-center gap-1">
                 <button
                   onClick={() => setActiveTab(tab.id)}
-                  className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
+                  className={`relative flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
                     activeTab === tab.id
                       ? "bg-primary text-primary-foreground"
                       : "text-muted-foreground hover:text-foreground hover:bg-muted"
@@ -121,6 +139,14 @@ export default function AdminDashboard() {
                 >
                   <tab.icon className="w-4 h-4" />
                   {tab.label}
+                  {tab.id === "resellers" && pendingResellerCount > 0 && (
+                    <span
+                      aria-label={`${pendingResellerCount}টি রিসেলার আবেদন অপেক্ষমাণ`}
+                      className="absolute -top-2 -right-2 z-10 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-[11px] font-bold leading-none text-destructive-foreground shadow-sm ring-2 ring-card"
+                    >
+                      {pendingResellerCount}
+                    </span>
+                  )}
                 </button>
                 {tab.id === "payments" && <LivePaymentStat onClick={() => setActiveTab("payments")} />}
               </div>
@@ -143,7 +169,9 @@ export default function AdminDashboard() {
           {activeTab === "pos" && <PosTab />}
 
           {activeTab === "banners" && <BannersTab />}
-          {activeTab === "resellers" && <ResellersTab />}
+          {activeTab === "resellers" && (
+            <ResellersTab onPendingCountChange={setPendingResellerCount} />
+          )}
           {activeTab === "notifications" && <NotificationsTab />}
           {activeTab === "reviews" && <ReviewsModerationTab />}
           {activeTab === "support" && <SupportTicketsTab />}
@@ -1442,8 +1470,9 @@ type ResellerSummary = {
   balance: number;
 };
 
-function ResellersTab() {
+function ResellersTab({ onPendingCountChange }: { onPendingCountChange?: (count: number) => void }) {
   const [registrations, setRegistrations] = useState<any[]>([]);
+  const [registrationsLoaded, setRegistrationsLoaded] = useState(false);
   const [withdrawals, setWithdrawals] = useState<any[]>([]);
   const [credits, setCredits] = useState<any[]>([]);
   const [summaries, setSummaries] = useState<ResellerSummary[]>([]);
@@ -1455,13 +1484,30 @@ function ResellersTab() {
   const [auditLogs, setAuditLogs] = useState<any[]>([]);
   const [expandedAudit, setExpandedAudit] = useState<string | null>(null);
   const { user } = useAuth();
+  // First-load default: when applications are waiting, open straight on
+  // Registrations instead of burying them behind the Centre sub-tab.
+  // Once the admin clicks any sub-tab, never override their choice.
+  const subTabChosenByUser = useRef(false);
+  const initialSubTabDecided = useRef(false);
+  const selectSubTab = useCallback((subTab: "centre" | "registrations" | "withdrawals" | "credits" | "sales") => {
+    subTabChosenByUser.current = true;
+    setActiveSubTab(subTab);
+  }, []);
 
   // Add-credit form
   const [creditForm, setCreditForm] = useState({ reseller_id: "", amount: "", note: "" });
 
   const fetchRegistrations = useCallback(async () => {
     const { data } = await supabase.from("reseller_registrations").select("*").order("created_at", { ascending: false });
-    if (data) setRegistrations(data);
+    if (data) {
+      setRegistrations(data);
+      setRegistrationsLoaded(true);
+      if (!initialSubTabDecided.current) {
+        initialSubTabDecided.current = true;
+        const waiting = data.some((r: any) => r.status === "pending" || r.status === "under_review");
+        if (waiting && !subTabChosenByUser.current) setActiveSubTab("registrations");
+      }
+    }
   }, []);
 
   const fetchWithdrawals = useCallback(async () => {
@@ -1655,6 +1701,16 @@ function ResellersTab() {
     toast.success("Credit removed");
   };
 
+  const pendingCount = registrations.filter(
+    (r) => r.status === "pending" || r.status === "under_review"
+  ).length;
+
+  // Keep the Resellers tab badge in sync while this tab is open
+  // (realtime refetches above update `registrations` on any change).
+  useEffect(() => {
+    if (registrationsLoaded) onPendingCountChange?.(pendingCount);
+  }, [registrationsLoaded, pendingCount, onPendingCountChange]);
+
   const statusColors: Record<string, string> = {
     pending: "bg-warning/10 text-warning",
     approved: "bg-success/10 text-success",
@@ -1671,26 +1727,50 @@ function ResellersTab() {
 
   return (
     <div>
+      {pendingCount > 0 && (
+        <div
+          role="alert"
+          className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3"
+        >
+          <p className="text-sm font-semibold text-foreground">
+            ⚠️ {pendingCount.toLocaleString("bn-BD")}টি রিসেলার আবেদন অনুমোদনের অপেক্ষায় আছে
+          </p>
+          <button
+            onClick={() => selectSubTab("registrations")}
+            className="ml-auto rounded-lg bg-destructive px-3 py-2 text-sm font-semibold text-destructive-foreground transition-opacity hover:opacity-90"
+          >
+            আবেদন দেখুন
+          </button>
+        </div>
+      )}
       <div className="flex gap-2 mb-4 flex-wrap">
-        <button onClick={() => setActiveSubTab("centre")}
+        <button onClick={() => selectSubTab("centre")}
           className={`px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors ${activeSubTab === "centre" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:text-foreground"}`}>
           রিসেলার সেন্টার
         </button>
-        <button onClick={() => setActiveSubTab("sales")}
+        <button onClick={() => selectSubTab("sales")}
           className={`px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors ${activeSubTab === "sales" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:text-foreground"}`}>
           Sales ({summaries.length})
         </button>
-        <button onClick={() => setActiveSubTab("credits")}
+        <button onClick={() => selectSubTab("credits")}
           className={`px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors ${activeSubTab === "credits" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:text-foreground"}`}>
           Add Money ({credits.length})
         </button>
-        <button onClick={() => setActiveSubTab("withdrawals")}
+        <button onClick={() => selectSubTab("withdrawals")}
           className={`px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors ${activeSubTab === "withdrawals" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:text-foreground"}`}>
           Withdrawals ({withdrawals.length})
         </button>
-        <button onClick={() => setActiveSubTab("registrations")}
-          className={`px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors ${activeSubTab === "registrations" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:text-foreground"}`}>
+        <button onClick={() => selectSubTab("registrations")}
+          className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors ${activeSubTab === "registrations" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:text-foreground"}`}>
           Registrations ({registrations.length})
+          {pendingCount > 0 && (
+            <span
+              aria-label={`${pendingCount}টি আবেদন অপেক্ষমাণ`}
+              className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-[11px] font-bold leading-none text-destructive-foreground"
+            >
+              {pendingCount}
+            </span>
+          )}
         </button>
       </div>
 
