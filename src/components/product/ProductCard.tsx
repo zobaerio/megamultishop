@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ShoppingCart, Star, Heart, Package, ExternalLink, Eye, ArrowLeftRight } from "lucide-react";
 import { Product } from "@/types";
 import { useCart } from "@/context/CartContext";
@@ -25,8 +25,19 @@ export default function ProductCard({ product, isWishlisted, onToggleWishlist }:
   const { addToCart } = useCart();
   const { display, isConverted } = useCurrency();
   const { toggleCompare, isInCompare } = useCompare();
-  const [imgError, setImgError] = useState(false);
+  const [imgIndex, setImgIndex] = useState(0);
+  const [imgLoaded, setImgLoaded] = useState(false);
   const [quickViewOpen, setQuickViewOpen] = useState(false);
+
+  // Reset the photo fallback chain when the card is reused for another
+  // product (lists recycle component instances).
+  useEffect(() => {
+    setImgIndex(0);
+    setImgLoaded(false);
+  }, [product.id]);
+
+  const cardImages = (product.images || []).filter(Boolean);
+  const cardImage = cardImages[imgIndex];
   const inCompare = isInCompare(product.id);
   const discount = product.discountPrice
     ? Math.round(((product.price - product.discountPrice) / product.price) * 100)
@@ -70,15 +81,32 @@ export default function ProductCard({ product, isWishlisted, onToggleWishlist }:
       className="group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-hover"
     >
       <div className="relative aspect-square overflow-hidden bg-muted">
-        {product.images && product.images.length > 0 && product.images[0] && !imgError ? (
-          <img
-            src={product.images[0]}
-            alt={product.name}
-            loading="lazy"
-            decoding="async"
-            onError={() => setImgError(true)}
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
-          />
+        {cardImage ? (
+          <>
+            {!imgLoaded && (
+              <div className="absolute inset-0 animate-pulse bg-gradient-to-br from-muted via-muted/60 to-muted" aria-hidden />
+            )}
+            <img
+              key={cardImage}
+              ref={(el) => {
+                if (el?.complete && el.naturalWidth > 0) setImgLoaded(true);
+              }}
+              src={cardImage}
+              alt={product.name}
+              loading="lazy"
+              decoding="async"
+              onLoad={() => setImgLoaded(true)}
+              onError={() => {
+                // Try the next photo in the gallery before giving up
+                // to the placeholder (dead first image, alive rest).
+                setImgLoaded(false);
+                setImgIndex((i) => i + 1);
+              }}
+              className={`h-full w-full object-cover transition duration-500 group-hover:scale-110 ${
+                imgLoaded ? "opacity-100" : "opacity-0"
+              }`}
+            />
+          </>
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-primary/10 via-muted to-muted/60 p-4 text-muted-foreground">
             <Package className="mb-2 h-10 w-10 opacity-40" />
