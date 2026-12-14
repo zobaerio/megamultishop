@@ -433,7 +433,7 @@ export default function ResellerDashboard() {
                       {unreadCount > 0 && (
                         <button onClick={() => void markAllAsRead()} className="text-xs font-medium text-orange-600 hover:underline">সব পড়া হয়েছে</button>
                       )}
-                      <button onClick={() => setShowNotifications(false)} aria-label="বন্ধ করুন"
+                      <button onClick={() => setShowNotifications(false)} aria-label="নোটিফিকেশন বন্ধ করুন"
                         className="rounded-lg p-1.5 text-muted-foreground hover:bg-orange-50 hover:text-foreground">
                         <X className="h-4 w-4" />
                       </button>
