@@ -43,13 +43,14 @@ export default function ProductSubmission({ userId }: { userId: string }) {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
-    if (file.size > 3 * 1024 * 1024) return toast.error("ছবি ৩MB-এর কম হতে হবে");
+    if (!file.type.startsWith("image/")) return toast.error("শুধু ছবির ফাইল আপলোড করা যাবে");
+    if (file.size > 5 * 1024 * 1024) return toast.error("ছবি ৫MB-এর কম হতে হবে");
     setUploading(true);
     const path = `submissions/${userId}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.\-_]/g, "_")}`;
     const { error } = await supabase.storage.from("product-images").upload(path, file, { upsert: false });
     setUploading(false);
     if (error) {
-      toast.error("ছবি আপলোড হয়নি — নিচে ছবির লিংক (URL) বসিয়ে দিন");
+      toast.error(`ছবি আপলোড হয়নি: ${error.message}`);
       return;
     }
     const { data } = supabase.storage.from("product-images").getPublicUrl(path);

@@ -54,15 +54,29 @@ export default function ResellerSettings({
 
   useEffect(() => { load(); }, [load]);
 
+  const [uploading, setUploading] = useState<"avatar" | "banner" | null>(null);
+
   const uploadImage = async (file: File, kind: "avatar" | "banner") => {
-    if (file.size > 3 * 1024 * 1024) return toast.error("ছবি ৩MB-এর কম হতে হবে");
+    if (!file.type.startsWith("image/")) return toast.error("শুধু ছবির ফাইল আপলোড করা যাবে");
+    if (file.size > 5 * 1024 * 1024) return toast.error("ছবি ৫MB-এর কম হতে হবে");
+    setUploading(kind);
     const path = `${kind}s/${userId}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.\-_]/g, "_")}`;
-    const { error } = await supabase.storage.from("product-images").upload(path, file, { upsert: false });
-    if (error) return toast.error("ছবি আপলোড হয়নি — নিচে ছবির লিংক (URL) বসিয়ে দিন");
+    const { error } = await supabase.storage.from("product-images").upload(path, file, { upsert: false, contentType: file.type });
+    if (error) {
+      setUploading(null);
+      return toast.error(`ছবি আপলোড হয়নি: ${error.message}`);
+    }
     const { data } = supabase.storage.from("product-images").getPublicUrl(path);
-    if (kind === "avatar") setPersonal((f) => ({ ...f, avatar_url: data.publicUrl }));
-    else setShop((f) => ({ ...f, banner_url: data.publicUrl }));
-    toast.success("ছবি আপলোড হয়েছে — সেভ করতে ভুলবেন না");
+    const url = `${data.publicUrl}?v=${Date.now()}`;
+    if (kind === "avatar") setPersonal((f) => ({ ...f, avatar_url: url }));
+    else setShop((f) => ({ ...f, banner_url: url }));
+    // Persist immediately so the picture is set even without pressing Save.
+    const col = kind === "avatar" ? "avatar_url" : "banner_url";
+    const { error: saveError } = await db.from("profiles").update({ [col]: url }).eq("user_id", userId);
+    setUploading(null);
+    if (saveError) return toast.error(`ছবি আপলোড হয়েছে কিন্তু সেভ হয়নি: ${saveError.message} — সেভ বাটনে চাপ দিন`);
+    toast.success(kind === "avatar" ? "প্রোফাইল ছবি বসানো হয়েছে" : "ব্যানার ছবি বসানো হয়েছে");
+    onSaved?.();
   };
 
   const savePersonal = async () => {
@@ -151,8 +165,9 @@ export default function ResellerSettings({
             : <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-500 to-rose-500 text-xl font-bold text-white">
                 {(personal.full_name || "?").slice(0, 1)}
               </span>}
-          <label className={`${ghostBtnCls} cursor-pointer`}>
-            <ImagePlus className="h-4 w-4" /> প্রোফাইল ছবি আপলোড
+          <label className={`${ghostBtnCls} cursor-pointer ${uploading === "avatar" ? "pointer-events-none opacity-60" : ""}`}>
+            {uploading === "avatar" ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImagePlus className="h-4 w-4" />}
+            {uploading === "avatar" ? "আপলোড হচ্ছে…" : "প্রোফাইল ছবি আপলোড"}
             <input type="file" accept="image/*" className="hidden"
               onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) uploadImage(f, "avatar"); }} />
           </label>
