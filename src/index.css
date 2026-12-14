@@ -232,3 +232,98 @@
     transform: none !important;
   }
 }
+
+/* ── Admin premium polish (owner request 2026-12-14) ───────────────
+   Scoped to .mms-admin (AdminLayout root) so the storefront is
+   untouched. Warm gradient workspace, layered card shadows, entrance
+   fade-up, polished tables/inputs/scrollbars. */
+.mms-admin {
+  background:
+    radial-gradient(900px 480px at 85% -10%, rgba(255, 75, 18, 0.10), transparent 60%),
+    radial-gradient(760px 420px at -10% 0%, rgba(243, 45, 69, 0.07), transparent 55%),
+    linear-gradient(180deg, #fff8f3 0%, #fdf4f1 45%, #faf6f3 100%);
+}
+.mms-admin-card {
+  border: 1px solid rgba(255, 122, 69, 0.14);
+  box-shadow:
+    0 1px 2px rgba(90, 35, 10, 0.04),
+    0 8px 24px -12px rgba(160, 60, 20, 0.14);
+}
+.mms-admin .mms-stat-card {
+  transition: transform 0.22s cubic-bezier(0.22, 0.61, 0.36, 1),
+    box-shadow 0.22s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.mms-admin .mms-stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 2px 4px rgba(90, 35, 10, 0.05),
+    0 16px 32px -12px rgba(160, 60, 20, 0.28);
+}
+@keyframes mms-admin-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.mms-admin .mms-rise {
+  opacity: 0;
+  animation: mms-admin-rise 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+.mms-admin table tbody tr {
+  transition: background-color 0.15s ease;
+}
+.mms-admin table tbody tr:hover {
+  background-color: rgba(255, 106, 43, 0.055);
+}
+.mms-admin input:focus-visible,
+.mms-admin select:focus-visible,
+.mms-admin textarea:focus-visible {
+  outline: none;
+  border-color: #ff4b12;
+  box-shadow: 0 0 0 3px rgba(255, 75, 18, 0.18);
+}
+.mms-admin ::-webkit-scrollbar { width: 8px; height: 8px; }
+.mms-admin ::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(255, 75, 18, 0.45), rgba(243, 45, 69, 0.45));
+  border-radius: 999px;
+}
+.mms-admin ::-webkit-scrollbar-track { background: transparent; }
+.mms-admin-sidebar {
+  background:
+    radial-gradient(420px 260px at 110% -5%, rgba(255, 75, 18, 0.35), transparent 60%),
+    radial-gradient(380px 300px at -20% 105%, rgba(243, 45, 69, 0.28), transparent 60%),
+    linear-gradient(175deg, #241016 0%, #1c0f16 45%, #160c12 100%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mms-admin .mms-rise {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .mms-admin .mms-stat-card { transition: none !important; }
+  .mms-admin .mms-stat-card:hover { transform: none !important; }
+}
+
+/* Shared admin primitives: every white card/button inside the admin
+   shell inherits the premium treatment without restyling each tab. */
+.mms-admin .rounded-xl.bg-white,
+.mms-admin .rounded-lg.bg-white {
+  border-radius: 1rem;
+  border-color: rgba(255, 122, 69, 0.16);
+  box-shadow:
+    0 1px 2px rgba(90, 35, 10, 0.04),
+    0 10px 26px -14px rgba(160, 60, 20, 0.18);
+}
+.mms-admin button[class~="bg-[#FF4B12]"],
+.mms-admin a[class~="bg-[#FF4B12]"] {
+  background-image: linear-gradient(120deg, #ff7a2f, #ff4b12 55%, #f32d45);
+  box-shadow: 0 8px 18px -8px rgba(255, 75, 18, 0.65);
+  transition: filter 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+.mms-admin button[class~="bg-[#FF4B12]"]:hover:not(:disabled),
+.mms-admin a[class~="bg-[#FF4B12]"]:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 12px 24px -8px rgba(255, 75, 18, 0.75);
+}
+.mms-admin main h2 {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}

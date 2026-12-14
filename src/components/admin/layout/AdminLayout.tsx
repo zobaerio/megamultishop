@@ -66,10 +66,10 @@ export default function AdminLayout({
   };
 
   return (
-    <div className="flex min-h-screen w-full bg-neutral-50">
+    <div className="mms-admin flex min-h-screen w-full">
       {/* Desktop sidebar */}
       <aside
-        className={`sticky top-0 hidden h-screen shrink-0 border-r border-neutral-200 bg-white transition-[width] duration-300 lg:block ${
+        className={`sticky top-0 hidden h-screen shrink-0 shadow-[8px_0_32px_-16px_rgba(60,15,5,0.45)] transition-[width] duration-300 ease-[cubic-bezier(0.22,0.61,0.36,1)] lg:block ${
           collapsed ? "w-[72px]" : "w-[260px]"
         }`}
       >
@@ -96,7 +96,7 @@ export default function AdminLayout({
           }`}
         />
         <aside
-          className={`absolute inset-y-0 left-0 w-[280px] max-w-[85vw] bg-white shadow-xl transition-transform duration-300 ${
+          className={`absolute inset-y-0 left-0 w-[284px] max-w-[85vw] shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.22,0.61,0.36,1)] ${
             drawerOpen ? "translate-x-0" : "-translate-x-full"
           }`}
         >

@@ -16,6 +16,12 @@ import {
 import {
   Activity,
   AlertTriangle,
+  BarChart3,
+  Crown,
+  LineChart,
+  PieChart as PieChartIcon,
+  Receipt,
+  Sparkles,
   Banknote,
   CheckCircle2,
   Clock,
@@ -231,27 +237,37 @@ const STATUS_CHART_COLORS: Record<string, string> = {
   refunded: "#DC2626",
 };
 
-const cardClass =
-  "min-w-0 rounded-xl border border-neutral-200 bg-white shadow-sm";
+const cardClass = "mms-admin-card min-w-0 rounded-2xl bg-white";
 
 function SectionCard({
   title,
   subtitle,
+  icon: Icon,
+  chip = "from-orange-500 to-rose-500",
   action,
   children,
   className = "",
 }: {
   title: string;
   subtitle?: string;
+  icon?: LucideIcon;
+  chip?: string;
   action?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
 }) {
   return (
     <section className={`${cardClass} p-4 sm:p-5 ${className}`}>
-      <div className="mb-3 flex flex-wrap items-start gap-2">
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        {Icon && (
+          <span
+            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${chip} text-white shadow-md shadow-orange-900/20 ring-1 ring-white/40`}
+          >
+            <Icon className="h-5 w-5" strokeWidth={2.2} aria-hidden />
+          </span>
+        )}
         <div className="min-w-0">
-          <h3 className="font-display text-sm font-bold text-neutral-900 sm:text-base">{title}</h3>
+          <h3 className="font-display text-sm font-extrabold tracking-tight text-neutral-900 sm:text-base">{title}</h3>
           {subtitle && <p className="text-[11px] text-neutral-500 sm:text-xs">{subtitle}</p>}
         </div>
         {action && <div className="ml-auto shrink-0">{action}</div>}
@@ -261,11 +277,23 @@ function SectionCard({
   );
 }
 
-function EmptyState({ message }: { message: string }) {
+function EmptyState({
+  message,
+  icon: Icon = Sparkles,
+  chip = "from-orange-400 to-rose-500",
+}: {
+  message: string;
+  icon?: LucideIcon;
+  chip?: string;
+}) {
   return (
-    <div className="flex min-h-[140px] flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-neutral-200 px-4 py-6 text-center">
-      <Activity className="h-5 w-5 text-neutral-400" aria-hidden />
-      <p className="text-sm text-neutral-500">{message}</p>
+    <div className="flex min-h-[140px] flex-col items-center justify-center gap-2.5 rounded-2xl border border-dashed border-orange-200/80 bg-gradient-to-b from-orange-50/70 to-rose-50/40 px-4 py-6 text-center">
+      <span
+        className={`flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${chip} text-white shadow-lg shadow-orange-500/30 ring-1 ring-white/50`}
+      >
+        <Icon className="h-6 w-6" strokeWidth={2.1} aria-hidden />
+      </span>
+      <p className="max-w-sm text-sm font-medium text-neutral-500">{message}</p>
     </div>
   );
 }
@@ -275,7 +303,9 @@ interface StatCardDef {
   value: string;
   sub?: string;
   icon: LucideIcon;
-  /** hex accent for the icon chip */
+  /** Tailwind gradient classes for the icon chip */
+  chip: string;
+  /** hex accent for the card wash + glow */
   color: string;
   tab?: string;
   valueClassName?: string;
@@ -288,6 +318,15 @@ const REVENUE_RANGES: { id: RevenueRange; label: string }[] = [
   { id: "weekly", label: "Weekly" },
   { id: "monthly", label: "Monthly" },
   { id: "yearly", label: "Yearly" },
+];
+
+const ACTIVITY_CHIPS = [
+  "from-orange-400 to-rose-500",
+  "from-violet-400 to-purple-600",
+  "from-sky-400 to-blue-600",
+  "from-emerald-400 to-teal-600",
+  "from-fuchsia-400 to-pink-600",
+  "from-amber-400 to-orange-600",
 ];
 
 function activityIcon(type: string): LucideIcon {
@@ -374,7 +413,8 @@ export default function DashboardOverview({
           value: fmtMoney(stats.totalRevenue),
           sub: `আজ ${fmtMoney(stats.revenueToday)} · এই মাসে ${fmtMoney(stats.revenueMonth)}`,
           icon: Banknote,
-          color: PRIMARY,
+          chip: "from-emerald-400 to-green-600",
+          color: "#10B981",
           tab: "orders",
         },
         {
@@ -382,6 +422,7 @@ export default function DashboardOverview({
           value: fmtCount(stats.totalOrders),
           sub: "সব অর্ডার",
           icon: ShoppingCart,
+          chip: "from-orange-400 to-[#FF4B12]",
           color: PRIMARY,
           tab: "orders",
         },
@@ -390,6 +431,7 @@ export default function DashboardOverview({
           value: fmtCount(stats.pendingOrders),
           sub: "অপেক্ষমাণ",
           icon: Clock,
+          chip: "from-amber-400 to-orange-500",
           color: "#F59E0B",
           tab: "orders",
         },
@@ -398,6 +440,7 @@ export default function DashboardOverview({
           value: fmtCount(stats.processingOrders),
           sub: "প্রসেসিং চলছে",
           icon: Loader2,
+          chip: "from-sky-400 to-blue-600",
           color: "#0EA5E9",
           tab: "orders",
         },
@@ -406,7 +449,8 @@ export default function DashboardOverview({
           value: fmtCount(stats.completedOrders),
           sub: "সম্পন্ন / ডেলিভারড",
           icon: CheckCircle2,
-          color: "#16A34A",
+          chip: "from-teal-400 to-emerald-600",
+          color: "#14B8A6",
           tab: "orders",
         },
         {
@@ -414,6 +458,7 @@ export default function DashboardOverview({
           value: fmtCount(stats.cancelledOrders),
           sub: "বাতিল",
           icon: XCircle,
+          chip: "from-rose-400 to-[#F32D45]",
           color: SECONDARY,
           tab: "orders",
         },
@@ -422,6 +467,7 @@ export default function DashboardOverview({
           value: fmtCount(stats.totalCustomers),
           sub: "রেজিস্টার্ড কাস্টমার",
           icon: Users,
+          chip: "from-violet-400 to-purple-600",
           color: "#8B5CF6",
           tab: "customers",
         },
@@ -430,7 +476,8 @@ export default function DashboardOverview({
           value: fmtCount(stats.totalProducts),
           sub: `স্টক শেষ (Out of stock): ${fmtCount(stats.outOfStock)}টি`,
           icon: Package,
-          color: PRIMARY,
+          chip: "from-indigo-400 to-blue-600",
+          color: "#6366F1",
           tab: "products",
         },
         {
@@ -438,7 +485,8 @@ export default function DashboardOverview({
           value: fmtCount(stats.lowStockProducts),
           sub: "স্টক ≤ ৫টি আছে এমন প্রোডাক্ট",
           icon: AlertTriangle,
-          color: "#F59E0B",
+          chip: "from-red-400 to-rose-600",
+          color: "#EF4444",
           tab: "inventory",
         },
         {
@@ -446,7 +494,8 @@ export default function DashboardOverview({
           value: fmtMoney(stats.totalExpenses),
           sub: `এই মাসে ${fmtMoney(stats.expensesMonth)}`,
           icon: ReceiptText,
-          color: SECONDARY,
+          chip: "from-slate-400 to-slate-600",
+          color: "#64748B",
           tab: "expenses",
         },
         {
@@ -454,6 +503,10 @@ export default function DashboardOverview({
           value: fmtMoney(stats.netProfit),
           sub: `Revenue − পণ্যের খরচ (${fmtMoney(stats.cogs)}) − Expenses`,
           icon: TrendingUp,
+          chip:
+            stats.netProfit < 0
+              ? "from-rose-400 to-[#F32D45]"
+              : "from-emerald-400 via-green-500 to-amber-500",
           color: stats.netProfit < 0 ? SECONDARY : "#16A34A",
           tab: "expenses",
           valueClassName: stats.netProfit < 0 ? "text-[#F32D45]" : undefined,
@@ -463,7 +516,8 @@ export default function DashboardOverview({
           value: externalClicks === null ? "—" : fmtCount(externalClicks),
           sub: "বাইরের লিংক থেকে ক্লিক",
           icon: MousePointerClick,
-          color: PRIMARY,
+          chip: "from-fuchsia-400 to-pink-600",
+          color: "#D946EF",
           tab: "analytics",
         },
       ]
@@ -477,13 +531,13 @@ export default function DashboardOverview({
           find the application 2026-12-14). Shown even while the stats
           RPC loads or fails. */}
       {pendingResellerCount > 0 && (
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3">
+        <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-rose-200 bg-gradient-to-r from-rose-50 via-orange-50 to-amber-50 px-4 py-3 shadow-md shadow-rose-500/10">
           <p className="text-sm font-bold text-destructive">
             ⚠️ {pendingResellerCount.toLocaleString("bn-BD")}টি রিসেলার আবেদন অনুমোদনের অপেক্ষায় আছে
           </p>
           <button
             onClick={onOpenResellers}
-            className="ml-auto rounded-lg bg-destructive px-3 py-1.5 text-xs font-bold text-destructive-foreground transition-opacity hover:opacity-85"
+            className="ml-auto rounded-full bg-gradient-to-r from-[#FF4B12] to-[#F32D45] px-4 py-1.5 text-xs font-bold text-white shadow-md shadow-[#F32D45]/40 transition-all hover:shadow-lg hover:brightness-105"
           >
             আবেদন দেখুন
           </button>
@@ -494,14 +548,14 @@ export default function DashboardOverview({
         <div className="space-y-3 sm:space-y-4" aria-label="ড্যাশবোর্ড লোড হচ্ছে">
           <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
             {Array.from({ length: 8 }).map((_, i) => (
-              <Skeleton key={i} className="h-28 rounded-xl" />
+              <Skeleton key={i} className="h-28 rounded-2xl" />
             ))}
           </div>
           <div className="grid gap-3 sm:gap-4 lg:grid-cols-3">
             <Skeleton className="h-72 rounded-xl lg:col-span-2" />
-            <Skeleton className="h-72 rounded-xl" />
+            <Skeleton className="h-72 rounded-2xl" />
           </div>
-          <Skeleton className="h-64 rounded-xl" />
+          <Skeleton className="h-64 rounded-2xl" />
         </div>
       )}
 
@@ -523,42 +577,53 @@ export default function DashboardOverview({
         <>
           {/* ── 11 stat cards ── */}
           <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
-            {statCards.map((s) => {
+            {statCards.map((s, i) => {
               const Icon = s.icon;
+              const cardStyle = {
+                background: `linear-gradient(150deg, ${s.color}14 0%, rgba(255,255,255,0.92) 55%, #ffffff 100%)`,
+                animationDelay: `${Math.min(i, 11) * 45}ms`,
+              } as React.CSSProperties;
               const inner = (
                 <>
                   <span
-                    className="mb-2 inline-flex h-9 w-9 items-center justify-center rounded-lg"
-                    style={{ backgroundColor: `${s.color}1A`, color: s.color }}
+                    aria-hidden
+                    className="pointer-events-none absolute -right-6 -top-6 h-20 w-20 rounded-full opacity-25 blur-xl"
+                    style={{ backgroundColor: s.color }}
+                  />
+                  <span
+                    className={`relative mb-3 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br ${s.chip} text-white shadow-lg ring-1 ring-white/50`}
+                    style={{ boxShadow: `0 10px 20px -8px ${s.color}99` }}
                   >
-                    <Icon className="h-5 w-5" aria-hidden />
+                    <Icon className="h-[22px] w-[22px]" strokeWidth={2.2} aria-hidden />
                   </span>
                   <p
-                    className={`break-words text-lg font-bold leading-tight text-neutral-900 sm:text-2xl ${
+                    className={`relative break-words text-xl font-extrabold leading-tight tracking-tight text-neutral-900 sm:text-[26px] ${
                       s.valueClassName ?? ""
                     }`}
                   >
                     {s.value}
                   </p>
-                  <p className="text-xs font-medium text-neutral-500 sm:text-sm">{s.label}</p>
+                  <p className="relative text-xs font-semibold text-neutral-600 sm:text-sm">{s.label}</p>
                   {s.sub && (
-                    <p className="mt-0.5 break-words text-[11px] leading-snug text-neutral-500">
+                    <p className="relative mt-0.5 break-words text-[11px] leading-snug text-neutral-500">
                       {s.sub}
                     </p>
                   )}
                 </>
               );
+              const cls = `${cardClass} mms-stat-card mms-rise relative overflow-hidden p-4 sm:p-5`;
               return s.tab ? (
                 <button
                   key={s.label}
                   type="button"
                   onClick={() => onNavigate(s.tab as string)}
-                  className={`${cardClass} p-4 text-left transition-shadow hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#FF4B12]/50 sm:p-5`}
+                  style={cardStyle}
+                  className={`${cls} text-left focus:outline-none focus:ring-2 focus:ring-[#FF4B12]/50`}
                 >
                   {inner}
                 </button>
               ) : (
-                <div key={s.label} className={`${cardClass} p-4 sm:p-5`}>
+                <div key={s.label} style={cardStyle} className={cls}>
                   {inner}
                 </div>
               );
@@ -570,10 +635,12 @@ export default function DashboardOverview({
             <SectionCard
               title="Revenue Overview"
               subtitle="বিক্রির ধারা (Revenue)"
+              icon={LineChart}
+              chip="from-orange-400 to-[#F32D45]"
               className="lg:col-span-2"
               action={
                 <div
-                  className="flex rounded-lg border border-neutral-200 bg-neutral-100 p-0.5"
+                  className="flex rounded-full border border-orange-100 bg-orange-50/80 p-1 shadow-inner"
                   role="tablist"
                   aria-label="Revenue range"
                 >
@@ -584,10 +651,10 @@ export default function DashboardOverview({
                       role="tab"
                       aria-selected={range === r.id}
                       onClick={() => setRange(r.id)}
-                      className={`rounded-md px-2 py-1 text-[11px] font-semibold transition-colors sm:px-2.5 sm:text-xs ${
+                      className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition-all sm:px-3 sm:text-xs ${
                         range === r.id
-                          ? "bg-[#FF4B12] text-white"
-                          : "text-neutral-500 hover:text-neutral-900"
+                          ? "bg-gradient-to-r from-[#FF6A2B] to-[#F32D45] text-white shadow-md shadow-[#FF4B12]/40"
+                          : "text-neutral-500 hover:text-[#FF4B12]"
                       }`}
                     >
                       {r.label}
@@ -602,11 +669,16 @@ export default function DashboardOverview({
                     <AreaChart data={revenueSeries} margin={{ top: 4, right: 8, bottom: 0, left: 0 }}>
                       <defs>
                         <linearGradient id="mmsRevenueFill" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor={PRIMARY} stopOpacity={0.35} />
-                          <stop offset="100%" stopColor={SECONDARY} stopOpacity={0.04} />
+                          <stop offset="0%" stopColor="#FF7A2F" stopOpacity={0.55} />
+                          <stop offset="55%" stopColor={PRIMARY} stopOpacity={0.28} />
+                          <stop offset="100%" stopColor={SECONDARY} stopOpacity={0.03} />
+                        </linearGradient>
+                        <linearGradient id="mmsRevenueLine" x1="0" y1="0" x2="1" y2="0">
+                          <stop offset="0%" stopColor="#FF7A2F" />
+                          <stop offset="100%" stopColor={SECONDARY} />
                         </linearGradient>
                       </defs>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F3E2D8" />
                       <XAxis
                         dataKey="label"
                         tick={{ fontSize: 11, fill: "#6B7280" }}
@@ -622,6 +694,7 @@ export default function DashboardOverview({
                         width={52}
                       />
                       <Tooltip
+                        contentStyle={{ borderRadius: 14, border: "1px solid #FFE1D1", boxShadow: "0 12px 28px -10px rgba(160,60,20,0.35)", fontSize: 12 }}
                         formatter={(value: any, name: any) =>
                           name === "revenue"
                             ? [fmtMoney(num(value)), "Revenue"]
@@ -632,25 +705,28 @@ export default function DashboardOverview({
                       <Area
                         type="monotone"
                         dataKey="revenue"
-                        stroke={PRIMARY}
-                        strokeWidth={2}
+                        stroke="url(#mmsRevenueLine)"
+                        strokeWidth={3}
                         fill="url(#mmsRevenueFill)"
+                        dot={false}
+                        activeDot={{ r: 5, stroke: "#fff", strokeWidth: 2 }}
                       />
                     </AreaChart>
                   </ResponsiveContainer>
                 </div>
               ) : (
-                <EmptyState message="এখনো কোনো বিক্রি নেই — প্রথম অর্ডার এলেই এখানে Revenue গ্রাফ দেখা যাবে।" />
+                <EmptyState icon={LineChart} chip="from-orange-400 to-rose-500" message="এখনো কোনো বিক্রি নেই — প্রথম অর্ডার এলেই এখানে Revenue গ্রাফ দেখা যাবে।" />
               )}
             </SectionCard>
 
-            <SectionCard title="Order Statistics" subtitle="স্ট্যাটাস অনুযায়ী অর্ডার">
+            <SectionCard title="Order Statistics" subtitle="স্ট্যাটাস অনুযায়ী অর্ডার" icon={PieChartIcon} chip="from-violet-400 to-purple-600">
               {donutData.length > 0 ? (
                 <>
                   <div className="relative h-48 w-full min-w-0">
                     <ResponsiveContainer width="100%" height="100%">
                       <PieChart>
                         <Tooltip
+                          contentStyle={{ borderRadius: 14, border: "1px solid #FFE1D1", boxShadow: "0 12px 28px -10px rgba(160,60,20,0.35)", fontSize: 12 }}
                           formatter={(value: any, name: any) => [
                             `${fmtCount(num(value))}টি অর্ডার`,
                             str(name),
@@ -663,7 +739,9 @@ export default function DashboardOverview({
                           innerRadius="62%"
                           outerRadius="92%"
                           paddingAngle={2}
-                          strokeWidth={0}
+                          stroke="#ffffff"
+                          strokeWidth={2}
+                          cornerRadius={6}
                         >
                           {donutData.map((d) => (
                             <Cell key={d.status} fill={d.fill} />
@@ -682,7 +760,7 @@ export default function DashboardOverview({
                     {donutData.map((d) => (
                       <li key={d.status} className="flex items-center gap-2 text-xs sm:text-sm">
                         <span
-                          className="h-2.5 w-2.5 shrink-0 rounded-full"
+                          className="h-3 w-3 shrink-0 rounded-full shadow-sm ring-2 ring-white"
                           style={{ backgroundColor: d.fill }}
                           aria-hidden
                         />
@@ -693,7 +771,7 @@ export default function DashboardOverview({
                   </ul>
                 </>
               ) : (
-                <EmptyState message="এখনো কোনো অর্ডার নেই — অর্ডার এলে স্ট্যাটাসের হিসাব এখানে দেখা যাবে।" />
+                <EmptyState icon={PieChartIcon} chip="from-violet-400 to-purple-600" message="এখনো কোনো অর্ডার নেই — অর্ডার এলে স্ট্যাটাসের হিসাব এখানে দেখা যাবে।" />
               )}
             </SectionCard>
           </div>
@@ -703,6 +781,8 @@ export default function DashboardOverview({
             <SectionCard
               title="Revenue vs Expenses"
               subtitle="মাস অনুযায়ী আয় ও খরচ"
+              icon={BarChart3}
+              chip="from-sky-400 to-blue-600"
               className="lg:col-span-2"
             >
               {revExpHasData ? (
@@ -713,7 +793,17 @@ export default function DashboardOverview({
                       margin={{ top: 4, right: 8, bottom: 0, left: 0 }}
                       barGap={2}
                     >
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
+                      <defs>
+                        <linearGradient id="mmsRevBar" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#FF8A3D" />
+                          <stop offset="100%" stopColor={PRIMARY} />
+                        </linearGradient>
+                        <linearGradient id="mmsExpBar" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#FB7185" />
+                          <stop offset="100%" stopColor={SECONDARY} />
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F3E2D8" />
                       <XAxis
                         dataKey="label"
                         tick={{ fontSize: 11, fill: "#6B7280" }}
@@ -729,18 +819,19 @@ export default function DashboardOverview({
                         width={52}
                       />
                       <Tooltip
+                        contentStyle={{ borderRadius: 14, border: "1px solid #FFE1D1", boxShadow: "0 12px 28px -10px rgba(160,60,20,0.35)", fontSize: 12 }}
                         formatter={(value: any, name: any) => [
                           fmtMoney(num(value)),
                           name === "revenue" ? "Revenue" : "Expenses",
                         ]}
                       />
-                      <Bar dataKey="revenue" fill={PRIMARY} radius={[4, 4, 0, 0]} maxBarSize={22} />
-                      <Bar dataKey="expenses" fill={SECONDARY} radius={[4, 4, 0, 0]} maxBarSize={22} />
+                      <Bar dataKey="revenue" fill="url(#mmsRevBar)" radius={[6, 6, 0, 0]} maxBarSize={22} />
+                      <Bar dataKey="expenses" fill="url(#mmsExpBar)" radius={[6, 6, 0, 0]} maxBarSize={22} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
               ) : (
-                <EmptyState message="এখনো Revenue বা Expenses-এর কোনো হিসাব নেই।" />
+                <EmptyState icon={BarChart3} chip="from-sky-400 to-blue-600" message="এখনো Revenue বা Expenses-এর কোনো হিসাব নেই।" />
               )}
               <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-neutral-500">
                 <span className="inline-flex items-center gap-1.5">
@@ -754,13 +845,25 @@ export default function DashboardOverview({
               </div>
             </SectionCard>
 
-            <SectionCard title="Best-Selling Products" subtitle="সবচেয়ে বেশি বিক্রিত পণ্য">
+            <SectionCard title="Best-Selling Products" subtitle="সবচেয়ে বেশি বিক্রিত পণ্য" icon={Crown} chip="from-amber-400 to-orange-600">
               {stats.bestSellers.length > 0 ? (
                 <ol className="space-y-3">
                   {stats.bestSellers.slice(0, 8).map((b, i) => (
                     <li key={`${b.productName}-${i}`} className="min-w-0">
                       <div className="flex items-baseline gap-2">
-                        <span className="w-5 shrink-0 text-xs font-bold text-[#FF4B12]">{i + 1}.</span>
+                        <span
+                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[11px] font-extrabold text-white shadow-md ${
+                            i === 0
+                              ? "bg-gradient-to-br from-amber-400 to-orange-600 shadow-amber-500/40"
+                              : i === 1
+                                ? "bg-gradient-to-br from-slate-300 to-slate-500 shadow-slate-400/40"
+                                : i === 2
+                                  ? "bg-gradient-to-br from-orange-300 to-amber-700 shadow-orange-500/40"
+                                  : "bg-gradient-to-br from-orange-400 to-rose-500 shadow-orange-500/30"
+                          }`}
+                        >
+                          {i + 1}
+                        </span>
                         <span className="min-w-0 flex-1 truncate text-sm font-medium text-neutral-900">
                           {b.productName}
                         </span>
@@ -768,8 +871,8 @@ export default function DashboardOverview({
                           {fmtCount(b.quantity)}টি
                         </span>
                       </div>
-                      <div className="ml-7 mt-1 flex items-center gap-2">
-                        <div className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-neutral-100">
+                      <div className="ml-8 mt-1.5 flex items-center gap-2">
+                        <div className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-orange-100/80">
                           <div
                             className="h-full rounded-full"
                             style={{
@@ -786,7 +889,7 @@ export default function DashboardOverview({
                   ))}
                 </ol>
               ) : (
-                <EmptyState message="এখনো কোনো পণ্য বিক্রি হয়নি।" />
+                <EmptyState icon={Crown} chip="from-amber-400 to-orange-600" message="এখনো কোনো পণ্য বিক্রি হয়নি।" />
               )}
             </SectionCard>
           </div>
@@ -796,26 +899,28 @@ export default function DashboardOverview({
             <SectionCard
               title="Recent Orders"
               subtitle="সাম্প্রতিক অর্ডার"
+              icon={Receipt}
+              chip="from-emerald-400 to-teal-600"
               className="lg:col-span-2"
               action={
                 <button
                   type="button"
                   onClick={() => onNavigate("orders")}
-                  className="text-xs font-semibold text-[#FF4B12] hover:underline"
+                  className="rounded-full bg-gradient-to-r from-[#FF6A2B] to-[#F32D45] px-3.5 py-1.5 text-xs font-bold text-white shadow-md shadow-[#FF4B12]/35 transition-all hover:shadow-lg hover:brightness-105"
                 >
                   সব অর্ডার দেখুন
                 </button>
               }
             >
               {stats.recentOrders.length === 0 ? (
-                <EmptyState message="এখনো কোনো অর্ডার আসেনি।" />
+                <EmptyState icon={Receipt} chip="from-emerald-400 to-teal-600" message="এখনো কোনো অর্ডার আসেনি।" />
               ) : (
                 <>
                   {/* Desktop table */}
                   <div className="hidden overflow-x-auto md:block">
                     <table className="w-full min-w-[560px] text-sm">
                       <thead>
-                        <tr className="border-b border-neutral-200 text-left text-[11px] uppercase tracking-wide text-neutral-500">
+                        <tr className="border-b border-orange-100 bg-gradient-to-r from-orange-50/80 to-rose-50/50 text-left text-[11px] uppercase tracking-wide text-neutral-500">
                           <th className="py-2 pr-3 font-semibold">Order</th>
                           <th className="py-2 pr-3 font-semibold">Customer</th>
                           <th className="py-2 pr-3 font-semibold">Total</th>
@@ -825,7 +930,7 @@ export default function DashboardOverview({
                       </thead>
                       <tbody>
                         {stats.recentOrders.map((o) => (
-                          <tr key={o.id || o.trackingId} className="border-b border-neutral-200/70 last:border-0">
+                          <tr key={o.id || o.trackingId} className="border-b border-orange-50 last:border-0 odd:bg-orange-50/30">
                             <td className="max-w-[140px] truncate py-2.5 pr-3 font-medium text-neutral-900">
                               {o.trackingId || o.id.slice(0, 8) || "—"}
                             </td>
@@ -892,17 +997,17 @@ export default function DashboardOverview({
               )}
             </SectionCard>
 
-            <SectionCard title="Recent Customer Activities" subtitle="সাম্প্রতিক কার্যক্রম">
+            <SectionCard title="Recent Customer Activities" subtitle="সাম্প্রতিক কার্যক্রম" icon={Activity} chip="from-fuchsia-400 to-pink-600">
               {stats.recentActivities.length === 0 ? (
-                <EmptyState message="এখনো কোনো কার্যক্রম নেই।" />
+                <EmptyState icon={Activity} chip="from-fuchsia-400 to-pink-600" message="এখনো কোনো কার্যক্রম নেই।" />
               ) : (
                 <ul className="space-y-3">
                   {stats.recentActivities.slice(0, 10).map((a, i) => {
                     const Icon = activityIcon(a.type);
                     return (
                       <li key={`${a.createdAt}-${i}`} className="flex min-w-0 gap-2.5">
-                        <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FF4B12]/10 text-[#FF4B12]">
-                          <Icon className="h-4 w-4" aria-hidden />
+                        <span className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${ACTIVITY_CHIPS[i % ACTIVITY_CHIPS.length]} text-white shadow-md shadow-orange-900/20 ring-1 ring-white/40`}>
+                          <Icon className="h-[18px] w-[18px]" strokeWidth={2.2} aria-hidden />
                         </span>
                         <div className="min-w-0">
                           <p className="break-words text-sm font-medium leading-snug text-neutral-900">

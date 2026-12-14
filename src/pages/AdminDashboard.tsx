@@ -181,7 +181,7 @@ function LivePaymentStat({ onClick }: { onClick: () => void }) {
     <button
       onClick={onClick}
       title="আজকের ভেরিফাইড পেমেন্ট • মোট ভেরিফাইড • পেন্ডিং"
-      className="flex w-full items-center justify-center gap-2 px-2.5 py-1.5 rounded-xl border border-neutral-200 bg-white shadow-sm hover:border-[#FF4B12] transition-colors whitespace-nowrap"
+      className="flex w-full items-center justify-center gap-2 px-2.5 py-1.5 rounded-2xl border border-orange-200/70 bg-gradient-to-r from-orange-50 via-white to-rose-50 shadow-md shadow-orange-900/10 hover:border-[#FF4B12] hover:shadow-lg hover:shadow-orange-500/20 transition-all whitespace-nowrap"
     >
       <span className="relative flex h-2 w-2">
         <span className="absolute inline-flex h-full w-full rounded-full bg-success opacity-60 animate-ping" />

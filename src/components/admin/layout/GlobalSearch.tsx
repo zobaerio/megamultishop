@@ -103,7 +103,7 @@ export default function GlobalSearch({
 
   return (
     <div ref={rootRef} className="relative w-full min-w-0">
-      <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
+      <Search className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-[#FF4B12]" />
       <input
         value={query}
         autoFocus={autoFocus}
@@ -117,14 +117,14 @@ export default function GlobalSearch({
         }}
         placeholder="Search products, orders, customers…"
         aria-label="Search products, orders and customers"
-        className="h-10 w-full rounded-xl border border-neutral-200 bg-neutral-50 pl-10 pr-9 text-sm text-neutral-900 outline-none transition-colors placeholder:text-neutral-400 focus:border-[#FF4B12] focus:bg-white focus:ring-2 focus:ring-[#FF4B12]/20"
+        className="h-11 w-full rounded-full border border-orange-100 bg-white/90 pl-11 pr-10 text-sm text-neutral-900 shadow-md shadow-orange-900/5 outline-none transition-all placeholder:text-neutral-400 focus:border-[#FF4B12] focus:bg-white focus:shadow-lg focus:shadow-orange-500/15 focus:ring-4 focus:ring-[#FF4B12]/15"
       />
       {loading && (
         <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-neutral-400" />
       )}
 
       {showDropdown && (
-        <div className="absolute left-0 right-0 top-full z-50 mt-2 max-h-[70vh] overflow-y-auto rounded-xl border border-neutral-200 bg-white py-2 shadow-lg">
+        <div className="absolute left-0 right-0 top-full z-50 mt-2 max-h-[70vh] overflow-y-auto rounded-2xl border border-orange-100 bg-white py-2 shadow-2xl shadow-orange-900/20">
           {loading && total === 0 ? (
             <p className="px-4 py-3 text-sm text-neutral-500">Searching…</p>
           ) : searched && total === 0 ? (

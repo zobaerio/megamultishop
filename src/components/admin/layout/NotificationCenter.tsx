@@ -128,18 +128,18 @@ export default function NotificationCenter({
           setOpen((v) => !v);
           if (!open) load();
         }}
-        className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-200 bg-white text-neutral-600 shadow-sm transition-colors hover:border-orange-200 hover:text-neutral-900"
+        className="relative flex h-10 w-10 items-center justify-center rounded-2xl border border-orange-100 bg-white text-neutral-600 shadow-md shadow-orange-900/5 transition-all hover:border-orange-300 hover:text-[#FF4B12] hover:shadow-lg hover:shadow-orange-500/15"
       >
-        <Bell className="h-5 w-5" />
+        <Bell className="h-5 w-5" strokeWidth={2.2} />
         {unread > 0 && (
-          <span className="absolute -right-1.5 -top-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#F32D45] px-1 text-[11px] font-bold leading-none text-white ring-2 ring-white">
+          <span className="absolute -right-1.5 -top-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-gradient-to-r from-[#FF4B12] to-[#F32D45] px-1 text-[11px] font-bold leading-none text-white shadow-md shadow-[#F32D45]/50 ring-2 ring-white">
             {unread > 99 ? "99+" : unread}
           </span>
         )}
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full z-50 mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-lg">
+        <div className="absolute right-0 top-full z-50 mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-orange-100 bg-white shadow-2xl shadow-orange-900/20">
           <div className="flex items-center gap-2 border-b border-neutral-100 px-4 py-3">
             <p className="flex-1 text-sm font-bold text-neutral-900">
               Notifications

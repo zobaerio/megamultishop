@@ -22,6 +22,8 @@ export interface AdminNavItem {
   id: AdminTab;
   label: string;
   icon: LucideIcon;
+  /** Tailwind gradient classes for the sidebar icon chip. */
+  chip: string;
 }
 
 export interface AdminNavGroup {
@@ -33,57 +35,57 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
   {
     label: "Overview",
     items: [
-      { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
-      { id: "analytics", label: "Reports & Analytics", icon: BarChart3 },
+      { id: "dashboard", label: "Dashboard", icon: LayoutDashboard, chip: "from-orange-500 to-rose-500" },
+      { id: "analytics", label: "Reports & Analytics", icon: BarChart3, chip: "from-violet-500 to-purple-600" },
     ],
   },
   {
     label: "Catalog",
     items: [
-      { id: "products", label: "Products", icon: Package },
-      { id: "categories", label: "Categories", icon: LayoutGrid },
-      { id: "inventory", label: "Inventory", icon: Boxes },
-      { id: "brands", label: "Brands", icon: Tag },
+      { id: "products", label: "Products", icon: Package, chip: "from-indigo-500 to-blue-600" },
+      { id: "categories", label: "Categories", icon: LayoutGrid, chip: "from-fuchsia-500 to-pink-600" },
+      { id: "inventory", label: "Inventory", icon: Boxes, chip: "from-cyan-500 to-teal-600" },
+      { id: "brands", label: "Brands", icon: Tag, chip: "from-amber-500 to-orange-600" },
     ],
   },
   {
     label: "Sales",
     items: [
-      { id: "orders", label: "Orders", icon: ShoppingCart },
-      { id: "pos", label: "POS", icon: Store },
-      { id: "payments", label: "Payments & Transactions", icon: CreditCard },
-      { id: "delivery", label: "Delivery", icon: Truck },
+      { id: "orders", label: "Orders", icon: ShoppingCart, chip: "from-orange-500 to-red-500" },
+      { id: "pos", label: "POS", icon: Store, chip: "from-emerald-500 to-green-600" },
+      { id: "payments", label: "Payments & Transactions", icon: CreditCard, chip: "from-sky-500 to-blue-600" },
+      { id: "delivery", label: "Delivery", icon: Truck, chip: "from-teal-500 to-emerald-600" },
     ],
   },
   {
     label: "Customers",
     items: [
-      { id: "customers", label: "Customers", icon: Users },
-      { id: "reviews", label: "Reviews & Ratings", icon: Star },
-      { id: "support", label: "Support Tickets", icon: LifeBuoy },
+      { id: "customers", label: "Customers", icon: Users, chip: "from-violet-500 to-indigo-600" },
+      { id: "reviews", label: "Reviews & Ratings", icon: Star, chip: "from-yellow-400 to-amber-600" },
+      { id: "support", label: "Support Tickets", icon: LifeBuoy, chip: "from-rose-500 to-pink-600" },
     ],
   },
   {
     label: "Marketing",
     items: [
-      { id: "coupons", label: "Promotions & Coupons", icon: Ticket },
-      { id: "marketing", label: "Marketing", icon: Megaphone },
-      { id: "banners", label: "Website Management", icon: Image },
-      { id: "enterprise", label: "Enterprise", icon: Gift },
+      { id: "coupons", label: "Promotions & Coupons", icon: Ticket, chip: "from-pink-500 to-rose-600" },
+      { id: "marketing", label: "Marketing", icon: Megaphone, chip: "from-purple-500 to-fuchsia-600" },
+      { id: "banners", label: "Website Management", icon: Image, chip: "from-blue-500 to-cyan-600" },
+      { id: "enterprise", label: "Enterprise", icon: Gift, chip: "from-amber-400 to-yellow-600" },
     ],
   },
   {
     label: "Resellers",
     items: [
-      { id: "resellers", label: "Resellers", icon: UserCheck },
+      { id: "resellers", label: "Resellers", icon: UserCheck, chip: "from-green-500 to-emerald-600" },
     ],
   },
   {
     label: "System",
     items: [
-      { id: "expenses", label: "Expenses", icon: Wallet },
-      { id: "notifications", label: "Notifications", icon: Bell },
-      { id: "settings", label: "Admin Settings", icon: Settings },
+      { id: "expenses", label: "Expenses", icon: Wallet, chip: "from-slate-500 to-slate-700" },
+      { id: "notifications", label: "Notifications", icon: Bell, chip: "from-red-500 to-rose-600" },
+      { id: "settings", label: "Admin Settings", icon: Settings, chip: "from-neutral-500 to-neutral-700" },
     ],
   },
 ];

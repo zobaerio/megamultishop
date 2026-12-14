@@ -54,30 +54,30 @@ export default function AdminTopbar({
     <img
       src={profile.avatar_url}
       alt=""
-      className="h-10 w-10 shrink-0 rounded-xl object-cover"
+      className="h-10 w-10 shrink-0 rounded-2xl object-cover ring-2 ring-[#FF4B12]/40 ring-offset-1"
     />
   ) : (
-    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FF4B12] text-sm font-bold text-white">
+    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#FF7A2F] via-[#FF4B12] to-[#F32D45] text-sm font-extrabold text-white shadow-md shadow-[#FF4B12]/40 ring-2 ring-[#FF4B12]/30 ring-offset-1">
       {initials}
     </span>
   );
 
   return (
-    <header className="sticky top-0 z-30 border-b border-neutral-200 bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-orange-100/80 bg-white/80 shadow-[0_8px_30px_-18px_rgba(160,60,20,0.45)] backdrop-blur-xl">
       <div className="flex h-16 items-center gap-2 px-3 sm:gap-3 sm:px-5 lg:px-6">
         {/* Mobile: hamburger */}
         <button
           type="button"
           onClick={onOpenDrawer}
           aria-label="Open navigation"
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-white text-neutral-700 shadow-sm transition-colors hover:text-neutral-900 lg:hidden"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-orange-100 bg-white text-neutral-700 shadow-md shadow-orange-900/5 transition-all hover:border-orange-200 hover:text-[#FF4B12] lg:hidden"
         >
           <Menu className="h-5 w-5" />
         </button>
 
         {/* Page title */}
         <div className="min-w-0 shrink">
-          <h1 className="truncate text-base font-bold leading-tight text-neutral-900 sm:text-lg">
+          <h1 className="truncate bg-gradient-to-r from-neutral-900 via-neutral-800 to-[#C2410C] bg-clip-text text-base font-extrabold leading-tight tracking-tight text-transparent sm:text-lg">
             {ADMIN_TAB_LABELS[activeTab]}
           </h1>
           <p className="hidden truncate text-[11px] font-medium uppercase tracking-wider text-neutral-400 sm:block">
@@ -97,7 +97,7 @@ export default function AdminTopbar({
             aria-label={mobileSearchOpen ? "Close search" : "Open search"}
             aria-expanded={mobileSearchOpen}
             onClick={() => setMobileSearchOpen((v) => !v)}
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-200 bg-white text-neutral-600 shadow-sm transition-colors hover:text-neutral-900 md:hidden"
+            className="flex h-10 w-10 items-center justify-center rounded-2xl border border-orange-100 bg-white text-neutral-600 shadow-md shadow-orange-900/5 transition-all hover:border-orange-200 hover:text-[#FF4B12] md:hidden"
           >
             {mobileSearchOpen ? <X className="h-5 w-5" /> : <Search className="h-5 w-5" />}
           </button>
@@ -113,7 +113,7 @@ export default function AdminTopbar({
               aria-label="Admin profile menu"
               aria-expanded={profileOpen}
               onClick={() => setProfileOpen((v) => !v)}
-              className="flex items-center gap-2.5 rounded-xl border border-neutral-200 bg-white p-1 pr-1 shadow-sm transition-colors hover:border-orange-200 sm:pr-2.5"
+              className="flex items-center gap-2.5 rounded-2xl border border-orange-100 bg-white p-1 pr-1 shadow-md shadow-orange-900/5 transition-all hover:border-orange-300 hover:shadow-lg hover:shadow-orange-500/15 sm:pr-2.5"
             >
               {avatar}
               <span className="hidden min-w-0 text-left lg:block">
@@ -128,11 +128,11 @@ export default function AdminTopbar({
             </button>
 
             {profileOpen && (
-              <div className="absolute right-0 top-full z-50 mt-2 w-[min(16rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-lg">
+              <div className="absolute right-0 top-full z-50 mt-2 w-[min(16rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-orange-100 bg-white shadow-2xl shadow-orange-900/20">
                 <div className="border-b border-neutral-100 px-4 py-3">
                   <p className="truncate text-sm font-bold text-neutral-900">{displayName}</p>
                   {email && <p className="truncate text-xs text-neutral-500">{email}</p>}
-                  <span className="mt-1.5 inline-block rounded-full bg-[#FF4B12]/10 px-2 py-0.5 text-[11px] font-bold text-[#FF4B12]">
+                  <span className="mt-1.5 inline-block rounded-full bg-gradient-to-r from-[#FF4B12] to-[#F32D45] px-2 py-0.5 text-[11px] font-bold text-white shadow-sm shadow-[#FF4B12]/40">
                     Administrator
                   </span>
                 </div>
