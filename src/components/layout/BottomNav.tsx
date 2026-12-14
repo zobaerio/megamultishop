@@ -2,6 +2,8 @@ import { NavLink } from "react-router-dom";
 import { Home, LayoutGrid, ShoppingCart, Heart, User } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
+import { useGoHome } from "@/hooks/useGoHome";
+import { useIsFetching } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
 
 const items = [
@@ -15,6 +17,11 @@ const items = [
 export default function BottomNav() {
   const { totalItems } = useCart();
   const { user, isAdmin } = useAuth();
+  const goHome = useGoHome();
+  const homeRefreshing =
+    useIsFetching({ queryKey: ["homepage-data"] }) +
+      useIsFetching({ queryKey: ["mixed-products"] }) >
+    0;
 
   return (
     <nav
@@ -31,6 +38,7 @@ export default function BottomNav() {
               <NavLink
                 to={to}
                 end={it.exact}
+                onClick={it.to === "/" ? goHome : undefined}
                 className={({ isActive }) =>
                   cn(
                     "flex flex-col items-center justify-center gap-0 py-1.5 text-[11px] font-medium relative transition-colors",
@@ -39,7 +47,12 @@ export default function BottomNav() {
                 }
               >
                 <div className="relative flex items-center justify-center rounded-full px-3 py-0.5 transition-colors">
-                  <Icon className="w-5 h-5" />
+                  <Icon
+                    className={cn(
+                      "w-5 h-5",
+                      it.to === "/" && homeRefreshing && "animate-spin [animation-duration:0.9s]"
+                    )}
+                  />
                   {it.badgeKey === "cart" && totalItems > 0 && (
                     <span className="absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-secondary text-secondary-foreground text-[10px] flex items-center justify-center font-bold">
                       {totalItems}

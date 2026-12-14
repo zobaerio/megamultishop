@@ -20,6 +20,7 @@ import {
   Gift,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { useGoHome } from "@/hooks/useGoHome";
 import { useAuth } from "@/context/AuthContext";
 import { useCurrency } from "@/context/CurrencyContext";
 import type { DisplayCurrency } from "@/lib/enterprise";
@@ -37,6 +38,7 @@ export default function Header() {
   const [imgDialogOpen, setImgDialogOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const navigate = useNavigate();
+  const goHome = useGoHome();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -171,7 +173,7 @@ export default function Header() {
             {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>
 
-          <Link to="/" className="flex shrink-0 items-center" aria-label="Mega Multi Shop — হোম">
+          <Link to="/" onClick={goHome} className="flex shrink-0 items-center" aria-label="Mega Multi Shop — হোম">
             <img
               src={LOGO_WIDE_URL}
               alt="MegaMultiShop"
@@ -232,7 +234,7 @@ export default function Header() {
       <nav className="hidden border-b border-border bg-card lg:block">
         <div className="container">
           <div className="flex items-center gap-1">
-            <Link to="/" className="px-3 py-0.5 text-sm font-semibold text-primary transition-colors hover:underline">
+            <Link to="/" onClick={goHome} className="px-3 py-0.5 text-sm font-semibold text-primary transition-colors hover:underline">
               Home
             </Link>
             <Link to="/categories" className="whitespace-nowrap px-3 py-0.5 text-sm font-semibold text-primary transition-colors hover:underline">
@@ -288,7 +290,7 @@ export default function Header() {
           <div className="py-2">
             <Link
               to="/"
-              onClick={() => setMobileMenuOpen(false)}
+              onClick={(e) => { setMobileMenuOpen(false); goHome(e); }}
               className="flex items-center gap-3 px-4 py-3 text-sm font-semibold text-primary transition-colors hover:bg-muted"
             >
               🏠 Home
