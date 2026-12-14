@@ -14,7 +14,7 @@ const items = [
 
 export default function BottomNav() {
   const { totalItems } = useCart();
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
 
   return (
     <nav
@@ -25,7 +25,7 @@ export default function BottomNav() {
         {items.map((it) => {
           if (it.authOnly && !user) return null;
           const Icon = it.icon;
-          const to = it.to === "/dashboard" && !user ? "/login" : it.to;
+          const to = it.to === "/dashboard" ? (!user ? "/login" : isAdmin ? "/admin" : "/dashboard") : it.to;
           return (
             <li key={it.label} className="min-w-0 flex-1">
               <NavLink

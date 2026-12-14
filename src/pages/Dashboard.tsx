@@ -47,7 +47,7 @@ const SECTIONS = [
 const VALID = SECTIONS.map((s) => s.id);
 
 export default function Dashboard() {
-  const { user, profile, signOut } = useAuth();
+  const { user, profile, isAdmin, signOut } = useAuth();
   const { section = "" } = useParams();
 
   if (!user) return null;
@@ -93,6 +93,15 @@ export default function Dashboard() {
         noindex
       />
       <BackButton />
+      {isAdmin && (
+        <Link to="/admin" className="mb-4 flex items-center gap-3 rounded-2xl bg-gradient-to-r from-orange-500 to-rose-500 p-4 text-white shadow-md shadow-orange-500/25">
+          <LayoutDashboard className="h-6 w-6 shrink-0" />
+          <span className="min-w-0 flex-1">
+            <span className="block font-display text-base font-bold">Admin Panel</span>
+            <span className="block text-xs text-orange-100">অ্যাডমিন ড্যাশবোর্ড খুলুন</span>
+          </span>
+        </Link>
+      )}
 
       {/* Welcome */}
       <div className="bg-gradient-primary rounded-xl p-4 sm:p-5 text-primary-foreground shadow-elevated flex items-center gap-3 mb-4">

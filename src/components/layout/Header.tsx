@@ -190,12 +190,12 @@ export default function Header() {
             {user && (
               <>
                 <Link
-                  to="/dashboard"
+                  to={isAdmin ? "/admin" : "/dashboard"}
                   className="hidden items-center gap-1.5 rounded-full px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-muted md:flex"
-                  title="Dashboard"
+                  title={isAdmin ? "Admin Panel" : "Dashboard"}
                 >
                   <LayoutDashboard className="h-5 w-5" />
-                  <span className="hidden lg:inline">Dashboard</span>
+                  <span className="hidden lg:inline">{isAdmin ? "Admin Panel" : "Dashboard"}</span>
                 </Link>
                 <Link
                   to="/wishlist"
@@ -323,8 +323,8 @@ export default function Header() {
               </Link>
               {user ? (
                 <>
-                  <Link to="/dashboard" onClick={() => setMobileMenuOpen(false)} className="block rounded-lg px-3 py-2.5 text-sm font-medium transition-colors hover:bg-muted">
-                    👤 My Dashboard
+                  <Link to={isAdmin ? "/admin" : "/dashboard"} onClick={() => setMobileMenuOpen(false)} className="block rounded-lg px-3 py-2.5 text-sm font-medium transition-colors hover:bg-muted">
+                    {isAdmin ? "🛠️ Admin Panel" : "👤 My Dashboard"}
                   </Link>
                   <button onClick={() => { setMobileMenuOpen(false); handleLogout(); }} className="block w-full rounded-lg px-3 py-2.5 text-left text-sm font-medium text-destructive transition-colors hover:bg-muted">
                     Logout

@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { User, Package, MapPin, Phone, Mail, Save, Loader2, Lock, Coins, Bell, BellRing } from "lucide-react";
+import { User, Package, MapPin, Phone, Mail, Save, Loader2, Lock, Coins, Bell, BellRing, LayoutDashboard } from "lucide-react";
 import LoyaltyTab from "@/components/account/LoyaltyTab";
 import SubscriptionsTab from "@/components/account/SubscriptionsTab";
 import PushToggle from "@/components/pwa/PushToggle";
@@ -18,7 +18,7 @@ import {
 } from "@/lib/authValidation";
 
 export default function MyAccount() {
-  const { user, profile, loading: authLoading } = useAuth();
+  const { user, profile, isAdmin, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<"profile" | "orders" | "loyalty" | "subscriptions" | "notifications">("profile");
 
@@ -42,6 +42,16 @@ export default function MyAccount() {
     <div className="container py-8 max-w-4xl mx-auto">
       <BackButton />
       <h1 className="text-2xl font-display font-bold text-foreground mb-6">My Account</h1>
+      {isAdmin && (
+        <button onClick={() => navigate("/admin")}
+          className="mb-6 flex w-full items-center gap-3 rounded-2xl bg-gradient-to-r from-orange-500 to-rose-500 p-4 text-left text-white shadow-md shadow-orange-500/25">
+          <LayoutDashboard className="h-6 w-6 shrink-0" />
+          <span className="min-w-0 flex-1">
+            <span className="block font-display text-base font-bold">Admin Panel</span>
+            <span className="block text-xs text-orange-100">অ্যাডমিন ড্যাশবোর্ড খুলুন — অর্ডার, প্রোডাক্ট, রিসেলার ব্যবস্থাপনা</span>
+          </span>
+        </button>
+      )}
 
       <div className="-mx-4 mb-6 flex gap-1 overflow-x-auto border-b border-border px-4 sm:mx-0 sm:gap-2 sm:px-0">
         {[
