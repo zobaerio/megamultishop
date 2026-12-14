@@ -174,21 +174,30 @@ export default function ProductDetail() {
     return `${baseUrl}/product/${product.slug}?ref=${refCode}${imgParam}`;
   };
 
-  const downloadCurrentImage = async () => {
-    const url = product?.images?.[Math.min(selectedImage, Math.max(imageCount - 1, 0))];
+  const downloadCurrentImage = () => {
+    const index = Math.min(selectedImage, Math.max(imageCount - 1, 0));
+    const url = product?.images?.[index];
     if (!url) return;
-    try {
-      const res = await fetch(url);
-      if (!res.ok) throw new Error(String(res.status));
-      const blob = await res.blob();
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `${product.slug || "product"}.jpg`;
-      a.click();
-      URL.revokeObjectURL(a.href);
-    } catch {
-      window.open(url, "_blank", "noopener");
-    }
+    // Photos are hotlinked from shopbasebd.com (no CORS headers), so a
+    // direct cross-origin download is ignored by the browser and just
+    // opens the image in a viewer. Route through the download-image edge
+    // function, which re-serves the file with Content-Disposition:
+    // attachment so it actually saves to the device.
+    const ext =
+      url.split(/[?#]/)[0].match(/\.(jpe?g|png|webp|gif|avif)$/i)?.[1]?.toLowerCase() ??
+      "jpg";
+    const filename = `${product.slug || "product"}-${index + 1}.${ext === "jpeg" ? "jpg" : ext}`;
+    const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string;
+    const downloadUrl =
+      `${supabaseUrl}/functions/v1/download-image` +
+      `?url=${encodeURIComponent(url)}&name=${encodeURIComponent(filename)}`;
+    const a = document.createElement("a");
+    a.href = downloadUrl;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    toast.success("ছবি ডাউনলোড হচ্ছে...");
   };
 
   const copyAffiliateLink = () => {
