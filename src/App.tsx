@@ -14,16 +14,15 @@ import { CompareProvider } from "@/context/CompareContext";
 import { AuthProvider } from "@/context/AuthContext";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 
-const Header = lazy(() => import("@/components/layout/Header"));
+import Header from "@/components/layout/Header";
+import BottomNav from "@/components/layout/BottomNav";
 const Footer = lazy(() => import("@/components/layout/Footer"));
-const BottomNav = lazy(() => import("@/components/layout/BottomNav"));
-import SplashScreen from "@/components/layout/SplashScreen";
 import InstallPrompt from "@/components/layout/InstallPrompt";
 import UpdateBanner from "@/components/layout/UpdateBanner";
 import OfflineIndicator from "@/components/pwa/OfflineIndicator";
 const ChatBot = lazy(() => import("@/components/chat/ChatBot"));
 
-const Index = lazy(() => import("./pages/Index"));
+import Index from "./pages/Index";
 const Products = lazy(() => import("./pages/Products"));
 const Brands = lazy(() => import("./pages/Brands"));
 const BrandPage = lazy(() => import("./pages/BrandPage"));
@@ -84,7 +83,6 @@ const App = () => (
             {/* Mobile: lift toasts above the bottom nav (64px) + chat FAB so
                 they never cover nav, FAB, or page CTAs. Desktop unchanged. */}
             <Sonner mobileOffset={{ bottom: 152, left: 12, right: 12 }} />
-            <SplashScreen />
             <InstallPrompt />
             <UpdateBanner />
             <OfflineIndicator />
@@ -190,7 +188,9 @@ const App = () => (
                           <Route path="*" element={<NotFound />} />
                         </Routes>
                       </main>
-                      <Footer />
+                      <Suspense fallback={<div className="min-h-[24rem]" aria-hidden />}>
+                        <Footer />
+                      </Suspense>
                       <BottomNav />
                       <Suspense fallback={null}><CompareTray /></Suspense>
                     </>

@@ -1,13 +1,23 @@
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import SEO from "@/components/seo/SEO";
 import HeroBanner from "@/components/home/HeroBanner";
 import TrustStrip from "@/components/home/TrustStrip";
 import CategoryGrid from "@/components/home/CategoryGrid";
-import { PopularRail, DealsRail, RecentlyViewedRail } from "@/components/home/DiscoverySections";
-import PromoBanners from "@/components/home/PromoBanners";
-import BundlesSection from "@/components/home/BundlesSection";
-import NewsletterSignup from "@/components/home/NewsletterSignup";
+import { PopularRail, DealsRail } from "@/components/home/DiscoverySections";
+import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
+
+// Below-fold sections stay out of the first-paint bundle. Their
+// placeholders reserve approximately the rendered height so loading
+// them does not shift the page under the reader.
+const PromoBanners = lazy(() => import("@/components/home/PromoBanners"));
+const RecentlyViewedRail = lazy(() =>
+  import("@/components/home/DiscoverySections").then((module) => ({
+    default: module.RecentlyViewedRail,
+  }))
+);
+const BundlesSection = lazy(() => import("@/components/home/BundlesSection"));
+const NewsletterSignup = lazy(() => import("@/components/home/NewsletterSignup"));
 
 /**
  * Homepage (2026-12-12 premium redesign): hero → trust strip →
@@ -37,12 +47,31 @@ const Index = () => {
       <TrustStrip />
       <CategoryGrid />
       <PopularRail />
-      <PromoBanners />
+      <Suspense
+        fallback={
+          <div
+            className="container min-h-[24.5rem] py-2 sm:min-h-[28.5rem] sm:py-4 lg:min-h-[14.5rem]"
+            aria-hidden
+          />
+        }
+      >
+        <PromoBanners />
+      </Suspense>
       <DealsRail />
-      <RecentlyViewedRail />
+      <Suspense fallback={<div className="min-h-px" aria-hidden />}>
+        <RecentlyViewedRail />
+      </Suspense>
       {/* Bundle offers (step 11 — renders nothing when none are active) */}
-      <BundlesSection />
-      <NewsletterSignup />
+      <Suspense fallback={<div className="min-h-px" aria-hidden />}>
+        <BundlesSection />
+      </Suspense>
+      <Suspense
+        fallback={
+          <div className="min-h-[26rem] bg-[#fff6ec] sm:min-h-[22rem] lg:min-h-[16rem]" aria-hidden />
+        }
+      >
+        <NewsletterSignup />
+      </Suspense>
     </div>
   );
 };

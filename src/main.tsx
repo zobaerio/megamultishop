@@ -27,6 +27,6 @@ requestAnimationFrame(() => {
     if (!splash) return;
     splash.style.opacity = "0";
     splash.style.pointerEvents = "none";
-    window.setTimeout(() => splash.remove(), 400);
+    window.setTimeout(() => splash.remove(), 180);
   });
 });

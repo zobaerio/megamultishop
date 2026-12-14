@@ -14,19 +14,33 @@ import { PRODUCT_COUNT_LABEL } from "@/lib/siteStats";
 // Category groups whose real product photos style the hero composition.
 const HERO_PHOTO_GROUPS = ["womens-clothing", "gents-winter", "bag-collection"];
 
+// Static, resized copies of the current hero photos in our own Supabase
+// Storage. These render on the very first paint (the main one is also
+// preloaded from index.html), so the hero never waits for the
+// homepage_data RPC or a full-size ShopBase hotlink. RPC candidates are
+// only a fallback if a static photo fails to load.
+const HERO_STATIC_PHOTOS = [
+  "https://qjcixsiuhxtagrccwjkg.supabase.co/storage/v1/object/public/site-assets/hero/hero-womens-clothing-20261214.webp",
+  "https://qjcixsiuhxtagrccwjkg.supabase.co/storage/v1/object/public/site-assets/hero/hero-gents-winter-20261214.webp",
+  "https://qjcixsiuhxtagrccwjkg.supabase.co/storage/v1/object/public/site-assets/hero/hero-bag-collection-20261214.webp",
+];
+
 export default function HeroBanner() {
   const { data } = useHomepageData();
   const [failed, setFailed] = useState<ReadonlySet<string>>(new Set());
 
-  // First in-stock real photo per chosen group (with dead-image fallback).
+  // Static photo first per slot, then live RPC candidates for that
+  // group (dead-image fallback); emoji only if every candidate fails.
   const photos = useMemo(() => {
-    const picked: string[] = [];
-    for (const slug of HERO_PHOTO_GROUPS) {
-      const img = (data.hero[slug] || []).find(
-        (candidate) => !failed.has(candidate) && !picked.includes(candidate)
+    const picked: (string | undefined)[] = [];
+    HERO_PHOTO_GROUPS.forEach((slug, index) => {
+      const candidates = [HERO_STATIC_PHOTOS[index], ...(data.hero[slug] || [])];
+      picked.push(
+        candidates.find(
+          (candidate) => candidate && !failed.has(candidate) && !picked.includes(candidate)
+        )
       );
-      if (img) picked.push(img);
-    }
+    });
     return picked;
   }, [data.hero, failed]);
 
@@ -77,7 +91,7 @@ export default function HeroBanner() {
           </div>
 
           {/* Real catalogue photography composition */}
-          <div className="relative mx-auto w-full max-w-[26rem] lg:max-w-none" aria-hidden={photos.length === 0}>
+          <div className="relative mx-auto w-full max-w-[26rem] lg:max-w-none" aria-hidden={photos.every((photo) => !photo)}>
             <div className="flex items-end justify-center gap-4 sm:gap-5">
               {/* main arch photo */}
               <div className="relative h-52 w-[58%] overflow-hidden rounded-b-[1.75rem] rounded-t-[9rem] bg-orange-100 shadow-[0_24px_48px_-16px_hsl(20_20%_10%/0.25)] sm:h-[17rem] lg:h-[26rem]">
@@ -116,7 +130,7 @@ export default function HeroBanner() {
                     <img
                       src={photos[2]}
                       alt=""
-                      loading="lazy"
+                      loading="eager"
                       decoding="async"
                       onError={() => markFailed(photos[2])}
                       className="h-full w-full object-cover"

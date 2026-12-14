@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Product } from "@/types";
@@ -146,6 +147,68 @@ const EMPTY_HOMEPAGE_DATA: HomepageData = {
   winter: { maxDiscountPct: 0, image: null },
 };
 
+const HOMEPAGE_CACHE_KEY = "mms_homepage_cache_v1";
+const HOMEPAGE_CACHE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+const HOMEPAGE_CACHE_MAX_BYTES = 250_000;
+
+interface HomepageCacheEntry {
+  savedAt: number;
+  data: HomepageData;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === "object" && !Array.isArray(value);
+}
+
+function readHomepageCache(): HomepageCacheEntry | undefined {
+  try {
+    const raw = localStorage.getItem(HOMEPAGE_CACHE_KEY);
+    if (!raw || raw.length > HOMEPAGE_CACHE_MAX_BYTES) return undefined;
+    const parsed: unknown = JSON.parse(raw);
+    if (!isRecord(parsed) || !isRecord(parsed.data)) return undefined;
+
+    const savedAt = Number(parsed.savedAt);
+    const now = Date.now();
+    if (
+      !Number.isFinite(savedAt) ||
+      savedAt > now + 5 * 60 * 1000 ||
+      now - savedAt > HOMEPAGE_CACHE_MAX_AGE_MS
+    ) {
+      return undefined;
+    }
+
+    const data = parsed.data;
+    if (
+      typeof data.totalProducts !== "number" ||
+      !Number.isFinite(data.totalProducts) ||
+      data.totalProducts <= 0 ||
+      !isRecord(data.categories) ||
+      !Array.isArray(data.popular) ||
+      !Array.isArray(data.deals) ||
+      !isRecord(data.hero) ||
+      !isRecord(data.winter)
+    ) {
+      return undefined;
+    }
+
+    return { savedAt, data: data as unknown as HomepageData };
+  } catch {
+    return undefined;
+  }
+}
+
+function writeHomepageCache(data: HomepageData) {
+  if (data.totalProducts <= 0) return;
+  try {
+    const raw = JSON.stringify({ savedAt: Date.now(), data });
+    if (raw.length <= HOMEPAGE_CACHE_MAX_BYTES) {
+      localStorage.setItem(HOMEPAGE_CACHE_KEY, raw);
+    }
+  } catch {
+    // Storage can be unavailable/full; the network result still renders.
+  }
+}
+
 /**
  * Homepage-only data: one homepage_data() RPC (~10 KB on the wire)
  * instead of downloading the full 9,521-product catalogue before the
@@ -155,11 +218,20 @@ const EMPTY_HOMEPAGE_DATA: HomepageData = {
  * fall back to fetching every product.
  */
 export function useHomepageData() {
+  // Read once per mounted hook. React Query receives the cached payload
+  // as initialData with its real timestamp: repeat opens render real
+  // categories/rails immediately, then stale data revalidates in the
+  // background without blanking the page.
+  const [cached] = useState<HomepageCacheEntry | undefined>(() => readHomepageCache());
   const { data, isLoading } = useQuery({
     queryKey: ["homepage-data"],
+    initialData: cached?.data,
+    initialDataUpdatedAt: cached?.savedAt,
     queryFn: async (): Promise<HomepageData> => {
       const { data, error } = await (supabase as any).rpc("homepage_data");
-      if (error || !data) return EMPTY_HOMEPAGE_DATA;
+      // Throwing preserves cached initialData on a failed revalidation;
+      // with no cache the hook below still resolves to EMPTY_HOMEPAGE_DATA.
+      if (error || !data) throw error || new Error("homepage_data returned no data");
 
       const categories: Record<string, HomepageCategoryData> = {};
       for (const [slug, value] of Object.entries<any>(data.categories || {})) {
@@ -178,7 +250,7 @@ export function useHomepageData() {
           : [];
       }
 
-      return {
+      const homepageData: HomepageData = {
         totalProducts: Number(data.total_products) || 0,
         categories,
         popular: Array.isArray(data.popular) ? data.popular.map(mapDbProduct) : [],
@@ -189,6 +261,8 @@ export function useHomepageData() {
           image: data.winter?.image ? fixImageUrl(data.winter.image) : null,
         },
       };
+      writeHomepageCache(homepageData);
+      return homepageData;
     },
     staleTime: 10 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
