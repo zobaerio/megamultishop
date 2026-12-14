@@ -92,7 +92,7 @@ export default function Cart() {
         </div>
 
         {/* Summary */}
-        <div className="bg-card rounded-lg border border-border p-5 h-fit sticky top-[116px]">
+        <div className="bg-card rounded-lg border border-border p-5 h-fit sticky top-[98px]">
           <h2 className="font-display font-bold text-foreground mb-4">Order Summary</h2>
           <div className="space-y-2 text-sm">
             <div className="flex justify-between">

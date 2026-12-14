@@ -619,7 +619,7 @@ export default function Products() {
       <div className="flex flex-col lg:flex-row gap-6">
         <aside className="hidden lg:block lg:w-56 flex-shrink-0">
 
-          <div className="rounded-2xl border border-border bg-card p-4 shadow-card sticky top-[116px]">
+          <div className="rounded-2xl border border-border bg-card p-4 shadow-card sticky top-[98px]">
             <h3 className="font-display font-bold text-foreground mb-3">Categories</h3>
             <ul className="space-y-1">
               <li>
