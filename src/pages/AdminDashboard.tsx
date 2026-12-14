@@ -155,7 +155,12 @@ export default function AdminDashboard() {
         </header>
 
         <div className="p-3 sm:p-6">
-          {activeTab === "dashboard" && <DashboardTab />}
+          {activeTab === "dashboard" && (
+            <DashboardTab
+              pendingResellerCount={pendingResellerCount}
+              onOpenResellers={() => setActiveTab("resellers")}
+            />
+          )}
           {activeTab === "analytics" && <AnalyticsTab />}
           {activeTab === "products" && <ProductsTab />}
           {activeTab === "inventory" && <InventoryTab />}
@@ -276,7 +281,13 @@ function ListSkeleton({ count = 5 }: { count?: number }) {
 }
 
 /* ── Dashboard ── */
-function DashboardTab() {
+function DashboardTab({
+  pendingResellerCount = 0,
+  onOpenResellers,
+}: {
+  pendingResellerCount?: number;
+  onOpenResellers?: () => void;
+}) {
   const [stats, setStats] = useState({ products: 0, orders: 0, revenue: 0, externalClicks: 0 });
   const [loading, setLoading] = useState(true);
 
@@ -297,7 +308,25 @@ function DashboardTab() {
   if (loading) return <CardSkeleton />;
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+    <div className="space-y-3 sm:space-y-4">
+      {/* Pending reseller applications surface on the FIRST admin
+          screen — the Resellers tab sits far right in the scrollable
+          tab bar and is off-screen on phones (owner could not find
+          the application 2026-12-14). */}
+      {pendingResellerCount > 0 && (
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3">
+          <p className="text-sm font-bold text-destructive">
+            ⚠️ {pendingResellerCount.toLocaleString("bn-BD")}টি রিসেলার আবেদন অনুমোদনের অপেক্ষায় আছে
+          </p>
+          <button
+            onClick={onOpenResellers}
+            className="ml-auto rounded-lg bg-destructive px-3 py-1.5 text-xs font-bold text-destructive-foreground transition-opacity hover:opacity-85"
+          >
+            আবেদন দেখুন
+          </button>
+        </div>
+      )}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
       {[
         { label: "Products", value: stats.products, icon: Package, color: "text-primary" },
         { label: "Orders", value: stats.orders, icon: ShoppingCart, color: "text-success" },
@@ -310,6 +339,7 @@ function DashboardTab() {
           <p className="text-xs sm:text-sm text-muted-foreground">{s.label}</p>
         </div>
       ))}
+      </div>
     </div>
   );
 }
