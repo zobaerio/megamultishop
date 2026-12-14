@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, lazy, Suspense } from "react";
+import { RESELLER_ICON_URL } from "@/lib/brandAssets";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -294,9 +295,11 @@ export default function ResellerDashboard() {
   const sidebar = (
     <div className="flex h-full flex-col bg-gradient-to-b from-zinc-950 via-zinc-900 to-[#2a0e04] text-white">
       <div className="flex items-center gap-3 px-5 pb-4 pt-6">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-500 to-rose-500 shadow-lg shadow-orange-900/40 ring-1 ring-white/30">
-          <Store className="h-5 w-5" />
-        </span>
+        <img
+          src={RESELLER_ICON_URL}
+          alt="Mega Multi Shop Reseller"
+          className="h-11 w-11 shrink-0 rounded-2xl bg-white object-contain p-0.5 shadow-lg shadow-orange-900/40 ring-1 ring-white/30"
+        />
         <div className="min-w-0">
           <p className="truncate font-display text-sm font-bold">{shop?.shop_name || "Reseller Dashboard"}</p>
           <p className="truncate text-[11px] text-orange-200/80">

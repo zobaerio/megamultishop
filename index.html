@@ -19,7 +19,7 @@
          even inside Facebook's in-app browser on slow 4G. Removed by
          main.tsx as soon as React mounts. */
       #app-splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(160deg,#fff7ed 0%,#ffedd5 55%,#ffe4e6 100%);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;transition:opacity .15s ease}
-      #app-splash .mark{width:64px;height:64px;border-radius:18px;background:#ff5722;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 30px rgba(255,87,34,.35)}
+      #app-splash .mark{width:88px;height:88px;border-radius:22px;object-fit:contain;box-shadow:0 12px 30px rgba(255,87,34,.35)}
       #app-splash .name{font-size:22px;font-weight:800;color:#1c1917;letter-spacing:-.02em}
       #app-splash .name span{color:#ff5722}
       #app-splash .spin{width:26px;height:26px;border-radius:50%;border:3px solid rgba(255,87,34,.25);border-top-color:#ff5722;animation:mms-spin .8s linear infinite}
@@ -27,7 +27,9 @@
       @keyframes mms-spin{to{transform:rotate(360deg)}}
     </style>
     <meta name="theme-color" content="#ff5722" />
-    <link rel="apple-touch-icon" href="/app-icon-192.png" />
+    <link rel="icon" type="image/png" sizes="64x64" href="https://qjcixsiuhxtagrccwjkg.supabase.co/storage/v1/object/public/site-assets/logo/logo-64.png" />
+    <link rel="shortcut icon" href="https://qjcixsiuhxtagrccwjkg.supabase.co/storage/v1/object/public/site-assets/logo/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="https://qjcixsiuhxtagrccwjkg.supabase.co/storage/v1/object/public/site-assets/logo/logo-180.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Mega Multi Shop" />
@@ -55,7 +57,7 @@
             "@id": "https://megamultishop.vercel.app/#organization",
             "name": "Mega Multi Shop",
             "url": "https://megamultishop.vercel.app/",
-            "logo": "https://megamultishop.vercel.app/app-icon-512.png",
+            "logo": "https://qjcixsiuhxtagrccwjkg.supabase.co/storage/v1/object/public/site-assets/logo/logo-512.png",
             "description": "Bangladesh's premier multi-vendor marketplace for electronics, fashion, beauty and more.",
             "contactPoint": {
               "@type": "ContactPoint",
@@ -86,9 +88,7 @@
 
   <body>
     <div id="app-splash" aria-hidden="true">
-      <div class="mark">
-        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-      </div>
+      <img class="mark" src="https://qjcixsiuhxtagrccwjkg.supabase.co/storage/v1/object/public/site-assets/logo/logo-192.png" alt="Mega Multi Shop" width="88" height="88" />
       <div class="name">Mega <span>Multi</span> Shop</div>
       <div class="spin"></div>
       <div class="msg">লোড হচ্ছে...</div>

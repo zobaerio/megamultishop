@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Store } from "lucide-react";
 import { useHomepageData } from "@/hooks/useProducts";
 import { useReveal } from "@/hooks/useReveal";
+import { RESELLER_ICON_URL } from "@/lib/brandAssets";
 
 /**
  * Two soft promo banners (2026-12-12 redesign): winter collection
@@ -74,12 +75,13 @@ export default function PromoBanners() {
               ফ্রি যোগ দিন <ArrowRight className="h-3.5 w-3.5" />
             </span>
           </div>
-          <span
-            className="absolute -right-4 top-1/2 flex h-28 w-28 -translate-y-1/2 items-center justify-center rounded-full bg-white/60 text-primary sm:right-8"
-            aria-hidden
-          >
-            <Store className="h-12 w-12" strokeWidth={1.4} />
-          </span>
+          <img
+            src={RESELLER_ICON_URL}
+            alt="Mega Multi Shop Reseller"
+            loading="lazy"
+            decoding="async"
+            className="absolute -right-2 top-1/2 w-32 -translate-y-1/2 object-contain drop-shadow-lg sm:right-6 sm:w-44"
+          />
         </Link>
       </div>
     </section>

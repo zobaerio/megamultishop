@@ -22,6 +22,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { useAuth } from "@/context/AuthContext";
+import { RESELLER_ICON_URL } from "@/lib/brandAssets";
 
 /**
  * Public Reseller Program page (/reseller-program) — Unit B, 2026-12-14.
@@ -163,6 +164,14 @@ export default function ResellerProgram() {
       {/* Hero */}
       <section className="bg-[linear-gradient(120deg,#FF5722,#e53935)] text-white">
         <div className="container py-12 sm:py-16 text-center">
+          <img
+            src={RESELLER_ICON_URL}
+            alt="Mega Multi Shop Reseller"
+            width={220}
+            height={196}
+            fetchPriority="high"
+            className="mx-auto mb-5 w-44 rounded-3xl bg-white object-contain p-2 shadow-2xl sm:w-56"
+          />
           <p className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] text-white/85">
             Mega Multi Shop Reseller Program
           </p>

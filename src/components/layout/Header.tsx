@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { LOGO_HEADER_URL } from "@/lib/brandAssets";
 import { Link, useNavigate } from "react-router-dom";
 import {
   ShoppingCart,
@@ -170,19 +171,15 @@ export default function Header() {
             {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>
 
-          <Link to="/" className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-primary text-white shadow-hover sm:h-9 sm:w-9">
-              <ShoppingBag className="h-5 w-5" />
-            </span>
-            <span className="leading-none">
-              <span className="block font-display text-[12px] font-extrabold leading-[1.05] tracking-tight text-gradient-primary sm:text-xl sm:leading-none">
-                Mega Multi
-                <br className="sm:hidden" /> Shop
-              </span>
-              <span className="hidden text-[11px] font-medium tracking-wide text-muted-foreground lg:block">
-                সবকিছু এক জায়গায়
-              </span>
-            </span>
+          <Link to="/" className="flex shrink-0 items-center" aria-label="Mega Multi Shop — হোম">
+            <img
+              src={LOGO_HEADER_URL}
+              alt="Mega Multi Shop"
+              width={42}
+              height={40}
+              fetchPriority="high"
+              className="h-10 w-auto rounded-[10px] object-contain lg:h-11"
+            />
           </Link>
 
           {searchBox("header-search-mobile", true)}

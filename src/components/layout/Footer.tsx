@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { LOGO_HEADER_URL } from "@/lib/brandAssets";
 import { Link } from "react-router-dom";
 import {
   ShoppingBag,
@@ -68,10 +69,15 @@ export default function Footer() {
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-5">
           {/* Brand */}
           <div className="lg:col-span-2">
-            <Link to="/" className="flex items-center gap-2">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-primary text-white shadow-hover">
-                <ShoppingBag className="h-5 w-5" />
-              </span>
+            <Link to="/" className="flex items-center gap-3" aria-label="Mega Multi Shop — হোম">
+              <img
+                src={LOGO_HEADER_URL}
+                alt="Mega Multi Shop"
+                width={48}
+                height={46}
+                loading="lazy"
+                className="h-12 w-auto rounded-xl bg-white object-contain p-0.5"
+              />
               <span className="font-display text-xl font-extrabold text-white">
                 Mega Multi Shop
               </span>
