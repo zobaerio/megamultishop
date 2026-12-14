@@ -327,3 +327,81 @@
   font-weight: 800;
   letter-spacing: -0.01em;
 }
+
+/* ── Customer Account premium polish (owner request 2026-12-15) ────
+   Mirrors .mms-admin language, scoped to .mms-account (Dashboard +
+   MyAccount roots) so the storefront is untouched. */
+.mms-account {
+  background:
+    radial-gradient(900px 480px at 85% -10%, rgba(255, 75, 18, 0.10), transparent 60%),
+    radial-gradient(760px 420px at -10% 0%, rgba(243, 45, 69, 0.07), transparent 55%),
+    linear-gradient(180deg, #fff8f3 0%, #fdf4f1 45%, #faf6f3 100%);
+  border-radius: 1.5rem;
+}
+.mms-account-card {
+  border: 1px solid rgba(255, 122, 69, 0.14);
+  box-shadow:
+    0 1px 2px rgba(90, 35, 10, 0.04),
+    0 8px 24px -12px rgba(160, 60, 20, 0.14);
+}
+.mms-account .mms-stat-card {
+  transition: transform 0.22s cubic-bezier(0.22, 0.61, 0.36, 1),
+    box-shadow 0.22s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.mms-account .mms-stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 2px 4px rgba(90, 35, 10, 0.05),
+    0 16px 32px -12px rgba(160, 60, 20, 0.28);
+}
+.mms-account .mms-rise {
+  opacity: 0;
+  animation: mms-admin-rise 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+.mms-account input:focus-visible,
+.mms-account select:focus-visible,
+.mms-account textarea:focus-visible {
+  outline: none;
+  border-color: #ff4b12;
+  box-shadow: 0 0 0 3px rgba(255, 75, 18, 0.18);
+}
+.mms-account ::-webkit-scrollbar { width: 8px; height: 8px; }
+.mms-account ::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(255, 75, 18, 0.45), rgba(243, 45, 69, 0.45));
+  border-radius: 999px;
+}
+.mms-account ::-webkit-scrollbar-track { background: transparent; }
+.mms-account .mms-no-scrollbar::-webkit-scrollbar { display: none; }
+.mms-account .mms-no-scrollbar { scrollbar-width: none; }
+/* Subcomponent primitives inherit polish without logic rewrites */
+.mms-account .rounded-xl.bg-card,
+.mms-account .rounded-xl.bg-white,
+.mms-account .rounded-lg.bg-white {
+  border-radius: 1rem;
+  border-color: rgba(255, 122, 69, 0.16);
+  box-shadow:
+    0 1px 2px rgba(90, 35, 10, 0.04),
+    0 10px 26px -14px rgba(160, 60, 20, 0.18);
+}
+.mms-account .bg-gradient-primary {
+  background-image: linear-gradient(120deg, #ff7a2f, #ff4b12 55%, #f32d45);
+}
+.mms-account button.bg-gradient-primary,
+.mms-account a.bg-gradient-primary {
+  box-shadow: 0 8px 18px -8px rgba(255, 75, 18, 0.65);
+  transition: filter 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+.mms-account button.bg-gradient-primary:hover:not(:disabled),
+.mms-account a.bg-gradient-primary:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 12px 24px -8px rgba(255, 75, 18, 0.75);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mms-account .mms-rise {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .mms-account .mms-stat-card { transition: none !important; }
+  .mms-account .mms-stat-card:hover { transform: none !important; }
+}

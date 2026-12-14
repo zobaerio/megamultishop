@@ -38,13 +38,45 @@ export default function MyAccount() {
 
   if (!user) return null;
 
+  const name = profile?.full_name || user.email?.split("@")[0] || "গ্রাহক";
+  const joined = user.created_at
+    ? new Date(user.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
+    : "";
+
   return (
-    <div className="container py-8 max-w-4xl mx-auto">
+    <div className="container py-4 sm:py-6 max-w-4xl mx-auto">
+     <div className="mms-account p-3 pb-6 sm:p-5 sm:pb-8">
       <BackButton />
-      <h1 className="text-2xl font-display font-bold text-foreground mb-6">My Account</h1>
+      {/* Premium header card */}
+      <div className="mms-rise relative mb-4 overflow-hidden rounded-3xl bg-gradient-to-br from-[#ff7a2f] via-[#ff4b12] to-[#f32d45] p-5 text-white shadow-xl shadow-orange-500/30 sm:p-6">
+        <div className="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full bg-white/15 blur-2xl" aria-hidden />
+        <div className="pointer-events-none absolute -bottom-20 left-1/3 h-44 w-44 rounded-full bg-rose-300/25 blur-2xl" aria-hidden />
+        <div className="relative flex flex-wrap items-center gap-4">
+          {profile?.avatar_url ? (
+            <img src={profile.avatar_url} alt={name} className="h-14 w-14 shrink-0 rounded-full object-cover ring-2 ring-white/70 shadow-lg sm:h-16 sm:w-16" />
+          ) : (
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white/20 font-display text-xl font-bold ring-2 ring-white/70 shadow-lg backdrop-blur sm:h-16 sm:w-16 sm:text-2xl" aria-hidden>
+              {name.trim().charAt(0).toUpperCase()}
+            </div>
+          )}
+          <div className="min-w-[9rem] flex-1">
+            <h1 className="font-display text-lg font-bold leading-tight sm:text-2xl">My Account</h1>
+            <p className="mt-0.5 truncate text-xs text-orange-50/95 sm:text-sm">
+              {name} • {user.email}{joined && ` • যোগ দিয়েছেন ${joined}`}
+            </p>
+            <span className="mt-2.5 inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-semibold backdrop-blur">
+              অ্যাকাউন্ট সক্রিয়
+            </span>
+          </div>
+          <button onClick={() => navigate("/dashboard")}
+            className="inline-flex shrink-0 items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-bold text-[#ff4b12] shadow-md transition hover:bg-orange-50 max-sm:w-full max-sm:justify-center">
+            <LayoutDashboard className="h-4 w-4" /> ড্যাশবোর্ড
+          </button>
+        </div>
+      </div>
       {isAdmin && (
         <button onClick={() => navigate("/admin")}
-          className="mb-6 flex w-full items-center gap-3 rounded-2xl bg-gradient-to-r from-orange-500 to-rose-500 p-4 text-left text-white shadow-md shadow-orange-500/25">
+          className="mms-rise mb-4 flex w-full items-center gap-3 rounded-2xl bg-gradient-to-r from-[#241016] to-[#3a1420] p-4 text-left text-white shadow-lg shadow-rose-900/25 transition hover:brightness-125">
           <LayoutDashboard className="h-6 w-6 shrink-0" />
           <span className="min-w-0 flex-1">
             <span className="block font-display text-base font-bold">Admin Panel</span>
@@ -53,7 +85,7 @@ export default function MyAccount() {
         </button>
       )}
 
-      <div className="-mx-4 mb-6 flex gap-1 overflow-x-auto border-b border-border px-4 sm:mx-0 sm:gap-2 sm:px-0">
+      <div className="mms-no-scrollbar -mx-3 mb-5 flex gap-2 overflow-x-auto px-3 pb-1 sm:-mx-5 sm:px-5">
         {[
           { id: "profile" as const, label: "Profile", icon: User },
           { id: "orders" as const, label: "Order History", icon: Package },
@@ -64,10 +96,10 @@ export default function MyAccount() {
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`flex shrink-0 items-center gap-2 whitespace-nowrap px-3 py-3 text-sm font-medium border-b-2 transition-colors sm:px-4 ${
+            className={`flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 py-2.5 text-sm font-semibold transition ${
               activeTab === tab.id
-                ? "border-primary text-primary"
-                : "border-transparent text-muted-foreground hover:text-foreground"
+                ? "bg-gradient-to-r from-[#ff7a2f] via-[#ff4b12] to-[#f32d45] text-white shadow-md shadow-orange-500/35"
+                : "mms-account-card bg-white text-foreground hover:text-[#ff4b12]"
             }`}
           >
             <tab.icon className="w-4 h-4" />
@@ -81,6 +113,7 @@ export default function MyAccount() {
       {activeTab === "loyalty" && <LoyaltyTab userId={user.id} />}
       {activeTab === "subscriptions" && <SubscriptionsTab userId={user.id} />}
       {activeTab === "notifications" && <PushToggle userId={user.id} />}
+     </div>
     </div>
   );
 }
@@ -204,16 +237,16 @@ function ProfileTab({ user, profile }: { user: any; profile: any }) {
     }
   };
 
-  const field = "w-full px-3 py-2.5 rounded-lg border border-input bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring text-sm";
+  const field = "w-full px-3.5 py-2.5 rounded-xl border border-orange-100 bg-white text-foreground shadow-sm focus:outline-none text-sm";
 
   return (
     <div className="space-y-6">
-      <div className="bg-card rounded-xl border border-border p-4 sm:p-6 shadow-card space-y-5">
+      <div className="mms-account-card mms-rise bg-white rounded-3xl border border-orange-100 p-4 sm:p-6 space-y-5">
         <div className="flex items-center gap-3 pb-4 border-b border-border">
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
-            className="relative w-14 h-14 rounded-full overflow-hidden border border-border flex items-center justify-center bg-primary/10"
+            className="relative w-16 h-16 shrink-0 rounded-full overflow-hidden ring-2 ring-orange-200 shadow-md flex items-center justify-center bg-gradient-to-br from-orange-100 to-rose-100"
             aria-label="প্রোফাইল ছবি পরিবর্তন করুন"
           >
             {form.avatar_url ? (
@@ -351,14 +384,14 @@ function ProfileTab({ user, profile }: { user: any; profile: any }) {
         <button
           onClick={handleSave}
           disabled={saving}
-          className="flex items-center gap-2 px-6 py-2.5 rounded-lg bg-gradient-primary text-primary-foreground font-medium text-sm hover:opacity-90 transition-opacity disabled:opacity-50"
+          className="flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-[#ff7a2f] via-[#ff4b12] to-[#f32d45] text-white font-bold text-sm shadow-md shadow-orange-500/35 transition hover:brightness-105 disabled:opacity-50"
         >
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
           {saving ? "সেভ হচ্ছে..." : "পরিবর্তন সেভ করুন"}
         </button>
       </div>
 
-      <div className="bg-card rounded-xl border border-border p-4 sm:p-6 shadow-card space-y-4">
+      <div className="mms-account-card mms-rise bg-white rounded-3xl border border-orange-100 p-4 sm:p-6 space-y-4">
         <div className="flex items-center gap-2">
           <Lock className="w-4 h-4 text-primary" />
           <h2 className="font-display font-bold text-foreground">পাসওয়ার্ড পরিবর্তন</h2>
@@ -392,7 +425,7 @@ function ProfileTab({ user, profile }: { user: any; profile: any }) {
         <button
           onClick={handlePasswordChange}
           disabled={pwSaving || !pw.next}
-          className="flex items-center gap-2 px-6 py-2.5 rounded-lg border border-border font-medium text-sm hover:bg-muted/50 transition-colors disabled:opacity-50"
+          className="flex items-center gap-2 px-6 py-3 rounded-full border border-orange-200 bg-white font-bold text-sm text-foreground shadow-sm transition hover:bg-orange-50 hover:text-[#ff4b12] disabled:opacity-50"
         >
           {pwSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Lock className="w-4 h-4" />}
           {pwSaving ? "আপডেট হচ্ছে..." : "পাসওয়ার্ড আপডেট করুন"}
@@ -454,7 +487,7 @@ function OrdersTab({ userId }: { userId: string }) {
 
   if (orders.length === 0) {
     return (
-      <div className="bg-card rounded-xl border border-border p-12 text-center shadow-card">
+      <div className="mms-account-card bg-white rounded-3xl border border-orange-100 p-12 text-center">
         <Package className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
         <p className="text-foreground font-medium">No orders yet</p>
         <p className="text-sm text-muted-foreground mt-1">Your order history will appear here</p>
@@ -465,7 +498,7 @@ function OrdersTab({ userId }: { userId: string }) {
   return (
     <div className="space-y-4">
       {orders.map((order) => (
-        <div key={order.id} className="bg-card rounded-xl border border-border shadow-card overflow-hidden">
+        <div key={order.id} className="mms-account-card bg-white rounded-3xl border border-orange-100 overflow-hidden">
           <button
             onClick={() => loadItems(order.id)}
             className="w-full p-4 flex items-center justify-between hover:bg-muted/30 transition-colors text-left"
