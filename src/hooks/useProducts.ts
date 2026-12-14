@@ -576,3 +576,48 @@ export function useShopFacets(categorySlugs: string[] | null) {
   });
   return data || EMPTY_FACETS;
 }
+
+/**
+ * Mixed-category homepage feed (owner request 2026-12-14): products
+ * interleaved across ALL categories via the mixed_products() RPC —
+ * one product per category per round, newest first within category.
+ * Powers both the জনপ্রিয় rail (first 12) and the "সব ক্যাটাগরির
+ * প্রোডাক্ট" grid below it (the rest, load-more pages of 24), so the
+ * homepage never shows one category's products only. One small RPC
+ * per page; separate from the homepage_data SWR cache.
+ */
+export const MIXED_PAGE_SIZE = 24;
+
+export function useMixedProducts() {
+  const query = useInfiniteQuery({
+    queryKey: ["mixed-products"],
+    initialPageParam: 0,
+    queryFn: async ({ pageParam }) => {
+      const { data, error } = await (supabase as any).rpc("mixed_products", {
+        p_page: pageParam,
+        p_page_size: MIXED_PAGE_SIZE,
+      });
+      if (error || !data) throw error || new Error("mixed_products returned no data");
+      return {
+        items: (Array.isArray(data.items) ? data.items : []).map(mapDbProduct) as Product[],
+        total: Number(data.total) || 0,
+        page: pageParam,
+      };
+    },
+    getNextPageParam: (lastPage) =>
+      (lastPage.page + 1) * MIXED_PAGE_SIZE < lastPage.total ? lastPage.page + 1 : undefined,
+    staleTime: 5 * 60 * 1000,
+    gcTime: 30 * 60 * 1000,
+  });
+  const products = query.data?.pages.flatMap((p) => p.items) ?? [];
+  return {
+    products,
+    total: query.data?.pages[0]?.total ?? null,
+    loading: query.isLoading,
+    hasMore: !!query.hasNextPage,
+    loadMore: () => {
+      if (query.hasNextPage && !query.isFetchingNextPage) query.fetchNextPage();
+    },
+    loadingMore: query.isFetchingNextPage,
+  };
+}

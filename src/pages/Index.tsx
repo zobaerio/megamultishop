@@ -17,6 +17,7 @@ const RecentlyViewedRail = lazy(() =>
   }))
 );
 const BundlesSection = lazy(() => import("@/components/home/BundlesSection"));
+const MixedSection = lazy(() => import("@/components/home/MixedSection"));
 const NewsletterSignup = lazy(() => import("@/components/home/NewsletterSignup"));
 
 /**
@@ -58,6 +59,15 @@ const Index = () => {
         <PromoBanners />
       </Suspense>
       <DealsRail />
+      {/* Maximum mixed products from all categories (owner request
+          2026-12-14) — interleaved feed with load-more. */}
+      <Suspense
+        fallback={
+          <div className="container min-h-[60rem] py-10 sm:min-h-[48rem] lg:min-h-[36rem]" aria-hidden />
+        }
+      >
+        <MixedSection />
+      </Suspense>
       <Suspense fallback={<div className="min-h-px" aria-hidden />}>
         <RecentlyViewedRail />
       </Suspense>

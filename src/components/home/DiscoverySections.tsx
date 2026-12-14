@@ -1,16 +1,16 @@
 import { useMemo } from "react";
 import ProductRail from "./ProductRail";
-import { useHomepageData, useProductsByIds } from "@/hooks/useProducts";
+import { useHomepageData, useMixedProducts, useProductsByIds } from "@/hooks/useProducts";
 import type { Product } from "@/types";
 
 /**
  * Homepage curated rails (2026-12-12 redesign): জনপ্রিয় প্রোডাক্ট and
- * আজকের সেরা ডিল — candidates come from the homepage_data() RPC
- * (review/rating-ranked and real-discount-ranked, 30 each) instead of
- * downloading the full catalogue. No sales ledger exists yet, so
- * "popular" remains the honest review proxy; deals rank by real
- * discount %. Client dedupes duplicate SKUs and shows 12 (two full
- * desktop rows of 6).
+ * আজকের সেরা ডিল. Deals candidates come from the homepage_data()
+ * RPC (real-discount-ranked). Popular now comes from the
+ * mixed_products() feed (owner request 2026-12-14: mixed products
+ * from ALL categories — the old review-proxy ranking was effectively
+ * all sharees because sharee was imported last). First 12 of the
+ * mixed feed; the "সব ক্যাটাগরির প্রোডাক্ট" grid continues from there.
  */
 function dedupe(list: Product[]) {
   const seen = new Set<string>();
@@ -22,15 +22,9 @@ function dedupe(list: Product[]) {
   });
 }
 
-function useRails() {
-  const { data, loading } = useHomepageData();
-  const popular = useMemo(() => dedupe(data.popular).slice(0, 12), [data.popular]);
-  const todaysDeals = useMemo(() => dedupe(data.deals).slice(0, 12), [data.deals]);
-  return { popular, todaysDeals, loading };
-}
-
 export function PopularRail() {
-  const { popular, loading } = useRails();
+  const { products, loading } = useMixedProducts();
+  const popular = useMemo(() => products.slice(0, 12), [products]);
   return (
     <ProductRail
       eyebrow="Popular Picks"
@@ -43,7 +37,8 @@ export function PopularRail() {
 }
 
 export function DealsRail() {
-  const { todaysDeals, loading } = useRails();
+  const { data, loading } = useHomepageData();
+  const todaysDeals = useMemo(() => dedupe(data.deals).slice(0, 12), [data.deals]);
   return (
     <ProductRail
       eyebrow="Today's Deals"
