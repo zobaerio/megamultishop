@@ -33,12 +33,12 @@ export default function BottomNav() {
                 end={it.exact}
                 className={({ isActive }) =>
                   cn(
-                    "flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium relative transition-colors",
+                    "flex flex-col items-center justify-center gap-0 py-1.5 text-[11px] font-medium relative transition-colors",
                     isActive ? "text-primary" : "text-muted-foreground hover:text-foreground"
                   )
                 }
               >
-                <div className="relative flex items-center justify-center rounded-full px-3 py-1 transition-colors">
+                <div className="relative flex items-center justify-center rounded-full px-3 py-0.5 transition-colors">
                   <Icon className="w-5 h-5" />
                   {it.badgeKey === "cart" && totalItems > 0 && (
                     <span className="absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-secondary text-secondary-foreground text-[10px] flex items-center justify-center font-bold">
@@ -46,7 +46,7 @@ export default function BottomNav() {
                     </span>
                   )}
                 </div>
-                <span>{it.label}</span>
+                <span className="leading-none">{it.label}</span>
               </NavLink>
             </li>
           );

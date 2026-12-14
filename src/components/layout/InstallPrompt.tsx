@@ -112,7 +112,7 @@ export default function InstallPrompt() {
   return (
     <div
       className="lg:hidden fixed left-3 right-3 z-[60] bg-card border-2 border-primary/40 rounded-2xl shadow-elevated p-4 animate-slide-in-right"
-      style={{ bottom: "calc(env(safe-area-inset-bottom) + 72px)" }}
+      style={{ bottom: "calc(env(safe-area-inset-bottom) + 56px)" }}
     >
       <button onClick={dismiss} className="absolute top-2 right-2 p-1 text-muted-foreground hover:text-foreground" aria-label="বন্ধ করুন">
         <X className="w-4 h-4" />

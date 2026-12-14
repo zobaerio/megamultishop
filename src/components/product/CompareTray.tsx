@@ -3,9 +3,9 @@ import { ArrowLeftRight, X, Trash2 } from "lucide-react";
 import { useCompare, MAX_COMPARE } from "@/context/CompareContext";
 
 // Roadmap step 10: floating tray for the product-comparison picks.
-// Sits above the mobile BottomNav (bottom-16) and below it on desktop
+// Sits above the mobile BottomNav (bottom-12) and below it on desktop
 // it docks to the bottom-right. On product pages the sticky buy bar
-// already occupies bottom-16, so the tray lifts above it there.
+// already occupies bottom-12, so the tray lifts above it there.
 export default function CompareTray() {
   const { items, removeFromCompare, clearCompare } = useCompare();
   const location = useLocation();
@@ -19,7 +19,7 @@ export default function CompareTray() {
   return (
     <div
       className={`fixed inset-x-0 z-40 px-3 lg:inset-x-auto lg:right-6 lg:px-0 ${
-        onProductPage ? "bottom-[8.75rem] lg:bottom-6" : "bottom-[4.25rem] lg:bottom-6"
+        onProductPage ? "bottom-[7.75rem] lg:bottom-6" : "bottom-[3.25rem] lg:bottom-6"
       }`}
     >
       <div className="mx-auto flex max-w-md items-center gap-2 rounded-2xl border border-border bg-card/95 p-2 shadow-elevated backdrop-blur lg:mx-0">

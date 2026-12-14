@@ -32,7 +32,7 @@ export default function Footer() {
   };
 
   return (
-    <footer className="mt-12 bg-gradient-dark pb-20 text-white/75 lg:pb-0">
+    <footer className="mt-12 bg-gradient-dark pb-16 text-white/75 lg:pb-0">
       {/* Newsletter band */}
       <div className="border-b border-white/10">
         <div className="container flex flex-col items-center gap-4 py-8 sm:flex-row sm:justify-between">

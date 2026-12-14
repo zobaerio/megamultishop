@@ -1231,7 +1231,7 @@ export default function ChatBot() {
       {/* Floating button */}
       <button
         onClick={handleToggleOpen}
-        className="fixed bottom-24 right-5 z-50 w-11 h-11 rounded-full bg-gradient-primary text-primary-foreground shadow-xl flex items-center justify-center hover:scale-105 transition-transform"
+        className="fixed bottom-20 right-5 z-50 w-11 h-11 rounded-full bg-gradient-primary text-primary-foreground shadow-xl flex items-center justify-center hover:scale-105 transition-transform"
         aria-label="Chat"
       >
         {open ? <X size={20} /> : <MessageCircle size={20} />}

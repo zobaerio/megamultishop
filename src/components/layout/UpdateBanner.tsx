@@ -64,7 +64,7 @@ export default function UpdateBanner() {
   if (!updateReady || dismissed) return null;
 
   return (
-    <div className="fixed inset-x-3 bottom-20 z-[90] mx-auto flex max-w-md items-center gap-3 rounded-2xl bg-stone-900 px-4 py-3 text-white shadow-2xl lg:bottom-6">
+    <div className="fixed inset-x-3 bottom-16 z-[90] mx-auto flex max-w-md items-center gap-3 rounded-2xl bg-stone-900 px-4 py-3 text-white shadow-2xl lg:bottom-6">
       <span className="text-xl" aria-hidden>
         🎉
       </span>

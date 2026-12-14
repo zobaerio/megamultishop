@@ -28,7 +28,7 @@ export default function OfflineIndicator() {
     <div
       role="status"
       className="fixed inset-x-3 z-[70] flex items-center justify-center gap-2 rounded-full bg-foreground px-4 py-2 text-center text-xs font-semibold text-background shadow-elevated lg:inset-x-auto lg:right-4"
-      style={{ bottom: "calc(env(safe-area-inset-bottom) + 76px)" }}
+      style={{ bottom: "calc(env(safe-area-inset-bottom) + 60px)" }}
     >
       <WifiOff className="h-4 w-4 shrink-0" />
       <span>আপনি অফলাইনে আছেন — কিছু তথ্য পুরনো হতে পারে</span>
