@@ -1,5 +1,5 @@
 import { NavLink } from "react-router-dom";
-import { Home, LayoutGrid, Search, ShoppingCart, Heart, User } from "lucide-react";
+import { Home, LayoutGrid, ShoppingCart, Heart, User } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
@@ -7,7 +7,6 @@ import { cn } from "@/lib/utils";
 const items = [
   { to: "/", label: "Home", icon: Home, exact: true },
   { to: "/categories", label: "প্রোডাক্ট", icon: LayoutGrid },
-  { to: "/products", label: "Shop", icon: Search },
   { to: "/cart", label: "Cart", icon: ShoppingCart, badgeKey: "cart" as const },
   { to: "/wishlist", label: "Wishlist", icon: Heart, authOnly: true },
   { to: "/dashboard", label: "Account", icon: User },
