@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Bell, BellOff, CheckCheck, Loader2 } from "lucide-react";
+import { Bell, BellOff, CheckCheck, Loader2, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { tabForLink, type AdminTab } from "./adminNav";
 
@@ -82,19 +82,31 @@ export default function NotificationCenter({
         setOpen(false);
       }
     };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
     document.addEventListener("mousedown", onDocClick);
-    return () => document.removeEventListener("mousedown", onDocClick);
+    document.addEventListener("touchstart", onDocClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDocClick);
+      document.removeEventListener("touchstart", onDocClick);
+      document.removeEventListener("keydown", onKey);
+    };
   }, []);
 
   const markAllRead = async () => {
     if (!userId || unread === 0) return;
-    setItems((prev) => prev.map((n) => ({ ...n, is_read: true })));
-    setUnread(0);
-    await supabase
+    const { error } = await supabase
       .from("notifications")
       .update({ is_read: true })
       .eq("user_id", userId)
-      .eq("is_read", false);
+      .eq("is_read", false)
+      .select("id");
+    if (!error) {
+      setItems((prev) => prev.map((n) => ({ ...n, is_read: true })));
+      setUnread(0);
+    }
     load();
   };
 
@@ -158,6 +170,14 @@ export default function NotificationCenter({
                 <CheckCheck className="h-3.5 w-3.5" /> Mark all read
               </button>
             )}
+            <button
+              type="button"
+              aria-label="Close notifications"
+              onClick={() => setOpen(false)}
+              className="flex h-7 w-7 items-center justify-center rounded-lg text-neutral-500 transition-colors hover:bg-orange-50 hover:text-neutral-900"
+            >
+              <X className="h-4 w-4" />
+            </button>
           </div>
 
           <div className="max-h-[60vh] overflow-y-auto">

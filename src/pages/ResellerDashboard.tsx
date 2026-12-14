@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, lazy, Suspense } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, lazy, Suspense } from "react";
 import { RESELLER_ICON_URL } from "@/lib/brandAssets";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
@@ -206,13 +206,53 @@ export default function ResellerDashboard() {
     return () => { supabase.removeChannel(channel); };
   }, [user, loadAll]);
 
-  const markAllAsRead = async () => {
-    if (!user || !notifications.length) return;
-    await supabase.from("commission_notifications").update({ processed: true })
-      .eq("reseller_id", user.id).eq("processed", false);
+  const notifRef = useRef<HTMLDivElement>(null);
+
+  const markAllAsRead = useCallback(async () => {
+    if (!user) return;
+    const { data, error } = await supabase.from("commission_notifications")
+      .update({ processed: true })
+      .eq("reseller_id", user.id).eq("processed", false)
+      .select("id");
+    if (error) {
+      toast.error("নোটিফিকেশন পড়া হিসেবে সেভ হয়নি — আবার চেষ্টা করুন");
+      return;
+    }
+    // Persisted (data = rows actually updated); only then clear locally.
     setNotifications((prev) => prev.map((n) => ({ ...n, processed: true })));
     setUnreadCount(0);
+    return data?.length ?? 0;
+  }, [user]);
+
+  // Opening the panel marks everything read (persisted in DB, so the
+  // badge does not come back after refresh).
+  const toggleNotifications = () => {
+    setShowNotifications((v) => {
+      if (!v && unreadCount > 0) void markAllAsRead();
+      return !v;
+    });
   };
+
+  // Close on outside click / tap / Escape.
+  useEffect(() => {
+    if (!showNotifications) return;
+    const onPointer = (e: Event) => {
+      if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
+        setShowNotifications(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowNotifications(false);
+    };
+    document.addEventListener("mousedown", onPointer);
+    document.addEventListener("touchstart", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onPointer);
+      document.removeEventListener("touchstart", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [showNotifications]);
 
   /* ── derived money / stats (real rows only) ── */
   const money = useMemo(() => {
@@ -375,8 +415,8 @@ export default function ResellerDashboard() {
               <h1 className="truncate font-display text-base font-bold text-foreground sm:text-lg">{activeNav.label}</h1>
               <p className="truncate text-[11px] text-muted-foreground">{activeNav.sub}</p>
             </div>
-            <div className="relative shrink-0">
-              <button onClick={() => setShowNotifications((v) => !v)}
+            <div ref={notifRef} className="relative shrink-0">
+              <button onClick={toggleNotifications}
                 className="relative rounded-xl border border-orange-200 p-2 text-orange-600 hover:bg-orange-50" aria-label="নোটিফিকেশন">
                 <Bell className="h-5 w-5" />
                 {unreadCount > 0 && (
@@ -389,9 +429,15 @@ export default function ResellerDashboard() {
                 <div className="fixed inset-x-2 top-[4.25rem] z-50 rounded-2xl border border-orange-100 bg-white shadow-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:w-80">
                   <div className="flex items-center justify-between border-b border-orange-50 p-3">
                     <h3 className="text-sm font-semibold text-foreground">নোটিফিকেশন</h3>
-                    {unreadCount > 0 && (
-                      <button onClick={markAllAsRead} className="text-xs font-medium text-orange-600 hover:underline">সব পড়া হয়েছে</button>
-                    )}
+                    <span className="ml-auto flex items-center gap-1">
+                      {unreadCount > 0 && (
+                        <button onClick={() => void markAllAsRead()} className="text-xs font-medium text-orange-600 hover:underline">সব পড়া হয়েছে</button>
+                      )}
+                      <button onClick={() => setShowNotifications(false)} aria-label="বন্ধ করুন"
+                        className="rounded-lg p-1.5 text-muted-foreground hover:bg-orange-50 hover:text-foreground">
+                        <X className="h-4 w-4" />
+                      </button>
+                    </span>
                   </div>
                   <div className="max-h-80 overflow-y-auto">
                     {notifications.length ? notifications.map((n) => (
@@ -417,7 +463,7 @@ export default function ResellerDashboard() {
           </div>
         </header>
 
-        <main className="mx-auto max-w-6xl space-y-4 px-4 py-5">
+        <main className="mx-auto w-full min-w-0 max-w-6xl space-y-4 overflow-x-clip px-4 py-5 [&>*]:min-w-0">
           {shop?.is_suspended && (
             <div className="flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
               <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0" />

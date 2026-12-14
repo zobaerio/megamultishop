@@ -167,7 +167,7 @@ export default function MarketingExtras({
   );
 
   return (
-    <div className="space-y-4">
+    <div className="min-w-0 max-w-full space-y-4">
       <SectionCard icon={Link2} chip={CHIPS[0]} title="আমার রেফারেল লিংক"
         sub={username ? "ইউজারনেম লিংক শেয়ার করুন — ক্লিক ও অর্ডার আপনার নামে জমা হবে" : "সেটিংসে ইউজারনেম সেট করলে সুন্দর শপ লিংক পাবেন"}>
         <div className="space-y-4">
@@ -224,10 +224,10 @@ export default function MarketingExtras({
       </SectionCard>
 
       <SectionCard icon={Megaphone} chip={CHIPS[2]} title="রেডি ক্যাপশন" sub="কপি করে ফেসবুক/হোয়াটসঅ্যাপ পোস্টে বসান">
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid min-w-0 gap-3 sm:grid-cols-2">
           {captions.map((c, i) => (
-            <div key={i} className="flex flex-col rounded-2xl bg-orange-50/60 p-3">
-              <p className="flex-1 whitespace-pre-line break-words text-sm text-foreground">{c}</p>
+            <div key={i} className="flex min-w-0 flex-col rounded-2xl bg-orange-50/60 p-3">
+              <p className="min-w-0 flex-1 whitespace-pre-line break-all text-sm text-foreground [overflow-wrap:anywhere]">{c}</p>
               <button onClick={() => copy(c, "ক্যাপশন কপি হয়েছে!")} className={`${ghostBtnCls} mt-3 self-start`}>
                 <Copy className="h-3.5 w-3.5" /> ক্যাপশন কপি
               </button>

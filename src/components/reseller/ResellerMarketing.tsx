@@ -177,7 +177,7 @@ export default function ResellerMarketing({ userId, username }: { userId: string
     "rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring";
 
   return (
-    <div className="bg-card rounded-lg border border-border p-5">
+    <div className="min-w-0 max-w-full bg-card rounded-lg border border-border p-4 sm:p-5">
       <h2 className="font-display font-bold text-foreground mb-1 flex items-center gap-2">
         <Megaphone className="w-5 h-5 text-primary" /> মার্কেটিং টুলস
       </h2>
@@ -191,7 +191,7 @@ export default function ResellerMarketing({ userId, username }: { userId: string
           <Link2 className="w-4 h-4 text-primary" /> আপনার শপ রেফারেল লিংক
         </h3>
         <div className="flex flex-wrap gap-2">
-          <input value={shopLink} readOnly className={`${inputCls} flex-1 min-w-[180px] bg-muted`} />
+          <input value={shopLink} readOnly className={`${inputCls} min-w-0 flex-1 basis-40 bg-muted`} />
           <button
             onClick={() => copy(shopLink, "শপ রেফারেল লিংক কপি হয়েছে!")}
             className="flex items-center gap-1 px-3 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium"
@@ -254,7 +254,7 @@ export default function ResellerMarketing({ userId, username }: { userId: string
             onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })}
             placeholder="কোড (যেমন: ZOBAER10)"
             maxLength={30}
-            className={`${inputCls} flex-1 min-w-[140px] uppercase`}
+            className={`${inputCls} min-w-0 flex-1 basis-36 uppercase`}
           />
           <input
             type="number"
@@ -301,8 +301,8 @@ export default function ResellerMarketing({ userId, username }: { userId: string
               const expired = c.expires_at ? new Date(c.expires_at) < new Date() : false;
               return (
                 <div key={c.id} className="flex flex-wrap items-center gap-2 rounded-lg bg-card border border-border p-3">
-                  <div className="flex-1 min-w-[140px]">
-                    <p className="font-bold text-foreground text-sm">{c.code}</p>
+                  <div className="min-w-0 flex-1 basis-36">
+                    <p className="break-all font-bold text-foreground text-sm">{c.code}</p>
                     <p className="text-xs text-muted-foreground">
                       {Number(c.value)}% ছাড় · ব্যবহার: {c.used_count}
                       {c.max_uses ? ` / ${c.max_uses}` : " (সীমাহীন)"}

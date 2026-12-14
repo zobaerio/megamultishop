@@ -52,7 +52,7 @@ export function SectionCard({
   action?: ReactNode; children: ReactNode; className?: string;
 }) {
   return (
-    <section className={`min-w-0 rounded-2xl border border-orange-100 bg-white p-4 shadow-sm shadow-orange-900/5 sm:p-5 ${className}`}>
+    <section className={`min-w-0 max-w-full rounded-2xl border border-orange-100 bg-white p-4 shadow-sm shadow-orange-900/5 sm:p-5 ${className}`}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-3">
           {icon && <IconChip icon={icon} chip={chip} />}
