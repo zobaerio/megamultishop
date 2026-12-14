@@ -1,6 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 
-export const DEFAULT_WHATSAPP_NUMBER = "8801317832848";
+export const DEFAULT_WHATSAPP_NUMBER = "8801623334842";
 
 /** Normalize a Bangladeshi/international number into wa.me digit form. */
 export function normalizeWhatsAppNumber(input: string): string {

@@ -112,7 +112,7 @@ export default function Header() {
         <div className="container flex items-center justify-between gap-4 whitespace-nowrap py-1.5 text-xs">
           <p className="flex items-center gap-1.5 font-medium text-white/85">
             <Phone className="h-3.5 w-3.5 text-amber-400" />
-            হটলাইন: +880 1317 832 848
+            হটলাইন: +880 1623-334842
             <span className="mx-1 text-white/30">|</span>
             সারাদেশে ক্যাশ অন ডেলিভারি
           </p>

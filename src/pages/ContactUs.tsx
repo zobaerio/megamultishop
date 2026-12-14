@@ -43,7 +43,7 @@ export default function ContactUs() {
             <h2 className="text-xl font-display font-bold text-foreground mb-6">যোগাযোগের তথ্য</h2>
             
             {[
-              { icon: Phone, label: "ফোন", values: ["+880 1317 832 848", "018 3231 3998"] },
+              { icon: Phone, label: "ফোন", values: ["+880 1623-334842", "018 3231 3998"] },
               { icon: Mail, label: "ইমেইল", values: ["support@megamultishop.com"] },
               { icon: MapPin, label: "ঠিকানা", values: ["Dhaka, Bangladesh"] },
               { icon: Clock, label: "সময়", values: ["সকাল ১০টা - রাত ১০টা (প্রতিদিন)"] },
