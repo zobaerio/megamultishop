@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { categories } from "@/data/categories";
@@ -34,6 +34,56 @@ export default function CategoryGrid() {
     return undefined;
   };
 
+  // Mobile auto-scroll (owner request 2026-12-14): the category row
+  // drifts slowly on its own and loops seamlessly (tiles are rendered
+  // twice on mobile; the second set is hidden on sm+ where the grid
+  // shows). Pauses while the user touches/swipes and for a few seconds
+  // after; respects prefers-reduced-motion.
+  const stripRef = useRef<HTMLDivElement>(null);
+  const dupStartRef = useRef<HTMLAnchorElement>(null);
+  const pauseUntilRef = useRef(0);
+
+  useEffect(() => {
+    const el = stripRef.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let last = performance.now();
+    const SPEED = 20; // px per second — slow drift (owner request)
+    // setInterval rather than rAF: rAF stalls in some embedded
+    // webviews when the strip is below the fold.
+    const timer = window.setInterval(() => {
+      const now = performance.now();
+      const dt = Math.min(now - last, 250);
+      last = now;
+      const isMobileRow = window.matchMedia("(max-width: 639px)").matches;
+      if (isMobileRow && now >= pauseUntilRef.current && el.scrollWidth > el.clientWidth) {
+        el.scrollLeft += (SPEED * dt) / 1000;
+        const loopWidth = dupStartRef.current
+          ? dupStartRef.current.offsetLeft - (el.firstElementChild as HTMLElement | null)?.offsetLeft!
+          : el.scrollWidth / 2;
+        if (loopWidth > 0 && el.scrollLeft >= loopWidth) {
+          el.scrollLeft -= loopWidth;
+        }
+      }
+    }, 50);
+    const pause = () => {
+      pauseUntilRef.current = performance.now() + 2500;
+    };
+    el.addEventListener("pointerdown", pause);
+    el.addEventListener("touchstart", pause, { passive: true });
+    el.addEventListener("wheel", pause, { passive: true });
+    el.addEventListener("pointerup", pause);
+    el.addEventListener("touchend", pause);
+    return () => {
+      window.clearInterval(timer);
+      el.removeEventListener("pointerdown", pause);
+      el.removeEventListener("touchstart", pause);
+      el.removeEventListener("wheel", pause);
+      el.removeEventListener("pointerup", pause);
+      el.removeEventListener("touchend", pause);
+    };
+  }, []);
+
   return (
     <section className="container py-10 sm:py-14 lg:py-16">
       <div className="mb-7 flex items-end justify-between gap-3 sm:mb-9">
@@ -56,17 +106,27 @@ export default function CategoryGrid() {
         </Link>
       </div>
 
-      {/* Mobile: one swipeable row. Desktop: wrapped grid. */}
-      <div className="-mx-4 flex gap-5 overflow-x-auto px-4 pb-2 scrollbar-hide sm:mx-0 sm:grid sm:grid-cols-5 sm:gap-x-4 sm:gap-y-8 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-7">
-        {categories.map((cat) => {
-          const img = imageFor(cat.slug, cat.subcategories);
-          const count = countFor(cat.slug, cat.subcategories) ?? cat.productCount;
-          return (
-            <Link
-              key={cat.id}
-              to={`/products?category=${cat.slug}`}
-              className="group flex w-[5.25rem] shrink-0 flex-col items-center text-center sm:w-auto"
-            >
+      {/* Mobile: one auto-scrolling swipeable row (tiles duplicated
+          for a seamless loop). Desktop: wrapped grid, single set. */}
+      <div
+        ref={stripRef}
+        className="-mx-4 flex gap-5 overflow-x-auto px-4 pb-2 scrollbar-hide sm:mx-0 sm:grid sm:grid-cols-5 sm:gap-x-4 sm:gap-y-8 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-7"
+      >
+        {[0, 1].map((pass) =>
+          categories.map((cat, idx) => {
+            const img = imageFor(cat.slug, cat.subcategories);
+            const count = countFor(cat.slug, cat.subcategories) ?? cat.productCount;
+            return (
+              <Link
+                key={`${pass}-${cat.id}`}
+                ref={pass === 1 && idx === 0 ? dupStartRef : undefined}
+                to={`/products?category=${cat.slug}`}
+                aria-hidden={pass === 1 || undefined}
+                tabIndex={pass === 1 ? -1 : undefined}
+                className={`group flex w-[5.25rem] shrink-0 flex-col items-center text-center sm:w-auto ${
+                  pass === 1 ? "sm:hidden" : ""
+                }`}
+              >
               <span className="relative block h-[4.5rem] w-[4.5rem] overflow-hidden rounded-full bg-orange-50 ring-1 ring-orange-100 transition-all duration-300 group-hover:ring-2 group-hover:ring-primary/50 sm:h-24 sm:w-24 lg:h-28 lg:w-28">
                 {img ? (
                   <img
@@ -96,8 +156,9 @@ export default function CategoryGrid() {
                 {count > 0 ? `${count.toLocaleString("bn-BD")}টি প্রোডাক্ট` : "শীঘ্রই আসছে"}
               </span>
             </Link>
-          );
-        })}
+            );
+          })
+        )}
       </div>
     </section>
   );
