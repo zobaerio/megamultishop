@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams, Link, useNavigate } from "react-router-dom";
 import { List, type RowComponentProps } from "react-window";
-import { Search, X, PackageSearch, ArrowUpDown, SlidersHorizontal, ChevronLeft } from "lucide-react";
+import { X, PackageSearch, ArrowUpDown, SlidersHorizontal, ChevronLeft } from "lucide-react";
 import ProductCard from "@/components/product/ProductCard";
 import { categories } from "@/data/categories";
 import {
@@ -444,7 +444,7 @@ export default function Products() {
   );
 
   return (
-    <div className={isSubcategoryView ? "container py-3 sm:py-4" : "container py-3 sm:py-4 lg:py-6"}>
+    <div className="container py-2 sm:py-3">
       <SEO
         title={seoTitle}
         description={seoDesc}
@@ -486,15 +486,9 @@ export default function Products() {
               <span className="truncate font-semibold text-foreground">{title}</span>
             </nav>
           </div>
-          {/* One compact title line — name + live count, no hero box */}
-          <h1 className="mb-2.5 font-display text-lg font-extrabold leading-tight text-foreground sm:text-xl">
-            {title}
-            <span className="ml-2 align-middle text-[13px] font-semibold text-primary sm:text-sm">
-              {totalCount === null
-                ? "প্রোডাক্ট লোড হচ্ছে..."
-                : `— ${totalCount.toLocaleString("bn-BD")}টি প্রোডাক্ট`}
-            </span>
-          </h1>
+          {/* Title/count block removed (owner: products first, more room);
+              breadcrumb above already names the category. sr-only h1 for SEO. */}
+          <h1 className="sr-only">{title}</h1>
         </>
       ) : (
         <>
@@ -533,19 +527,9 @@ export default function Products() {
             </nav>
           </div>
 
-          {/* Page title: compact line below lg (products first), gradient
-              hero box only on desktop where there is room for it. */}
-          <div className="relative mb-3 lg:mb-5 lg:overflow-hidden lg:rounded-3xl lg:bg-gradient-hero lg:px-7 lg:py-6 lg:text-white lg:shadow-elevated">
-            <div className="absolute inset-0 hidden bg-dots opacity-40 lg:block" aria-hidden />
-            <div className="relative">
-              <h1 className="font-display text-lg font-extrabold leading-tight text-foreground sm:text-xl lg:text-2xl lg:text-white">{title}</h1>
-              <p className="mt-0.5 text-[13px] font-semibold text-primary sm:text-sm lg:mt-1 lg:font-normal lg:text-white/85">
-                {totalCount === null
-                  ? "প্রোডাক্ট লোড হচ্ছে..."
-                  : `${totalCount.toLocaleString("bn-BD")}টি প্রোডাক্ট • সেরা দামে, ক্যাশ অন ডেলিভারি`}
-              </p>
-            </div>
-          </div>
+          {/* Title/count block removed (owner: products first, more room);
+              breadcrumb above already names the page. sr-only h1 for SEO. */}
+          <h1 className="sr-only">{title}</h1>
         </>
       )}
 
@@ -629,44 +613,13 @@ export default function Products() {
         </section>
       )}
 
-      {/* Mobile: compact category chips instead of a tall sidebar.
-          Hidden in the subcategory view — the customer already picked the
-          category + subcategory to get here (owner's flow). */}
-      {!isSubcategoryView && (
-      <div className="lg:hidden -mx-4 px-4 mb-3">
-        <div className="flex gap-2 overflow-x-auto pb-1">
-          <Link
-            to="/products"
-            className={`px-3 py-1.5 rounded-full text-xs font-semibold border whitespace-nowrap transition-colors ${
-              !category
-                ? "bg-primary text-primary-foreground border-transparent"
-                : "bg-card text-foreground border-border"
-            }`}
-          >
-            All Products
-          </Link>
-          {categories.map((cat) => (
-            <Link
-              key={cat.id}
-              to={`/products?category=${cat.slug}`}
-              className={`px-3 py-1.5 rounded-full text-xs font-semibold border whitespace-nowrap transition-colors ${
-                category === cat.slug
-                  ? "bg-primary text-primary-foreground border-transparent"
-                  : "bg-card text-foreground border-border"
-              }`}
-            >
-              <span className="mr-1">{cat.icon}</span>
-              {cat.name}
-            </Link>
-          ))}
-        </div>
-      </div>
-      )}
+      {/* Category chips row removed (owner) — category navigation lives in
+          the প্রোডাক্ট tab + homepage; desktop keeps the sidebar. */}
 
       <div className="flex flex-col lg:flex-row gap-6">
         <aside className="hidden lg:block lg:w-56 flex-shrink-0">
 
-          <div className="rounded-2xl border border-border bg-card p-4 shadow-card sticky top-36">
+          <div className="rounded-2xl border border-border bg-card p-4 shadow-card sticky top-[116px]">
             <h3 className="font-display font-bold text-foreground mb-3">Categories</h3>
             <ul className="space-y-1">
               <li>
@@ -736,117 +689,49 @@ export default function Products() {
         </aside>
 
         <div className="flex-1 min-w-0">
-          {isSubcategoryView ? (
-            /* Slim one-row toolbar: Filters (mobile) + Sort — products start
-               right below. Desktop keeps the filter sidebar, so no duplicate
-               Filters button there. */
-            <div className="mb-3">
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setMobileFiltersOpen((o) => !o)}
-                  className="flex h-10 items-center gap-1.5 rounded-full border-2 border-primary/25 bg-card px-3.5 text-sm font-semibold text-foreground lg:hidden"
-                >
-                  <SlidersHorizontal className="h-4 w-4 text-primary" />
-                  Filters
-                  {activeFilterCount > 0 && (
-                    <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-bold text-primary-foreground">
-                      {activeFilterCount}
-                    </span>
-                  )}
-                  <span className="text-xs text-muted-foreground">{mobileFiltersOpen ? "▲" : "▼"}</span>
-                </button>
-                <label className="ml-auto flex items-center gap-1.5 text-xs font-semibold text-muted-foreground sm:text-sm">
-                  <ArrowUpDown className="h-4 w-4 shrink-0 text-primary" />
-                  <span className="hidden sm:inline">Sort by</span>
-                  <select
-                    value={sort}
-                    onChange={(e) => setSort(e.target.value as SortKey)}
-                    aria-label="Sort products"
-                    className="h-10 max-w-[168px] rounded-full border-2 border-primary/25 bg-card px-3 text-xs font-semibold text-foreground focus:border-primary focus:outline-none sm:max-w-none sm:text-sm"
-                  >
-                    {sortOptions.map((o) => (
-                      <option key={o.value} value={o.value}>
-                        {o.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </div>
-              {mobileFiltersOpen && (
-                <div className="mt-2 rounded-2xl border border-border bg-card p-4 shadow-card lg:hidden">{filterPanel}</div>
-              )}
-            </div>
-          ) : (
-            <>
-              {/* One-row toolbar: Filters pill (below lg) + count + Sort */}
-              <div className="mb-3">
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setMobileFiltersOpen((o) => !o)}
-                    className="flex h-10 shrink-0 items-center gap-1.5 rounded-full border-2 border-primary/25 bg-card px-3.5 text-sm font-semibold text-foreground lg:hidden"
-                  >
-                    <SlidersHorizontal className="h-4 w-4 text-primary" />
-                    Filters
-                    {activeFilterCount > 0 && (
-                      <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-bold text-primary-foreground">
-                        {activeFilterCount}
-                      </span>
-                    )}
-                    <span className="text-xs text-muted-foreground">{mobileFiltersOpen ? "▲" : "▼"}</span>
-                  </button>
-                  <span className="hidden min-w-0 truncate text-xs text-muted-foreground md:inline lg:text-sm">
-                    {totalCount === null ? "Loading..." : isTyping ? "Searching..." : `${totalCount} products found`}
+          {/* ONE slim toolbar (owner): Filters + Sort side by side, full
+              width, right under the header search — grid starts immediately
+              below. Same in every view (all-products / group / subcategory /
+              compact). Desktop keeps the filter sidebar, so the Filters
+              button is below-lg only and Sort sits at the right. */}
+          <div className="mb-2.5">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setMobileFiltersOpen((o) => !o)}
+                className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full border-2 border-primary/25 bg-card px-3.5 text-sm font-semibold text-foreground lg:hidden"
+              >
+                <SlidersHorizontal className="h-4 w-4 text-primary" />
+                Filters
+                {activeFilterCount > 0 && (
+                  <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-bold text-primary-foreground">
+                    {activeFilterCount}
                   </span>
-                  <label className="ml-auto flex shrink-0 items-center gap-1.5 text-xs font-semibold text-muted-foreground sm:text-sm">
-                    <ArrowUpDown className="h-4 w-4 shrink-0 text-primary" />
-                    <span className="hidden sm:inline">Sort by</span>
-                    <select
-                      value={sort}
-                      onChange={(e) => setSort(e.target.value as SortKey)}
-                      aria-label="Sort products"
-                      className="h-10 max-w-[168px] rounded-full border-2 border-primary/25 bg-card px-3 text-xs font-semibold text-foreground focus:border-primary focus:outline-none sm:max-w-none sm:text-sm"
-                    >
-                      {sortOptions.map((o) => (
-                        <option key={o.value} value={o.value}>
-                          {o.label}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                </div>
-                {mobileFiltersOpen && (
-                  <div className="mt-2 rounded-2xl border border-border bg-card p-4 shadow-card lg:hidden">{filterPanel}</div>
                 )}
-              </div>
+                <span className="text-xs text-muted-foreground">{mobileFiltersOpen ? "▲" : "▼"}</span>
+              </button>
+              <label className="flex flex-1 items-center gap-1.5 text-xs font-semibold text-muted-foreground sm:text-sm lg:ml-auto lg:flex-none">
+                <ArrowUpDown className="h-4 w-4 shrink-0 text-primary" />
+                <span className="hidden lg:inline">Sort by</span>
+                <select
+                  value={sort}
+                  onChange={(e) => setSort(e.target.value as SortKey)}
+                  aria-label="Sort products"
+                  className="h-10 w-full min-w-0 rounded-full border-2 border-primary/25 bg-card px-3 text-xs font-semibold text-foreground focus:border-primary focus:outline-none sm:text-sm lg:w-auto"
+                >
+                  {sortOptions.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {o.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            {mobileFiltersOpen && (
+              <div className="mt-2 rounded-2xl border border-border bg-card p-4 shadow-card lg:hidden">{filterPanel}</div>
+            )}
+          </div>
 
-              {/* In-page search (especially handy on mobile) */}
-              <div className="relative mb-3">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
-                <input
-                  type="search"
-                  inputMode="search"
-                  enterKeyHint="search"
-                  autoComplete="off"
-                  placeholder="Search products in this list..."
-                  value={searchInput}
-                  onChange={(e) => setSearchInput(e.target.value)}
-                  className="w-full pl-9 pr-9 py-2.5 text-sm rounded-lg border-2 border-primary/20 bg-background text-foreground focus:outline-none focus:border-primary transition-colors"
-                />
-                {searchInput && (
-                  <button
-                    type="button"
-                    onClick={() => setSearchInput("")}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded hover:bg-muted text-muted-foreground"
-                    aria-label="Clear search"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                )}
-              </div>
-            </>
-          )}
 
           {(loading && visibleProducts.length === 0) || (isTyping && visibleProducts.length === 0) ? (
             <div className={compact ? "grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6" : "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 gap-3"}>

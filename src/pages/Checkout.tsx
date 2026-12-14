@@ -661,7 +661,7 @@ export default function Checkout() {
         </div>
 
         <div>
-          <div className="bg-card rounded-lg border border-border p-5 sticky top-36">
+          <div className="bg-card rounded-lg border border-border p-5 sticky top-[116px]">
             <h2 className="font-display font-bold text-foreground mb-4">Order Summary</h2>
             <div className="space-y-2 max-h-60 overflow-y-auto mb-4">
               {items.map(({ product, quantity, selectedSize }) => (

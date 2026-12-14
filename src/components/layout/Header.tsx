@@ -84,12 +84,12 @@ export default function Header() {
           placeholder={mobile ? "প্রোডাক্ট খুঁজুন..." : "Search products, brands, categories..."}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="min-w-0 flex-1 bg-transparent px-2 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
+          className="min-w-0 flex-1 bg-transparent px-2 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
         />
         <button
           type="button"
           onClick={() => setImgDialogOpen(true)}
-          className="shrink-0 rounded-full p-2 text-primary transition-colors hover:bg-primary/10"
+          className="shrink-0 rounded-full p-1.5 text-primary transition-colors hover:bg-primary/10"
           title="ছবি দিয়ে সার্চ"
           aria-label="ছবি দিয়ে সার্চ"
         >
@@ -97,7 +97,7 @@ export default function Header() {
         </button>
         <button
           type="submit"
-          className="mr-1 shrink-0 rounded-full bg-gradient-primary px-4 py-2 text-xs font-bold text-white shadow-hover transition-opacity hover:opacity-90"
+          className="mr-1 shrink-0 rounded-full bg-gradient-primary px-3.5 py-1.5 text-xs font-bold text-white shadow-hover transition-opacity hover:opacity-90"
         >
           Search
         </button>
@@ -109,7 +109,7 @@ export default function Header() {
     <header className="sticky top-0 z-40">
       {/* Utility strip */}
       <div className="hidden bg-gradient-dark text-white lg:block">
-        <div className="container flex items-center justify-between gap-4 whitespace-nowrap py-1.5 text-xs">
+        <div className="container flex items-center justify-between gap-4 whitespace-nowrap py-1 text-xs">
           <p className="flex items-center gap-1.5 font-medium text-white/85">
             <Phone className="h-3.5 w-3.5 text-amber-400" />
             হটলাইন: +880 1623-334842
@@ -155,7 +155,7 @@ export default function Header() {
 
       {/* Main header */}
       <div className={`border-b border-border bg-card/95 backdrop-blur transition-shadow ${scrolled ? "shadow-elevated" : "shadow-card"}`}>
-        <div className="container flex items-center gap-2 py-2.5 sm:gap-4">
+        <div className="container flex items-center gap-2 py-1.5 sm:gap-4">
           <button
             className="rounded-lg p-2 transition-colors hover:bg-muted lg:hidden"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -165,11 +165,11 @@ export default function Header() {
           </button>
 
           <Link to="/" className="flex shrink-0 items-center gap-2">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-primary text-white shadow-hover sm:h-10 sm:w-10">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-primary text-white shadow-hover sm:h-9 sm:w-9">
               <ShoppingBag className="h-5 w-5" />
             </span>
             <span className="leading-none">
-              <span className="block font-display text-lg font-extrabold tracking-tight text-gradient-primary sm:text-2xl">
+              <span className="block font-display text-base font-extrabold tracking-tight text-gradient-primary sm:text-xl">
                 Mega Multi Shop
               </span>
               <span className="hidden text-[11px] font-medium tracking-wide text-muted-foreground sm:block">
@@ -223,17 +223,17 @@ export default function Header() {
         </div>
 
         {/* Mobile search */}
-        <div className="px-4 pb-3 lg:hidden">{searchBox("header-search-mobile", true)}</div>
+        <div className="px-4 pb-2 lg:hidden">{searchBox("header-search-mobile", true)}</div>
       </div>
 
       {/* Category nav */}
       <nav className="hidden border-b border-border bg-card lg:block">
         <div className="container">
           <div className="flex items-center gap-1">
-            <Link to="/" className="px-3 py-2.5 text-sm font-semibold text-primary transition-colors hover:underline">
+            <Link to="/" className="px-3 py-1.5 text-sm font-semibold text-primary transition-colors hover:underline">
               Home
             </Link>
-            <Link to="/categories" className="whitespace-nowrap px-3 py-2.5 text-sm font-semibold text-primary transition-colors hover:underline">
+            <Link to="/categories" className="whitespace-nowrap px-3 py-1.5 text-sm font-semibold text-primary transition-colors hover:underline">
               প্রোডাক্ট
             </Link>
             <div
@@ -241,7 +241,7 @@ export default function Header() {
               onMouseEnter={() => setCatDropdown(true)}
               onMouseLeave={() => setCatDropdown(false)}
             >
-              <button className="flex items-center gap-1 rounded-lg px-3 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-muted hover:text-primary">
+              <button className="flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm font-semibold text-foreground transition-colors hover:bg-muted hover:text-primary">
                 All Categories <ChevronDown className={`h-3.5 w-3.5 transition-transform ${catDropdown ? "rotate-180" : ""}`} />
               </button>
               {catDropdown && (
@@ -250,7 +250,7 @@ export default function Header() {
                     <Link
                       key={cat.id}
                       to={`/products?category=${cat.slug}`}
-                      className="flex items-center gap-3 px-4 py-2.5 text-sm transition-colors hover:bg-muted"
+                      className="flex items-center gap-3 px-4 py-1.5 text-sm transition-colors hover:bg-muted"
                     >
                       <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-base">
                         {cat.icon}
@@ -268,12 +268,12 @@ export default function Header() {
               <Link
                 key={cat.id}
                 to={`/products?category=${cat.slug}`}
-                className="whitespace-nowrap px-2.5 py-2.5 text-sm text-muted-foreground transition-colors hover:text-primary"
+                className="whitespace-nowrap px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:text-primary"
               >
                 {cat.name}
               </Link>
             ))}
-            <Link to="/products" className="whitespace-nowrap px-3 py-2.5 text-sm font-semibold text-primary transition-colors hover:underline">
+            <Link to="/products" className="whitespace-nowrap px-3 py-1.5 text-sm font-semibold text-primary transition-colors hover:underline">
               View All →
             </Link>
           </div>
@@ -282,7 +282,7 @@ export default function Header() {
 
       {/* Mobile menu */}
       {mobileMenuOpen && (
-        <div className="max-h-[calc(100vh-140px)] overflow-y-auto border-b border-border bg-card shadow-elevated lg:hidden">
+        <div className="max-h-[calc(100vh-100px)] overflow-y-auto border-b border-border bg-card shadow-elevated lg:hidden">
           <div className="py-2">
             <Link
               to="/"
