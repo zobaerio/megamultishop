@@ -184,3 +184,51 @@
     background-size: 18px 18px;
   }
 }
+
+/* ── Text animation (owner request 2026-12-14) ──────────────────────
+   Hero copy staggers in on load; section headings reveal on scroll
+   (useReveal hook). Transform/opacity only, short durations, and
+   fully disabled for prefers-reduced-motion. */
+@keyframes hero-rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes hero-slide {
+  from { opacity: 0; transform: translateX(-14px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.hero-anim {
+  opacity: 0;
+  animation: hero-rise 0.55s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+.hero-anim-slide {
+  opacity: 0;
+  animation: hero-slide 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+.hero-d1 { animation-delay: 0.05s; }
+.hero-d2 { animation-delay: 0.14s; }
+.hero-d3 { animation-delay: 0.24s; }
+.hero-d4 { animation-delay: 0.34s; }
+
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.55s cubic-bezier(0.22, 0.61, 0.36, 1),
+    transform 0.55s cubic-bezier(0.22, 0.61, 0.36, 1);
+  will-change: opacity, transform;
+}
+.reveal-in {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-anim,
+  .hero-anim-slide,
+  .reveal {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

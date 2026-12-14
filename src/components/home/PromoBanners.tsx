@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Store } from "lucide-react";
 import { useHomepageData } from "@/hooks/useProducts";
+import { useReveal } from "@/hooks/useReveal";
 
 /**
  * Two soft promo banners (2026-12-12 redesign): winter collection
@@ -11,12 +12,13 @@ import { useHomepageData } from "@/hooks/useProducts";
 export default function PromoBanners() {
   const { data } = useHomepageData();
   const [imgFailed, setImgFailed] = useState(false);
+  const revealRef = useReveal<HTMLDivElement>();
   const winterPhoto = data.winter.image || undefined;
   const maxDiscount = data.winter.maxDiscountPct;
 
   return (
     <section className="container py-2 sm:py-4">
-      <div className="grid gap-4 sm:gap-5 lg:grid-cols-2">
+      <div ref={revealRef} className="grid gap-4 sm:gap-5 lg:grid-cols-2">
         {/* Winter collection */}
         <Link
           to="/products?category=gents-winter"

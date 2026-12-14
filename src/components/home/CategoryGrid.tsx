@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useReveal } from "@/hooks/useReveal";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { categories } from "@/data/categories";
@@ -12,6 +13,7 @@ import { PRODUCT_COUNT_FLOOR } from "@/lib/siteStats";
  * pages are unchanged. Counts are live from the catalogue.
  */
 export default function CategoryGrid() {
+  const headingRef = useReveal<HTMLDivElement>();
   const { data } = useHomepageData();
   const liveReady = data.totalProducts > 0;
   const [failedImgs, setFailedImgs] = useState<ReadonlySet<string>>(new Set());
@@ -86,7 +88,7 @@ export default function CategoryGrid() {
 
   return (
     <section className="container py-10 sm:py-14 lg:py-16">
-      <div className="mb-7 flex items-end justify-between gap-3 sm:mb-9">
+      <div ref={headingRef} className="mb-7 flex items-end justify-between gap-3 sm:mb-9">
         <div>
           <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-primary">
             Shop by Category
@@ -100,7 +102,7 @@ export default function CategoryGrid() {
         </div>
         <Link
           to="/products"
-          className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-primary transition-colors hover:text-primary/80"
+          className="inline-flex min-h-[44px] shrink-0 items-center gap-1 px-1 text-sm font-semibold text-primary transition-colors hover:text-primary/80"
         >
           সব দেখুন <ArrowRight className="h-4 w-4" />
         </Link>

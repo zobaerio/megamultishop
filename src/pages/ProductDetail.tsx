@@ -12,7 +12,7 @@ import { baseUnitPrice, tierForQty } from "@/lib/pricing";
 import { useCurrency } from "@/context/CurrencyContext";
 import { parseProductVideo } from "@/lib/productExtras";
 import { fetchVerifiedReviewers } from "@/lib/verifiedPurchase";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -31,7 +31,16 @@ export default function ProductDetail() {
   const [qty, setQty] = useState(1);
   const [selectedSize, setSelectedSize] = useState<string | undefined>(undefined);
   const [showShareMenu, setShowShareMenu] = useState(false);
-  const [selectedImage, setSelectedImage] = useState(0);
+  // Variant-photo link (owner request 2026-12-14): ?img=<index> opens
+  // the exact design photo the customer clicked/shared, so an order
+  // link never falls back to the first photo.
+  const [selectedImage, setSelectedImage] = useState(() => {
+    const raw = new URLSearchParams(window.location.search).get("img");
+    const n = raw === null ? NaN : Number(raw);
+    return Number.isInteger(n) && n > 0 ? n : 0;
+  });
+  const thumbStripRef = useRef<HTMLDivElement>(null);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const related = useRelatedProducts(product?.category || "", product?.id || "");
   const navigate = useNavigate();
 
@@ -78,6 +87,41 @@ export default function ProductDetail() {
     }
   }, [product?.id]);
 
+
+  // Gallery helpers — hooks must stay above the loading/not-found
+  // early returns below.
+  const imageCount = product?.images?.length ?? 0;
+
+  // Clamp an out-of-range ?img= once the product (and its photo count)
+  // is known.
+  useEffect(() => {
+    if (imageCount > 0 && selectedImage > imageCount - 1) {
+      setSelectedImage(imageCount - 1);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [imageCount]);
+
+  // Select a gallery slide and mirror it into the address bar
+  // (replaceState, no reload, other params like ref preserved) so a
+  // copied/shared link carries the exact design.
+  const selectImage = useCallback(
+    (index: number) => {
+      setSelectedImage(index);
+      const url = new URL(window.location.href);
+      if (index > 0 && index < imageCount) url.searchParams.set("img", String(index));
+      else url.searchParams.delete("img");
+      window.history.replaceState(null, "", url.toString());
+    },
+    [imageCount]
+  );
+
+  // Keep the active thumbnail visible in the strip.
+  useEffect(() => {
+    const strip = thumbStripRef.current;
+    const active = strip?.children[selectedImage] as HTMLElement | undefined;
+    active?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+  }, [selectedImage]);
+
   if (loading) {
     return (
       <div className="container py-16 flex justify-center">
@@ -102,7 +146,6 @@ export default function ProductDetail() {
   // Step 10: optional product video becomes one extra gallery slide,
   // selected when selectedImage points past the last image.
   const video = parseProductVideo(product.videoUrl);
-  const imageCount = product.images?.length ?? 0;
   const showVideo = !!video && selectedImage === imageCount;
 
   const handleAdd = () => {
@@ -110,7 +153,7 @@ export default function ProductDetail() {
       toast.error("Please select a size");
       return;
     }
-    addToCart(product, qty, selectedSize, product.images?.[selectedImage]);
+    addToCart(product, qty, selectedSize, product.images?.[Math.min(selectedImage, Math.max(imageCount - 1, 0))]);
     toast.success(`${product.name} added to cart!`);
   };
 
@@ -124,7 +167,11 @@ export default function ProductDetail() {
   const getAffiliateLink = () => {
     const baseUrl = window.location.origin;
     const refCode = user?.id?.slice(0, 8) || "";
-    return `${baseUrl}/product/${product.slug}?ref=${refCode}`;
+    // Carry the exact design photo being viewed (img index) so the
+    // person opening the link sees — and orders — this design.
+    const imgParam =
+      selectedImage > 0 && selectedImage < imageCount ? `&img=${selectedImage}` : "";
+    return `${baseUrl}/product/${product.slug}?ref=${refCode}${imgParam}`;
   };
 
   const copyAffiliateLink = () => {
@@ -233,7 +280,25 @@ export default function ProductDetail() {
 
       <div className="grid gap-6 md:grid-cols-2 md:gap-8 [&>*]:min-w-0">
         <div className="min-w-0">
-          <div className="relative aspect-square overflow-hidden rounded-3xl border border-border bg-muted shadow-card">
+          <div
+            className="relative aspect-square touch-pan-y overflow-hidden rounded-3xl border border-border bg-muted shadow-card"
+            onTouchStart={(e) => {
+              const t = e.touches[0];
+              touchStartRef.current = { x: t.clientX, y: t.clientY };
+            }}
+            onTouchEnd={(e) => {
+              const start = touchStartRef.current;
+              touchStartRef.current = null;
+              if (!start) return;
+              const t = e.changedTouches[0];
+              const dx = t.clientX - start.x;
+              const dy = t.clientY - start.y;
+              if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+              const maxIndex = video ? imageCount : imageCount - 1;
+              if (dx < 0 && selectedImage < maxIndex) selectImage(selectedImage + 1);
+              else if (dx > 0 && selectedImage > 0) selectImage(selectedImage - 1);
+            }}
+          >
             {showVideo && video ? (
               video.kind === "file" ? (
                 <video
@@ -260,7 +325,7 @@ export default function ProductDetail() {
                 src={product.images[selectedImage]}
                 alt={product.name}
                 onError={() => {
-                  if (selectedImage < (product.images?.length ?? 0) - 1) setSelectedImage(selectedImage + 1);
+                  if (selectedImage < (product.images?.length ?? 0) - 1) selectImage(selectedImage + 1);
                 }}
                 className="h-full w-full animate-fade-in-up object-cover"
               />
@@ -274,18 +339,18 @@ export default function ProductDetail() {
             )}
             <button
               onClick={() => wishlist.toggleWishlist(product.id)}
-              className="absolute right-3 top-3 rounded-full border border-border bg-card/90 p-2.5 shadow backdrop-blur transition-all hover:scale-110 hover:bg-card"
+              className="absolute right-3 top-3 grid h-11 w-11 place-items-center rounded-full border border-border bg-card/90 shadow backdrop-blur transition-all hover:scale-110 hover:bg-card"
               aria-label="Add to wishlist"
             >
               <Heart className={`h-5 w-5 ${wishlisted ? "fill-destructive text-destructive" : "text-muted-foreground"}`} />
             </button>
           </div>
           {(imageCount > 1 || video) && (
-            <div className="mt-3 flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
+            <div ref={thumbStripRef} className="mt-3 flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
               {(product.images || []).map((src, i) => (
                 <button
                   key={i}
-                  onClick={() => setSelectedImage(i)}
+                  onClick={() => selectImage(i)}
                   className={`h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 transition-all sm:h-20 sm:w-20 ${
                     i === selectedImage
                       ? "border-primary shadow-hover"
@@ -298,7 +363,7 @@ export default function ProductDetail() {
               ))}
               {video && (
                 <button
-                  onClick={() => setSelectedImage(imageCount)}
+                  onClick={() => selectImage(imageCount)}
                   className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 transition-all sm:h-20 sm:w-20 ${
                     showVideo
                       ? "border-primary shadow-hover"
@@ -314,6 +379,37 @@ export default function ProductDetail() {
                   <span className="absolute inset-0 flex items-center justify-center bg-black/45">
                     <Play className="h-6 w-6 fill-white text-white" />
                   </span>
+                </button>
+              )}
+            </div>
+          )}
+          {(imageCount > 1 || video) && (
+            <div className="mt-1 flex items-center justify-center">
+              {(product.images || []).map((_, i) => (
+                <button
+                  key={i}
+                  onClick={() => selectImage(i)}
+                  aria-label={`ছবি ${i + 1}`}
+                  className="grid h-8 w-6 place-items-center"
+                >
+                  <span
+                    className={`block rounded-full transition-all ${
+                      i === selectedImage ? "h-2 w-5 bg-primary" : "h-2 w-2 bg-border"
+                    }`}
+                  />
+                </button>
+              ))}
+              {video && (
+                <button
+                  onClick={() => selectImage(imageCount)}
+                  aria-label="ভিডিও"
+                  className="grid h-8 w-6 place-items-center"
+                >
+                  <span
+                    className={`block rounded-full transition-all ${
+                      showVideo ? "h-2 w-5 bg-primary" : "h-2 w-2 bg-border"
+                    }`}
+                  />
                 </button>
               )}
             </div>
@@ -337,7 +433,7 @@ export default function ProductDetail() {
             <div className="relative">
               <button
                 onClick={() => setShowShareMenu(!showShareMenu)}
-                className="p-2 rounded-lg border border-border bg-card hover:bg-muted transition-colors"
+                className="grid h-11 w-11 place-items-center rounded-lg border border-border bg-card hover:bg-muted transition-colors"
                 title="Share product"
               >
                 <Share2 className="w-5 h-5 text-muted-foreground" />
@@ -488,7 +584,7 @@ export default function ProductDetail() {
                   <button
                     key={size}
                     onClick={() => setSelectedSize(size)}
-                    className={`px-4 py-2 rounded-lg border text-sm font-medium transition-colors ${
+                    className={`min-h-[44px] px-4 py-2 rounded-lg border text-sm font-medium transition-colors ${
                       selectedSize === size
                         ? "border-primary bg-primary text-primary-foreground"
                         : "border-border bg-card text-foreground hover:border-primary"
@@ -504,11 +600,11 @@ export default function ProductDetail() {
           {product.stock > 0 && (
             <div className="mb-6 flex flex-wrap items-center gap-3">
               <div className="flex shrink-0 items-center border border-border rounded-lg">
-                <button onClick={() => setQty(Math.max(1, qty - 1))} className="p-2 hover:bg-muted transition-colors">
+                <button onClick={() => setQty(Math.max(1, qty - 1))} aria-label="পরিমাণ কমান" className="grid h-11 w-11 place-items-center hover:bg-muted transition-colors">
                   <Minus className="w-4 h-4" />
                 </button>
                 <span className="px-4 py-2 font-medium text-sm">{qty}</span>
-                <button onClick={() => setQty(Math.min(product.stock, qty + 1))} className="p-2 hover:bg-muted transition-colors">
+                <button onClick={() => setQty(Math.min(product.stock, qty + 1))} aria-label="পরিমাণ বাড়ান" className="grid h-11 w-11 place-items-center hover:bg-muted transition-colors">
                   <Plus className="w-4 h-4" />
                 </button>
               </div>
@@ -525,7 +621,7 @@ export default function ProductDetail() {
                     toast.error("Please select a size");
                     return;
                   }
-                  addToCart(product, qty, selectedSize, product.images?.[selectedImage]);
+                  addToCart(product, qty, selectedSize, product.images?.[Math.min(selectedImage, Math.max(imageCount - 1, 0))]);
                   navigate("/checkout");
                 }}
                 className="flex min-w-[9rem] flex-1 items-center justify-center gap-2 rounded-full bg-gradient-primary px-4 py-3 text-sm font-bold text-white shadow-hover transition-opacity hover:opacity-90"
@@ -589,7 +685,7 @@ export default function ProductDetail() {
             </div>
             <button
               onClick={handleAdd}
-              className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border-2 border-primary px-3 py-2.5 text-sm font-bold text-primary"
+              className="flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border-2 border-primary px-3 py-2.5 text-sm font-bold text-primary"
             >
               <ShoppingCart className="h-4 w-4" />
               Add
@@ -600,10 +696,10 @@ export default function ProductDetail() {
                   toast.error("Please select a size");
                   return;
                 }
-                addToCart(product, qty, selectedSize, product.images?.[selectedImage]);
+                addToCart(product, qty, selectedSize, product.images?.[Math.min(selectedImage, Math.max(imageCount - 1, 0))]);
                 navigate("/checkout");
               }}
-              className="flex min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-primary px-3 py-2.5 text-sm font-bold text-white shadow-hover"
+              className="flex min-h-[44px] min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-primary px-3 py-2.5 text-sm font-bold text-white shadow-hover"
             >
               <Zap className="h-4 w-4" />
               এখনই কিনুন

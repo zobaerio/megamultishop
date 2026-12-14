@@ -461,7 +461,10 @@ export default function Checkout() {
           const line = `• ${i.product.name}${i.selectedSize ? ` (${i.selectedSize})` : ''} x${i.quantity} = ৳${unitPriceFor(i.product, i.quantity) * i.quantity}`;
           const chosenImage = i.selectedImage || i.product.images?.[0];
           const img = chosenImage ? `\n  🖼️ ছবি (এই ডিজাইনটাই দিতে হবে): ${chosenImage}` : "";
-          const link = i.product.slug ? `\n  🔗 ${origin}/product/${i.product.slug}` : "";
+          const imgIndex = chosenImage ? (i.product.images || []).indexOf(chosenImage) : -1;
+          const link = i.product.slug
+            ? `\n  🔗 ${origin}/product/${i.product.slug}${imgIndex > 0 ? `?img=${imgIndex}` : ""}`
+            : "";
           return line + img + link;
         })
         .join("\n");

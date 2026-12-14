@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import ProductCard from "@/components/product/ProductCard";
 import { useWishlist } from "@/hooks/useWishlist";
+import { useReveal } from "@/hooks/useReveal";
 import type { Product } from "@/types";
 
 type Props = {
@@ -15,10 +16,11 @@ type Props = {
 /** Curated homepage product section — airy spacing, consistent heading. */
 export default function ProductRail({ eyebrow, title, products, viewAllHref, loading }: Props) {
   const wishlist = useWishlist();
+  const headingRef = useReveal<HTMLDivElement>();
   if (!loading && products.length === 0) return null;
   return (
     <section className="container py-10 sm:py-14 lg:py-16">
-      <div className="mb-7 flex items-end justify-between gap-3 sm:mb-9">
+      <div ref={headingRef} className="mb-7 flex items-end justify-between gap-3 sm:mb-9">
         <div>
           <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-primary">{eyebrow}</p>
           <h2 className="mt-1.5 font-display text-[22px] font-extrabold tracking-tight text-foreground sm:text-3xl">
@@ -28,7 +30,7 @@ export default function ProductRail({ eyebrow, title, products, viewAllHref, loa
         {viewAllHref && (
           <Link
             to={viewAllHref}
-            className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-primary transition-colors hover:text-primary/80"
+            className="inline-flex min-h-[44px] shrink-0 items-center gap-1 px-1 text-sm font-semibold text-primary transition-colors hover:text-primary/80"
           >
             সব দেখুন <ArrowRight className="h-4 w-4" />
           </Link>

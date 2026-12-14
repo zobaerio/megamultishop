@@ -60,20 +60,19 @@ export default function HeroBanner() {
       <div className="relative container py-8 sm:py-12 lg:py-20">
         <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-14">
           {/* Copy */}
-          <div className="animate-fade-in-up text-center lg:text-left">
-            <p className="text-[11px] font-bold uppercase tracking-normal text-primary sm:text-xs">
+          <div className="text-center lg:text-left">
+            <p className="hero-anim-slide text-[11px] font-bold uppercase tracking-normal text-primary sm:text-xs">
               বাংলাদেশের নিজস্ব মার্কেটপ্লেস
             </p>
             <h1 className="mt-4 font-display text-[2rem] font-extrabold leading-[1.18] tracking-tight text-foreground sm:text-4xl sm:leading-[1.12] lg:text-[3.4rem]">
-              সবকিছু এক জায়গায়,
-              <br />
-              <span className="text-primary">সেরা দামে।</span>
+              <span className="hero-anim hero-d1 block">সবকিছু এক জায়গায়,</span>
+              <span className="hero-anim hero-d2 block text-primary">সেরা দামে।</span>
             </h1>
-            <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base lg:mx-0">
+            <p className="hero-anim hero-d3 mx-auto mt-4 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base lg:mx-0">
               {PRODUCT_COUNT_LABEL} প্রোডাক্ট — পোশাক, উইন্টার কালেকশন, ব্যাগ, হোম ডেকোরসহ
               সবকিছু, ক্যাশ অন ডেলিভারিতে সারা দেশে।
             </p>
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 lg:justify-start">
+            <div className="hero-anim hero-d4 mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 lg:justify-start">
               <Link
                 to="/products"
                 className="inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3.5 text-sm font-bold text-white shadow-[0_12px_28px_-8px_hsl(16_100%_52%/0.55)] transition-transform hover:-translate-y-0.5"
@@ -83,7 +82,7 @@ export default function HeroBanner() {
               </Link>
               <Link
                 to="/become-reseller"
-                className="text-sm font-semibold text-foreground/80 underline decoration-primary/40 decoration-2 underline-offset-4 transition-colors hover:text-primary"
+                className="inline-flex min-h-[44px] items-center text-sm font-semibold text-foreground/80 underline decoration-primary/40 decoration-2 underline-offset-4 transition-colors hover:text-primary"
               >
                 রিসেলার হোন — ফ্রি
               </Link>

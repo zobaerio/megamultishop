@@ -2,12 +2,14 @@ import { useState } from "react";
 import { Mail } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { useReveal } from "@/hooks/useReveal";
 
 /** Newsletter band (2026-12-12 redesign) — same subscribe logic/table. */
 export default function NewsletterSignup() {
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
+  const headingRef = useReveal<HTMLDivElement>();
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -34,7 +36,7 @@ export default function NewsletterSignup() {
     <section className="bg-[#fff6ec]">
       <div className="container py-12 sm:py-16">
         <div className="grid items-center gap-7 [&>*]:min-w-0 lg:grid-cols-2 lg:gap-12">
-          <div className="text-center lg:text-left">
+          <div ref={headingRef} className="text-center lg:text-left">
             <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-white text-primary shadow-sm lg:mx-0">
               <Mail className="h-5 w-5" strokeWidth={1.8} />
             </span>
