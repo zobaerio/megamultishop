@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Product } from "@/types";
 import { normalizeSpecs } from "@/lib/productExtras";
@@ -212,8 +212,9 @@ function writeHomepageCache(data: HomepageData) {
 /**
  * Homepage-only data: one homepage_data() RPC (~10 KB on the wire)
  * instead of downloading the full 9,521-product catalogue before the
- * hero/categories/rails can render. The shop page keeps useAllProducts
- * for its client-side filtering. On RPC error this resolves to empty
+ * hero/categories/rails can render. The shop page uses server-side
+ * pagination (useProductsPage) plus these category counts/photos for
+ * its subcategory tiles. On RPC error this resolves to empty
  * data so sections degrade to skeletons/placeholders — it must never
  * fall back to fetching every product.
  */
@@ -359,4 +360,219 @@ export function useRelatedProducts(category: string, excludeId: string) {
     staleTime: 5 * 60 * 1000,
   });
   return data || [];
+}
+
+/**
+ * Shop grid: server-side filtered/sorted pagination (2026-12-14).
+ * Replaces downloading all 9,521 products before the shop/category
+ * page could render. Every filter the old client-side code applied is
+ * translated to PostgREST here, using the generated sell_price /
+ * discount_pct columns (migration 20261214210000):
+ *   sell price = discount_price ?? price; discount % likewise.
+ * Search matches name/category/brand (the old code also tested
+ * description, but LIST_COLUMNS never fetched it, so it never matched;
+ * product-id substring search only applies to a full UUID now).
+ */
+export type ShopSortKey =
+  | "newest"
+  | "price-asc"
+  | "price-desc"
+  | "discount"
+  | "popular"
+  | "best-selling";
+
+export interface ProductsPageParams {
+  /** Group slug + subcategory slugs, or [subcategory]; null = whole shop. */
+  categorySlugs: string[] | null;
+  search: string;
+  tag: string;
+  sort: ShopSortKey;
+  priceMin: number | null;
+  priceMax: number | null;
+  brandIds: string[];
+  sizes: string[];
+  minRating: number;
+  minDiscount: number;
+  inStockOnly: boolean;
+  /** Pages to fetch in the first request (?show= restore), capped by caller. */
+  initialPages: number;
+}
+
+export const PRODUCTS_PAGE_SIZE = 48;
+
+interface ProductsPage {
+  items: Product[];
+  total: number;
+  nextOffset: number | null;
+}
+
+function escapeIlike(q: string): string {
+  // Strip PostgREST or() delimiters and ilike wildcards from user input.
+  return q.replace(/[%_\\,()"]/g, " ").replace(/\s+/g, " ").trim();
+}
+
+async function fetchProductsPage(
+  params: ProductsPageParams,
+  offset: number,
+  limit: number
+): Promise<ProductsPage> {
+  let query: any = supabase
+    .from("products")
+    .select(LIST_COLUMNS as typeof LIST_COLUMNS, { count: "exact" });
+
+  if (params.categorySlugs && params.categorySlugs.length > 0) {
+    query = query.in("category", params.categorySlugs);
+  }
+  const q = escapeIlike(params.search.trim().toLowerCase());
+  if (q) {
+    const pattern = `%${q}%`;
+    const clauses = [
+      `name.ilike.${pattern}`,
+      `category.ilike.${pattern}`,
+      `brand.ilike.${pattern}`,
+    ];
+    if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(q)) {
+      clauses.push(`id.eq.${q}`);
+    }
+    query = query.or(clauses.join(","));
+  }
+  const tag = params.tag.trim();
+  if (tag) {
+    const variants = [...new Set([tag, tag.toLowerCase(), tag.toUpperCase()])];
+    query = query.overlaps("tags", variants);
+  }
+  if (params.priceMin !== null) query = query.gte("sell_price", params.priceMin);
+  if (params.priceMax !== null) query = query.lte("sell_price", params.priceMax);
+  if (params.brandIds.length > 0) query = query.in("brand_id", params.brandIds);
+  if (params.sizes.length > 0) query = query.overlaps("sizes", params.sizes);
+  if (params.minRating > 0) query = query.gte("rating", params.minRating);
+  if (params.minDiscount > 0) query = query.gte("discount_pct", params.minDiscount);
+  if (params.inStockOnly) query = query.gt("stock", 0);
+
+  switch (params.sort) {
+    case "price-asc":
+      query = query.order("sell_price", { ascending: true });
+      break;
+    case "price-desc":
+      query = query.order("sell_price", { ascending: false });
+      break;
+    case "discount":
+      query = query.order("discount_pct", { ascending: false });
+      break;
+    case "popular":
+      query = query
+        .order("rating", { ascending: false })
+        .order("review_count", { ascending: false });
+      break;
+    case "best-selling":
+      query = query
+        .order("review_count", { ascending: false })
+        .order("rating", { ascending: false });
+      break;
+    default:
+      query = query.order("created_at", { ascending: false });
+  }
+  query = query.order("id", { ascending: true }).range(offset, offset + limit - 1);
+
+  const { data, count, error } = await query;
+  if (error) throw error;
+  const items = (data || []).map(mapDbProduct);
+  const total = count ?? items.length;
+  const nextOffset = offset + items.length < total ? offset + items.length : null;
+  return { items, total, nextOffset };
+}
+
+export function useProductsPage(params: ProductsPageParams) {
+  const initialLimit = PRODUCTS_PAGE_SIZE * Math.max(1, params.initialPages);
+  const query = useInfiniteQuery({
+    queryKey: [
+      "products-page",
+      params.categorySlugs,
+      params.search,
+      params.tag,
+      params.sort,
+      params.priceMin,
+      params.priceMax,
+      params.brandIds,
+      params.sizes,
+      params.minRating,
+      params.minDiscount,
+      params.inStockOnly,
+    ],
+    initialPageParam: 0,
+    queryFn: ({ pageParam }) =>
+      fetchProductsPage(
+        params,
+        pageParam,
+        pageParam === 0 ? initialLimit : PRODUCTS_PAGE_SIZE
+      ),
+    getNextPageParam: (lastPage) => lastPage.nextOffset,
+    placeholderData: keepPreviousData,
+    staleTime: 2 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
+  });
+  const products = query.data?.pages.flatMap((p) => p.items) ?? [];
+  const total = query.data?.pages[0]?.total ?? null;
+  return {
+    products,
+    total,
+    loading: query.isLoading,
+    fetching: query.isFetching,
+    hasMore: !!query.hasNextPage,
+    loadMore: () => {
+      if (query.hasNextPage && !query.isFetchingNextPage) query.fetchNextPage();
+    },
+    loadingMore: query.isFetchingNextPage,
+  };
+}
+
+export interface ShopFacets {
+  sizes: string[];
+  priceBounds: { min: number; max: number };
+  brandIds: Set<string>;
+}
+
+const EMPTY_FACETS: ShopFacets = {
+  sizes: [],
+  priceBounds: { min: 0, max: 0 },
+  brandIds: new Set(),
+};
+
+/** Filter-panel options for the current category scope (shop_facets RPC). */
+export function useShopFacets(categorySlugs: string[] | null) {
+  const { data } = useQuery({
+    queryKey: ["shop-facets", categorySlugs],
+    queryFn: async (): Promise<ShopFacets> => {
+      const { data, error } = await (supabase as any).rpc("shop_facets", {
+        _slugs: categorySlugs && categorySlugs.length > 0 ? categorySlugs : null,
+      });
+      if (error || !data) return EMPTY_FACETS;
+      const sizeOrder = ["XS", "S", "M", "L", "XL", "XXL", "XXXL"];
+      const sizes = (Array.isArray(data.sizes) ? data.sizes : [])
+        .filter((s: unknown): s is string => typeof s === "string" && !!s)
+        .sort((a: string, b: string) => {
+          const ia = sizeOrder.indexOf(a.toUpperCase());
+          const ib = sizeOrder.indexOf(b.toUpperCase());
+          if (ia !== -1 && ib !== -1) return ia - ib;
+          if (ia !== -1) return -1;
+          if (ib !== -1) return 1;
+          return a.localeCompare(b, undefined, { numeric: true });
+        });
+      return {
+        sizes,
+        priceBounds: {
+          min: Number(data.min_price) || 0,
+          max: Number(data.max_price) || 0,
+        },
+        brandIds: new Set(
+          Array.isArray(data.brand_ids)
+            ? data.brand_ids.filter((x: unknown): x is string => typeof x === "string")
+            : []
+        ),
+      };
+    },
+    staleTime: 10 * 60 * 1000,
+    gcTime: 30 * 60 * 1000,
+  });
+  return data || EMPTY_FACETS;
 }

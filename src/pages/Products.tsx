@@ -4,7 +4,13 @@ import { List, type RowComponentProps } from "react-window";
 import { Search, X, PackageSearch, ArrowUpDown, SlidersHorizontal, ChevronLeft } from "lucide-react";
 import ProductCard from "@/components/product/ProductCard";
 import { categories } from "@/data/categories";
-import { useAllProducts } from "@/hooks/useProducts";
+import {
+  useHomepageData,
+  useProductsPage,
+  useShopFacets,
+  PRODUCTS_PAGE_SIZE,
+  type ShopSortKey,
+} from "@/hooks/useProducts";
 import { useBrands } from "@/lib/brands";
 import { useWishlist } from "@/hooks/useWishlist";
 import SEO from "@/components/seo/SEO";
@@ -82,14 +88,16 @@ export default function Products() {
   const search = searchParams.get("search") || "";
   const category = searchParams.get("category") || "";
   const tag = searchParams.get("tag") || "";
-  const { products, loading } = useAllProducts();
   const wishlist = useWishlist();
+  // Subcategory tile counts/photos come from the homepage RPC payload
+  // (SWR-cached in localStorage) — instant, no catalogue download.
+  const { data: homepageData } = useHomepageData();
 
   // Local input mirrors URL; debounced into `debouncedSearch` for filtering
   const [searchInput, setSearchInput] = useState(search);
   const [debouncedSearch, setDebouncedSearch] = useState(search);
   const [isTyping, setIsTyping] = useState(false);
-  type SortKey = "newest" | "price-asc" | "price-desc" | "discount" | "popular" | "best-selling";
+  type SortKey = ShopSortKey;
   const [sort, setSort] = useState<SortKey>("newest");
   const sortOptions: { value: SortKey; label: string }[] = [
     { value: "newest", label: "Newest first" },
@@ -131,42 +139,23 @@ export default function Products() {
   const toggleSize = (s: string) =>
     setSelectedSizes((prev) => (prev.includes(s) ? prev.filter((x) => x !== s) : [...prev, s]));
 
-  // Sizes + price bounds + brand ids available inside the current category scope
-  const { availableSizes, priceBounds, brandIdsInScope } = useMemo(() => {
-    let scope = products;
-    if (category) {
-      const cat = categories.find((c) => c.slug === category);
-      const slugs = cat?.subcategories?.length
-        ? [category, ...cat.subcategories.map((s) => s.slug)]
-        : [category];
-      scope = scope.filter((p) => slugs.includes(p.category));
-    }
-    const sizeSet = new Set<string>();
-    const brandIdSet = new Set<string>();
-    let lo = Infinity;
-    let hi = 0;
-    for (const p of scope) {
-      (p.sizes || []).forEach((s) => sizeSet.add(s));
-      if (p.brandId) brandIdSet.add(p.brandId);
-      const v = p.discountPrice ?? p.price;
-      if (v < lo) lo = v;
-      if (v > hi) hi = v;
-    }
-    const sizeOrder = ["XS", "S", "M", "L", "XL", "XXL", "XXXL"];
-    const sizes = [...sizeSet].sort((a, b) => {
-      const ia = sizeOrder.indexOf(a.toUpperCase());
-      const ib = sizeOrder.indexOf(b.toUpperCase());
-      if (ia !== -1 && ib !== -1) return ia - ib;
-      if (ia !== -1) return -1;
-      if (ib !== -1) return 1;
-      return a.localeCompare(b, undefined, { numeric: true });
-    });
-    return {
-      availableSizes: sizes,
-      priceBounds: { min: Number.isFinite(lo) ? lo : 0, max: hi },
-      brandIdsInScope: brandIdSet,
-    };
-  }, [products, category]);
+  // Category scope slugs: a top-level category also matches products
+  // filed under its sub-categories; a subcategory matches only itself.
+  const categorySlugs = useMemo<string[] | null>(() => {
+    if (!category) return null;
+    const cat = categories.find((c) => c.slug === category);
+    return cat?.subcategories?.length
+      ? [category, ...cat.subcategories.map((s) => s.slug)]
+      : [category];
+  }, [category]);
+
+  // Sizes + price bounds + brand ids available inside the current
+  // category scope — one tiny shop_facets RPC, not the full catalogue.
+  const {
+    sizes: availableSizes,
+    priceBounds,
+    brandIds: brandIdsInScope,
+  } = useShopFacets(categorySlugs);
 
   // Step 9: brand filter options = active brands that actually have
   // products in the current scope (never an empty/dead filter option).
@@ -198,96 +187,55 @@ export default function Products() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchInput]);
 
-  const PAGE_SIZE = 5000; // show all products (react-window virtualizes rows for perf)
-  const initialShow = (() => {
+  // Server-side pagination (2026-12-14): one 48-product page at a
+  // time, filtered/sorted in Postgres — the shop no longer downloads
+  // all 9,521 products before rendering. ?show=N restores roughly N
+  // loaded products on back/refresh (capped at 20 pages = 960).
+  const [initialPages] = useState(() => {
     const raw = parseInt(searchParams.get("show") || "", 10);
-    return Number.isFinite(raw) && raw > 0 ? Math.min(raw, 5000) : PAGE_SIZE;
-  })();
-  const [visibleCount, setVisibleCount] = useState(initialShow);
-  const didInitRef = useRef(false);
+    if (!Number.isFinite(raw) || raw <= PRODUCTS_PAGE_SIZE) return 1;
+    return Math.min(Math.ceil(raw / PRODUCTS_PAGE_SIZE), 20);
+  });
+  const priceMinValue = parseFloat(priceMin);
+  const priceMaxValue = parseFloat(priceMax);
+  const {
+    products: visibleProducts,
+    total,
+    loading,
+    hasMore,
+    loadMore,
+    loadingMore,
+  } = useProductsPage({
+    categorySlugs,
+    search: debouncedSearch,
+    tag,
+    sort,
+    priceMin: Number.isFinite(priceMinValue) ? priceMinValue : null,
+    priceMax: Number.isFinite(priceMaxValue) ? priceMaxValue : null,
+    brandIds: selectedBrands,
+    sizes: selectedSizes,
+    minRating,
+    minDiscount,
+    inStockOnly,
+    initialPages,
+  });
+  // Instant count for a category from the homepage payload while the
+  // first page is in flight; exact total once it lands.
+  const categoryCountHint = useMemo(() => {
+    if (!categorySlugs) return homepageData.totalProducts || null;
+    if (homepageData.totalProducts <= 0) return null;
+    return categorySlugs.reduce(
+      (n, slug) => n + (homepageData.categories[slug]?.count || 0),
+      0
+    );
+  }, [categorySlugs, homepageData]);
+  const totalCount = total ?? categoryCountHint;
 
-  const filteredProducts = useMemo(() => {
-    let result = products;
-    const q = debouncedSearch.trim().toLowerCase();
-    if (q) {
-      result = result.filter(
-        (p) =>
-          p.name.toLowerCase().includes(q) ||
-          p.category.toLowerCase().includes(q) ||
-          p.description.toLowerCase().includes(q) ||
-          (p.brand || "").toLowerCase().includes(q) ||
-          p.id.toLowerCase().includes(q)
-      );
-    }
-    if (category) {
-      // A top-level category also matches products filed under its sub-categories
-      const cat = categories.find((c) => c.slug === category);
-      const slugs = cat?.subcategories?.length
-        ? [category, ...cat.subcategories.map((s) => s.slug)]
-        : [category];
-      result = result.filter((p) => slugs.includes(p.category));
-    }
-    // Step 10: tag filter — /products?tag=<tag> from ProductDetail chips
-    if (tag) {
-      const t = tag.trim().toLowerCase();
-      result = result.filter((p) =>
-        (p.tags || []).some((x) => x.trim().toLowerCase() === t)
-      );
-    }
-    const priceOf = (p: Product) => p.discountPrice ?? p.price;
-    const discountPct = (p: Product) =>
-      p.discountPrice ? (p.price - p.discountPrice) / p.price : 0;
-    // Shop filters (roadmap step 2)
-    const minV = parseFloat(priceMin);
-    const maxV = parseFloat(priceMax);
-    if (Number.isFinite(minV)) result = result.filter((p) => priceOf(p) >= minV);
-    if (Number.isFinite(maxV)) result = result.filter((p) => priceOf(p) <= maxV);
-    if (selectedBrands.length > 0)
-      result = result.filter((p) => p.brandId != null && selectedBrands.includes(p.brandId));
-    if (selectedSizes.length > 0)
-      result = result.filter((p) => (p.sizes || []).some((s) => selectedSizes.includes(s)));
-    if (minRating > 0) result = result.filter((p) => p.rating >= minRating);
-    if (minDiscount > 0) result = result.filter((p) => discountPct(p) * 100 >= minDiscount);
-    if (inStockOnly) result = result.filter((p) => p.stock > 0);
-    const sorted = [...result];
-    switch (sort) {
-      case "price-asc":
-        sorted.sort((a, b) => priceOf(a) - priceOf(b));
-        break;
-      case "price-desc":
-        sorted.sort((a, b) => priceOf(b) - priceOf(a));
-        break;
-      case "discount":
-        sorted.sort((a, b) => discountPct(b) - discountPct(a));
-        break;
-      case "popular":
-        sorted.sort((a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount);
-        break;
-      case "best-selling":
-        sorted.sort((a, b) => b.reviewCount - a.reviewCount || b.rating - a.rating);
-        break;
-      default:
-        sorted.sort(
-          (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-        );
-    }
-    return sorted;
-  }, [products, debouncedSearch, category, tag, sort, priceMin, priceMax, selectedBrands, selectedSizes, minRating, minDiscount, inStockOnly]);
-
-  // Reset paging when filters/search change (skip first run so URL `show` is honored)
-  useEffect(() => {
-    if (!didInitRef.current) {
-      didInitRef.current = true;
-      return;
-    }
-    setVisibleCount(PAGE_SIZE);
-  }, [debouncedSearch, category, tag, priceMin, priceMax, selectedBrands, selectedSizes, minRating, minDiscount, inStockOnly]);
-
-  // Persist visibleCount to URL (?show=) so back/refresh restores position
+  // Persist loaded count to URL (?show=) so back/refresh restores position
   useEffect(() => {
     const next = new URLSearchParams(searchParams);
-    if (visibleCount > PAGE_SIZE) {
-      next.set("show", String(visibleCount));
+    if (visibleProducts.length > PRODUCTS_PAGE_SIZE) {
+      next.set("show", String(visibleProducts.length));
     } else {
       next.delete("show");
     }
@@ -295,30 +243,13 @@ export default function Products() {
       setSearchParams(next, { replace: true });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visibleCount]);
+  }, [visibleProducts.length]);
 
-  const visibleProducts = useMemo(
-    () => filteredProducts.slice(0, visibleCount),
-    [filteredProducts, visibleCount]
-  );
-  const hasMore = visibleCount < filteredProducts.length;
-
-  // Infinite scroll sentinel
-  const sentinelRef = useRef<HTMLDivElement | null>(null);
-  useEffect(() => {
-    if (!hasMore || !sentinelRef.current) return;
-    const el = sentinelRef.current;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          setVisibleCount((c) => Math.min(c + PAGE_SIZE, filteredProducts.length));
-        }
-      },
-      { rootMargin: "600px 0px" }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [hasMore, filteredProducts.length]);
+  // Next server page loads when the virtual grid renders near its
+  // last rows (see onRowsRendered below) or via the Load more button.
+  // A page-level sentinel cannot be used: the grid height is capped
+  // with internal scroll, so the sentinel would stay intersecting and
+  // page through the whole catalogue on its own.
 
   // Track grid container width for responsive virtualization
   const gridWrapperRef = useRef<HTMLDivElement | null>(null);
@@ -333,7 +264,7 @@ export default function Products() {
     });
     ro.observe(el);
     return () => ro.disconnect();
-  }, [loading, filteredProducts.length]);
+  }, [loading, visibleProducts.length]);
 
   const columns = gridWidth > 0 ? getColumnsForWidth(gridWidth) : 2;
   const cellWidth = gridWidth > 0 ? (gridWidth - GAP * (columns - 1)) / columns : 0;
@@ -361,29 +292,18 @@ export default function Products() {
   // When a top-level category is open, show its sub-categories as boxes first
   // (owner's flow: category → sub-category boxes → that sub-category's products).
   const activeGroup = !search ? categories.find((c) => c.slug === category) : undefined;
-  const subCounts = useMemo(() => {
-    const m = new Map<string, number>();
-    for (const p of products) m.set(p.category, (m.get(p.category) || 0) + 1);
-    return m;
-  }, [products]);
-  // Real product photos per subcategory slug (up to 3 candidates each) —
-  // photo tiles for the sub-category boxes; slugs without a working photo
-  // fall back to a gradient tile. A photo that fails to load is skipped for
-  // the next candidate (see failedTileImgs) so tiles never look broken.
+  // Tile counts/photos from the homepage RPC payload (SWR-cached) —
+  // real numbers immediately, "শীঘই আসছে" only when a subcategory
+  // truly has no products. While the payload is still in flight on a
+  // cold open, fall back to the static counts in the category data.
+  const homepageReady = homepageData.totalProducts > 0;
+  const subCountFor = (slug: string, staticCount?: number) =>
+    homepageReady
+      ? homepageData.categories[slug]?.count || 0
+      : staticCount || 0;
   const [failedTileImgs, setFailedTileImgs] = useState<ReadonlySet<string>>(new Set());
-  const subImagesBySlug = useMemo(() => {
-    const m = new Map<string, string[]>();
-    for (const p of products) {
-      const img = p.images?.[0];
-      if (!img) continue;
-      const arr = m.get(p.category) || [];
-      if (arr.length < 3 && !arr.includes(img)) {
-        arr.push(img);
-        m.set(p.category, arr);
-      }
-    }
-    return m;
-  }, [products]);
+  const subImageFor = (slug: string) =>
+    (homepageData.categories[slug]?.images || []).find((u) => !failedTileImgs.has(u));
 
   const seoTitle = search
     ? `Search results for "${search}"`
@@ -391,9 +311,9 @@ export default function Products() {
     ? `${categoryDisplayName(category) || categories.find((c) => c.slug === category)?.name || category} — Shop online`
     : "All Products — Shop online in Bangladesh";
   const seoDesc = search
-    ? `Search results for "${search}" at Mega Multi Shop. Browse ${filteredProducts.length} matching products with Cash on Delivery across Bangladesh.`
+    ? `Search results for "${search}" at Mega Multi Shop. Browse ${totalCount ?? 0} matching products with Cash on Delivery across Bangladesh.`
     : category
-    ? `Shop ${categoryDisplayName(category) || category} online at best prices in Bangladesh. ${filteredProducts.length} products with fast delivery and Cash on Delivery.`
+    ? `Shop ${categoryDisplayName(category) || category} online at best prices in Bangladesh. ${totalCount ?? 0} products with fast delivery and Cash on Delivery.`
     : "Shop thousands of products at best prices in Bangladesh. Electronics, Fashion, Beauty & more with fast delivery and Cash on Delivery.";
   const seoPath = search
     ? `/products?search=${encodeURIComponent(search)}`
@@ -560,9 +480,9 @@ export default function Products() {
           <h1 className="mb-2.5 font-display text-lg font-extrabold leading-tight text-foreground sm:text-xl">
             {title}
             <span className="ml-2 align-middle text-[13px] font-semibold text-primary sm:text-sm">
-              {loading
+              {totalCount === null
                 ? "প্রোডাক্ট লোড হচ্ছে..."
-                : `— ${filteredProducts.length.toLocaleString("bn-BD")}টি প্রোডাক্ট`}
+                : `— ${totalCount.toLocaleString("bn-BD")}টি প্রোডাক্ট`}
             </span>
           </h1>
         </>
@@ -610,9 +530,9 @@ export default function Products() {
             <div className="relative">
               <h1 className="font-display text-lg font-extrabold leading-tight text-foreground sm:text-xl lg:text-2xl lg:text-white">{title}</h1>
               <p className="mt-0.5 text-[13px] font-semibold text-primary sm:text-sm lg:mt-1 lg:font-normal lg:text-white/85">
-                {loading
+                {totalCount === null
                   ? "প্রোডাক্ট লোড হচ্ছে..."
-                  : `${filteredProducts.length.toLocaleString("bn-BD")}টি প্রোডাক্ট • সেরা দামে, ক্যাশ অন ডেলিভারি`}
+                  : `${totalCount.toLocaleString("bn-BD")}টি প্রোডাক্ট • সেরা দামে, ক্যাশ অন ডেলিভারি`}
               </p>
             </div>
           </div>
@@ -649,8 +569,8 @@ export default function Products() {
           </h2>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
             {activeGroup.subcategories.map((sub, i) => {
-              const count = subCounts.get(sub.slug) || 0;
-              const img = (subImagesBySlug.get(sub.slug) || []).find((u) => !failedTileImgs.has(u));
+              const count = subCountFor(sub.slug, sub.productCount);
+              const img = subImageFor(sub.slug);
               return (
                 <Link
                   key={sub.id}
@@ -867,7 +787,7 @@ export default function Products() {
                     <span className="text-xs text-muted-foreground">{mobileFiltersOpen ? "▲" : "▼"}</span>
                   </button>
                   <span className="hidden min-w-0 truncate text-xs text-muted-foreground md:inline lg:text-sm">
-                    {loading ? "Loading..." : isTyping ? "Searching..." : `${filteredProducts.length} products found`}
+                    {totalCount === null ? "Loading..." : isTyping ? "Searching..." : `${totalCount} products found`}
                   </span>
                   <label className="ml-auto flex shrink-0 items-center gap-1.5 text-xs font-semibold text-muted-foreground sm:text-sm">
                     <ArrowUpDown className="h-4 w-4 shrink-0 text-primary" />
@@ -918,13 +838,13 @@ export default function Products() {
             </>
           )}
 
-          {loading || (isTyping && filteredProducts.length === 0) ? (
+          {(loading && visibleProducts.length === 0) || (isTyping && visibleProducts.length === 0) ? (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 gap-3">
               {Array.from({ length: 8 }).map((_, i) => (
                 <ProductSkeleton key={i} />
               ))}
             </div>
-          ) : filteredProducts.length === 0 ? (
+          ) : visibleProducts.length === 0 ? (
             <div className="rounded-3xl border border-dashed border-border bg-card px-4 py-16 text-center shadow-card">
               <PackageSearch className="w-12 h-12 mx-auto mb-3 text-muted-foreground/60" />
               <p className="text-base sm:text-lg font-medium text-foreground">No products found</p>
@@ -963,6 +883,9 @@ export default function Products() {
                     rowHeight={rowHeight}
                     defaultHeight={Math.min(rowCount * rowHeight, 900)}
                     overscanCount={2}
+                    onRowsRendered={({ stopIndex }) => {
+                      if (hasMore && stopIndex >= rowCount - 4) loadMore();
+                    }}
                     rowProps={{
                       items: visibleProducts,
                       columns,
@@ -977,22 +900,22 @@ export default function Products() {
 
               {hasMore ? (
                 <>
-                  <div ref={sentinelRef} aria-hidden className="h-1" />
                   <div className="flex justify-center mt-4">
                     <button
                       type="button"
-                      onClick={() =>
-                        setVisibleCount((c) => Math.min(c + PAGE_SIZE, filteredProducts.length))
-                      }
-                      className="px-4 py-2 text-sm rounded-lg border border-border hover:bg-muted transition-colors"
+                      onClick={loadMore}
+                      disabled={loadingMore}
+                      className="px-4 py-2 text-sm rounded-lg border border-border hover:bg-muted transition-colors disabled:opacity-50"
                     >
-                      Load more ({filteredProducts.length - visibleCount} left)
+                      {loadingMore
+                        ? "Loading..."
+                        : `Load more (${(totalCount ?? visibleProducts.length) - visibleProducts.length} left)`}
                     </button>
                   </div>
                 </>
-              ) : filteredProducts.length > PAGE_SIZE ? (
+              ) : totalCount !== null && totalCount > PRODUCTS_PAGE_SIZE ? (
                 <div className="text-center text-xs text-muted-foreground mt-4">
-                  Showing all {filteredProducts.length} products
+                  Showing all {totalCount} products
                 </div>
               ) : null}
             </div>
