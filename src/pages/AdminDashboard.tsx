@@ -5,13 +5,12 @@ import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import {
-  Package, ShoppingCart, Users, DollarSign, LogOut, Image,
-  UserCheck, Plus, Pencil, Trash2, X, Check, XCircle, Bell,
+  Package, ShoppingCart, Users, DollarSign, Image,
+  Plus, Pencil, Trash2, X, Check, XCircle,
   ChevronLeft, Upload, Search, CheckSquare, Square,
-  Loader2, MessageSquare, ExternalLink, CreditCard, Ticket, Boxes, LifeBuoy, BarChart3, Tag, Megaphone, Truck, Gift, Store
+  Loader2, ExternalLink, Ticket, Tag
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
-import BackButton from "@/components/ui/BackButton";
 import ImportProductDialog from "@/components/import/ImportProductDialog";
 import UniversalImportDialog from "@/components/import/UniversalImportDialog";
 import CouponsTab from "@/components/admin/CouponsTab";
@@ -24,6 +23,13 @@ import BrandsTab from "@/components/admin/BrandsTab";
 import DeliverySettings from "@/components/admin/DeliverySettings";
 import EnterpriseTab from "@/components/admin/EnterpriseTab";
 import PosTab from "@/components/admin/PosTab";
+import CategoriesTab from "@/components/admin/CategoriesTab";
+import CustomersTab from "@/components/admin/CustomersTab";
+import ExpensesTab from "@/components/admin/ExpensesTab";
+import DashboardOverview from "@/components/admin/DashboardOverview";
+import AdminLayout from "@/components/admin/layout/AdminLayout";
+import AdminSettingsTab from "@/components/admin/layout/AdminSettingsTab";
+import type { AdminTab } from "@/components/admin/layout/adminNav";
 import { normalizePriceTiers, tiersToJson } from "@/lib/pricing";
 import { COURIERS, formatEtaBn } from "@/lib/delivery";
 import BrandSelect from "@/components/product/BrandSelect";
@@ -38,7 +44,7 @@ import ResellerPayoutStats from "@/components/admin/ResellerPayoutStats";
 import InvoiceButton from "@/components/orders/InvoiceButton";
 import { ORDER_STATUSES, ORDER_STATUS_LABELS, ORDER_STATUS_COLORS } from "@/lib/orderStatus";
 
-type Tab = "dashboard" | "analytics" | "products" | "inventory" | "orders" | "delivery" | "payments" | "coupons" | "marketing" | "brands" | "enterprise" | "pos" | "banners" | "resellers" | "notifications" | "reviews" | "support";
+type Tab = AdminTab;
 
 
 export default function AdminDashboard() {
@@ -89,100 +95,44 @@ export default function AdminDashboard() {
     navigate("/");
   };
 
-  const tabs = [
-    { id: "dashboard" as Tab, label: "Dashboard", icon: DollarSign },
-    { id: "analytics" as Tab, label: "Analytics", icon: BarChart3 },
-    { id: "products" as Tab, label: "Products", icon: Package },
-    { id: "inventory" as Tab, label: "Inventory", icon: Boxes },
-    { id: "orders" as Tab, label: "Orders", icon: ShoppingCart },
-    { id: "delivery" as Tab, label: "Delivery", icon: Truck },
-    { id: "payments" as Tab, label: "Payments", icon: CreditCard },
-    { id: "coupons" as Tab, label: "Coupons", icon: Ticket },
-    { id: "marketing" as Tab, label: "Marketing", icon: Megaphone },
-    { id: "brands" as Tab, label: "Brands", icon: Tag },
-    { id: "enterprise" as Tab, label: "Enterprise", icon: Gift },
-    { id: "pos" as Tab, label: "POS", icon: Store },
-
-    { id: "banners" as Tab, label: "Banners", icon: Image },
-    { id: "resellers" as Tab, label: "Resellers", icon: UserCheck },
-    { id: "notifications" as Tab, label: "Notifications", icon: Bell },
-    { id: "reviews" as Tab, label: "Reviews", icon: MessageSquare },
-    { id: "support" as Tab, label: "Support", icon: LifeBuoy },
-  ];
-
   return (
-    <div className="min-h-screen bg-background">
-      <div className="min-w-0">
-        <div className="px-3 sm:px-6 pt-3">
-          <BackButton />
-        </div>
-        <header className="sticky top-0 z-30 bg-card border-b border-border">
-          <div className="px-4 py-3 flex items-center gap-3">
-            <div className="mr-auto">
-              <h1 className="text-base font-display font-bold text-foreground">Admin Panel</h1>
-              <p className="text-[11px] text-muted-foreground">Mega Multi Shop</p>
-            </div>
-            <button onClick={handleLogout} className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:bg-muted transition-colors">
-              <LogOut className="w-4 h-4" /> Logout
-            </button>
-          </div>
-          <nav className="flex items-center gap-1 overflow-x-auto px-3 pt-2 pb-2">
-            {tabs.map((tab) => (
-              <div key={tab.id} className="flex items-center gap-1">
-                <button
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`relative flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
-                    activeTab === tab.id
-                      ? "bg-primary text-primary-foreground"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted"
-                  }`}
-                >
-                  <tab.icon className="w-4 h-4" />
-                  {tab.label}
-                  {tab.id === "resellers" && pendingResellerCount > 0 && (
-                    <span
-                      aria-label={`${pendingResellerCount}টি রিসেলার আবেদন অপেক্ষমাণ`}
-                      className="absolute -top-2 -right-2 z-10 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-[11px] font-bold leading-none text-destructive-foreground shadow-sm ring-2 ring-card"
-                    >
-                      {pendingResellerCount}
-                    </span>
-                  )}
-                </button>
-                {tab.id === "payments" && <LivePaymentStat onClick={() => setActiveTab("payments")} />}
-              </div>
-            ))}
-          </nav>
-        </header>
-
-        <div className="p-3 sm:p-6">
-          {activeTab === "dashboard" && (
-            <DashboardTab
-              pendingResellerCount={pendingResellerCount}
-              onOpenResellers={() => setActiveTab("resellers")}
-            />
-          )}
-          {activeTab === "analytics" && <AnalyticsTab />}
-          {activeTab === "products" && <ProductsTab />}
-          {activeTab === "inventory" && <InventoryTab />}
-          {activeTab === "orders" && <OrdersTab />}
-          {activeTab === "delivery" && <DeliverySettings />}
-          {activeTab === "payments" && <PaymentsTab />}
-          {activeTab === "coupons" && <CouponsTab />}
-          {activeTab === "marketing" && <MarketingTab />}
-          {activeTab === "brands" && <BrandsTab />}
-          {activeTab === "enterprise" && <EnterpriseTab />}
-          {activeTab === "pos" && <PosTab />}
-
-          {activeTab === "banners" && <BannersTab />}
-          {activeTab === "resellers" && (
-            <ResellersTab onPendingCountChange={setPendingResellerCount} />
-          )}
-          {activeTab === "notifications" && <NotificationsTab />}
-          {activeTab === "reviews" && <ReviewsModerationTab />}
-          {activeTab === "support" && <SupportTicketsTab />}
-        </div>
-      </div>
-    </div>
+    <AdminLayout
+      activeTab={activeTab}
+      onNavigate={setActiveTab}
+      pendingResellerCount={pendingResellerCount}
+      onLogout={handleLogout}
+      paymentStat={<LivePaymentStat onClick={() => setActiveTab("payments")} />}
+    >
+      {activeTab === "dashboard" && (
+        <DashboardOverview
+          pendingResellerCount={pendingResellerCount}
+          onOpenResellers={() => setActiveTab("resellers")}
+          onNavigate={(tab) => setActiveTab(tab as Tab)}
+        />
+      )}
+      {activeTab === "analytics" && <AnalyticsTab />}
+      {activeTab === "products" && <ProductsTab />}
+      {activeTab === "categories" && <CategoriesTab />}
+      {activeTab === "inventory" && <InventoryTab />}
+      {activeTab === "orders" && <OrdersTab />}
+      {activeTab === "delivery" && <DeliverySettings />}
+      {activeTab === "payments" && <PaymentsTab />}
+      {activeTab === "coupons" && <CouponsTab />}
+      {activeTab === "marketing" && <MarketingTab />}
+      {activeTab === "brands" && <BrandsTab />}
+      {activeTab === "enterprise" && <EnterpriseTab />}
+      {activeTab === "pos" && <PosTab />}
+      {activeTab === "banners" && <BannersTab />}
+      {activeTab === "resellers" && (
+        <ResellersTab onPendingCountChange={setPendingResellerCount} />
+      )}
+      {activeTab === "customers" && <CustomersTab />}
+      {activeTab === "notifications" && <NotificationsTab />}
+      {activeTab === "reviews" && <ReviewsModerationTab />}
+      {activeTab === "support" && <SupportTicketsTab />}
+      {activeTab === "expenses" && <ExpensesTab />}
+      {activeTab === "settings" && <AdminSettingsTab onNavigate={setActiveTab} />}
+    </AdminLayout>
   );
 }
 
@@ -215,7 +165,7 @@ function LivePaymentStat({ onClick }: { onClick: () => void }) {
   useEffect(() => {
     load();
     const channel = supabase
-      .channel("live-payment-stat")
+      .channel(`live-payment-stat-${Math.random().toString(36).slice(2, 9)}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, () => load())
       .subscribe();
     const timer = setInterval(load, 30000);
@@ -231,7 +181,7 @@ function LivePaymentStat({ onClick }: { onClick: () => void }) {
     <button
       onClick={onClick}
       title="আজকের ভেরিফাইড পেমেন্ট • মোট ভেরিফাইড • পেন্ডিং"
-      className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-border bg-muted/40 hover:border-primary transition-colors whitespace-nowrap"
+      className="flex w-full items-center justify-center gap-2 px-2.5 py-1.5 rounded-xl border border-neutral-200 bg-white shadow-sm hover:border-[#FF4B12] transition-colors whitespace-nowrap"
     >
       <span className="relative flex h-2 w-2">
         <span className="absolute inline-flex h-full w-full rounded-full bg-success opacity-60 animate-ping" />
@@ -276,70 +226,6 @@ function ListSkeleton({ count = 5 }: { count?: number }) {
       {Array.from({ length: count }).map((_, i) => (
         <Skeleton key={i} className="h-16 rounded-lg" />
       ))}
-    </div>
-  );
-}
-
-/* ── Dashboard ── */
-function DashboardTab({
-  pendingResellerCount = 0,
-  onOpenResellers,
-}: {
-  pendingResellerCount?: number;
-  onOpenResellers?: () => void;
-}) {
-  const [stats, setStats] = useState({ products: 0, orders: 0, revenue: 0, externalClicks: 0 });
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    (async () => {
-      const [{ count: pc }, { count: oc }, { data: rev }, { count: ec }] = await Promise.all([
-        supabase.from("products").select("*", { count: "exact", head: true }),
-        supabase.from("orders").select("*", { count: "exact", head: true }),
-        supabase.from("orders").select("total").eq("order_status", "delivered"),
-        supabase.from("external_clicks").select("*", { count: "exact", head: true }),
-      ]);
-      const revenue = rev?.reduce((s: number, o: any) => s + Number(o.total), 0) || 0;
-      setStats({ products: pc || 0, orders: oc || 0, revenue, externalClicks: ec || 0 });
-      setLoading(false);
-    })();
-  }, []);
-
-  if (loading) return <CardSkeleton />;
-
-  return (
-    <div className="space-y-3 sm:space-y-4">
-      {/* Pending reseller applications surface on the FIRST admin
-          screen — the Resellers tab sits far right in the scrollable
-          tab bar and is off-screen on phones (owner could not find
-          the application 2026-12-14). */}
-      {pendingResellerCount > 0 && (
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3">
-          <p className="text-sm font-bold text-destructive">
-            ⚠️ {pendingResellerCount.toLocaleString("bn-BD")}টি রিসেলার আবেদন অনুমোদনের অপেক্ষায় আছে
-          </p>
-          <button
-            onClick={onOpenResellers}
-            className="ml-auto rounded-lg bg-destructive px-3 py-1.5 text-xs font-bold text-destructive-foreground transition-opacity hover:opacity-85"
-          >
-            আবেদন দেখুন
-          </button>
-        </div>
-      )}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-      {[
-        { label: "Products", value: stats.products, icon: Package, color: "text-primary" },
-        { label: "Orders", value: stats.orders, icon: ShoppingCart, color: "text-success" },
-        { label: "Revenue", value: `৳${stats.revenue.toLocaleString()}`, icon: DollarSign, color: "text-accent" },
-        { label: "External Clicks", value: stats.externalClicks, icon: ExternalLink, color: "text-primary" },
-      ].map((s) => (
-        <div key={s.label} className="bg-card rounded-lg border border-border p-4 sm:p-5 shadow-card">
-          <s.icon className={`w-5 h-5 sm:w-6 sm:h-6 ${s.color} mb-2`} />
-          <p className="text-xl sm:text-2xl font-bold text-foreground">{s.value}</p>
-          <p className="text-xs sm:text-sm text-muted-foreground">{s.label}</p>
-        </div>
-      ))}
-      </div>
     </div>
   );
 }
