@@ -132,6 +132,7 @@ export default function Footer() {
               <li><Link to="/cancellation-policy" className="transition-colors hover:text-amber-400">Cancellation Policy</Link></li>
               <li><Link to="/faq" className="transition-colors hover:text-amber-400">FAQ</Link></li>
               <li><Link to="/disclaimer" className="transition-colors hover:text-amber-400">Disclaimer</Link></li>
+              <li><Link to="/reseller-program" className="transition-colors hover:text-amber-400">Reseller Program 💰</Link></li>
               <li><Link to="/become-reseller" className="transition-colors hover:text-amber-400">Become a Reseller 💰</Link></li>
               <li><Link to="/login" className="transition-colors hover:text-amber-400">Login / Register</Link></li>
             </ul>

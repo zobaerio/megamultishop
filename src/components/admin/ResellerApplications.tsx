@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { ChevronDown, ChevronUp, Loader2 } from "lucide-react";
+import { ChevronDown, ChevronUp, ClipboardList, Loader2 } from "lucide-react";
+import { logAdminAction } from "@/lib/resellerProgram";
 
 /**
  * Reseller programme phase 2: application review queue.
@@ -26,6 +27,9 @@ type Reg = {
   applicant_note: string | null;
   rejection_reason: string | null;
   admin_notes: string | null;
+  payment_method: string | null;
+  payment_details: string | null;
+  terms_agreed: boolean | null;
   created_at: string;
 };
 
@@ -52,6 +56,7 @@ export default function ResellerApplications() {
   const [loading, setLoading] = useState(true);
   const [expanded, setExpanded] = useState<string | null>(null);
   const [reasons, setReasons] = useState<Record<string, string>>({});
+  const [notes, setNotes] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -85,11 +90,27 @@ export default function ResellerApplications() {
       toast.error(error.message);
       return;
     }
+    void logAdminAction(`reseller_application_${action}`, "reseller_registration", reg.id, {
+      user_id: reg.user_id, from_status: reg.status,
+      ...(action === "reject" ? { reason: reasons[reg.id]?.trim() } : {}),
+    });
     toast.success(
       action === "approve" || action === "reactivate"
         ? "✅ অনুমোদিত — রিসেলারকে নোটিফিকেশন পাঠানো হয়েছে"
         : "হয়ে গেছে — রিসেলারকে জানানো হয়েছে"
     );
+    load();
+  };
+
+  const saveNote = async (reg: Reg) => {
+    setBusy(reg.id + "note");
+    const { error } = await (supabase.from("reseller_registrations") as any)
+      .update({ admin_notes: (notes[reg.id] ?? reg.admin_notes ?? "").trim() || null })
+      .eq("id", reg.id);
+    setBusy(null);
+    if (error) return toast.error(error.message);
+    void logAdminAction("reseller_application_note", "reseller_registration", reg.id, { user_id: reg.user_id });
+    toast.success("অভ্যন্তরীণ নোট সংরক্ষিত হয়েছে");
     load();
   };
 
@@ -109,6 +130,7 @@ export default function ResellerApplications() {
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-2">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-primary text-primary-foreground shadow-md shadow-orange-500/25"><ClipboardList className="h-4 w-4" /></span>
         <h3 className="text-sm font-bold text-foreground">রিসেলার আবেদনসমূহ</h3>
         {openCount > 0 && (
           <span className="rounded-full bg-warning/15 px-2 py-0.5 text-xs font-bold text-warning">
@@ -151,7 +173,24 @@ export default function ResellerApplications() {
               <p>📘 {r.facebook_page || "—"}</p>
               <p>💼 অভিজ্ঞতা: {r.experience || "—"}</p>
               {r.applicant_note && <p className="sm:col-span-2">📝 {r.applicant_note}</p>}
+              <p>💳 পেমেন্ট মাধ্যম: <span className="font-medium text-foreground">{r.payment_method || "—"}</span></p>
+              <p className="break-words">💳 পেমেন্ট বিবরণ: <span className="font-medium text-foreground">{r.payment_details || "—"}</span></p>
+              <p>📜 শর্তাবলি: {r.terms_agreed
+                ? <span className="font-semibold text-success">সম্মত হয়েছেন ✓</span>
+                : <span className="font-semibold text-warning">সম্মতি রেকর্ড নেই</span>}</p>
               <p className="font-mono text-[10px]">user: {r.user_id}</p>
+              <div className="sm:col-span-2">
+                <label className="mb-1 block font-medium text-foreground">অভ্যন্তরীণ নোট (শুধু অ্যাডমিন দেখবেন)</label>
+                <div className="flex flex-wrap gap-2">
+                  <input
+                    value={notes[r.id] ?? r.admin_notes ?? ""}
+                    onChange={(e) => setNotes((st) => ({ ...st, [r.id]: e.target.value }))}
+                    placeholder="অভ্যন্তরীণ নোট লিখুন..."
+                    className="min-w-[180px] flex-1 rounded-lg border border-border bg-background px-2 py-1.5 text-xs text-foreground"
+                  />
+                  <button disabled={busy !== null} onClick={() => saveNote(r)} className={`${btn} bg-primary text-primary-foreground`}>নোট সংরক্ষণ</button>
+                </div>
+              </div>
             </div>
           )}
 

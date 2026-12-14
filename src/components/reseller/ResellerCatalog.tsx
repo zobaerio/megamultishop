@@ -2,14 +2,20 @@ import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Heart, Loader2, Search, Share2, ImageDown, FileText, Store } from "lucide-react";
+import {
+  fetchPricingRules, resolvePricingRule, pricingBounds, validateCustomPrice,
+  type ResellerPricingRule,
+} from "@/lib/resellerProgram";
 
 /**
- * Reseller programme phase 4: the shop catalog for resellers.
- * Every product shows the floor price (the shop's payable price — a custom
- * price can never go below it, enforced in the DB), the suggested price,
- * and the estimated profit. Resellers can set their own selling price per
- * product (history is kept in reseller_price_history), favorite products,
- * copy their referral link, and grab the image / description for posting.
+ * Reseller programme phase 4 + Unit C flexible pricing: the shop catalog
+ * for resellers. Every product shows the base price (authenticated
+ * reseller view), min/max/suggested from reseller_pricing_rules (lib
+ * resolver mirrors the DB trigger: product > category > global; default
+ * min = shop sell price), a custom-price input with live estimated
+ * profit, and client validation mirroring the server trigger.
+ * Resellers can favorite products, copy their referral link, and grab
+ * the image / description for posting.
  */
 
 type CatalogProduct = {
@@ -21,13 +27,14 @@ type CatalogProduct = {
   stock: number;
   images: string[] | null;
   category: string;
+  base_price: number | null;
 };
 
 const PAGE_SIZE = 60;
 const floorOf = (p: CatalogProduct) => Number(p.discount_price ?? p.price);
 const fmt = (n: number) => `৳${Math.round(n).toLocaleString()}`;
 
-export default function ResellerCatalog({ userId }: { userId: string }) {
+export default function ResellerCatalog({ userId, username }: { userId: string; username?: string | null }) {
   const [products, setProducts] = useState<CatalogProduct[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -38,8 +45,16 @@ export default function ResellerCatalog({ userId }: { userId: string }) {
   const [favorites, setFavorites] = useState<Set<string>>(new Set());
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [savingId, setSavingId] = useState<string | null>(null);
+  const [rules, setRules] = useState<ResellerPricingRule[]>([]);
 
-  const refCode = userId.slice(0, 8);
+  const refCode = username || userId.slice(0, 8);
+
+  useEffect(() => {
+    fetchPricingRules().then(setRules).catch(() => setRules([]));
+  }, []);
+
+  const boundsOf = (p: CatalogProduct) =>
+    pricingBounds(resolvePricingRule(rules, p.id, p.category), floorOf(p));
 
   const loadMine = useCallback(async () => {
     const [{ data: priceRows }, { data: favRows }] = await Promise.all([
@@ -55,7 +70,7 @@ export default function ResellerCatalog({ userId }: { userId: string }) {
       if (reset) setLoading(true);
       else setLoadingMore(true);
       let q = (supabase.from("products") as any)
-        .select("id, name, slug, price, discount_price, stock, images, category")
+        .select("id, name, slug, price, discount_price, stock, images, category, base_price")
         .order("created_at", { ascending: false })
         .range(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE - 1);
       if (query.trim()) q = q.ilike("name", `%${query.trim()}%`);
@@ -84,7 +99,8 @@ export default function ResellerCatalog({ userId }: { userId: string }) {
   const savePrice = async (p: CatalogProduct) => {
     const value = Number(drafts[p.id]);
     if (!value || isNaN(value)) return toast.error("সঠিক দাম লিখুন");
-    if (value < floorOf(p)) return toast.error(`সর্বনিম্ন দাম ${fmt(floorOf(p))} — এর নিচে দেওয়া যাবে না`);
+    const check = validateCustomPrice(boundsOf(p), value);
+    if (!check.ok) return toast.error(check.error);
     setSavingId(p.id);
     const { error } = await (supabase as any).from("reseller_prices").upsert(
       { reseller_id: userId, product_id: p.id, custom_price: value },
@@ -93,7 +109,7 @@ export default function ResellerCatalog({ userId }: { userId: string }) {
     setSavingId(null);
     if (error) return toast.error(error.message);
     setPrices((m) => new Map(m).set(p.id, value));
-    toast.success(`আপনার দাম সেট হয়েছে: ${fmt(value)} (লাভ ${fmt(value - floorOf(p))})`);
+    toast.success(`আপনার দাম সেট হয়েছে: ${fmt(value)} (আনুমানিক লাভ ${fmt(value - floorOf(p))})`);
   };
 
   const resetPrice = async (p: CatalogProduct) => {
@@ -116,14 +132,14 @@ export default function ResellerCatalog({ userId }: { userId: string }) {
   const applySuggestedToPage = async () => {
     const targets = visible.filter((p) => !prices.has(p.id));
     if (targets.length === 0) return toast.info("এই পেজের সবগুলোতেই ইতিমধ্যে আপনার দাম আছে");
-    const rows = targets.map((p) => ({ reseller_id: userId, product_id: p.id, custom_price: Number(p.price) }));
+    const rows = targets.map((p) => ({ reseller_id: userId, product_id: p.id, custom_price: boundsOf(p).suggested }));
     const { error } = await (supabase as any).from("reseller_prices").upsert(rows, {
       onConflict: "reseller_id,product_id",
     });
     if (error) return toast.error(error.message);
     setPrices((m) => {
       const n = new Map(m);
-      targets.forEach((p) => n.set(p.id, Number(p.price)));
+      targets.forEach((p) => n.set(p.id, boundsOf(p).suggested));
       return n;
     });
     toast.success(`${targets.length}টি প্রোডাক্টে সাজেস্টেড দাম বসানো হয়েছে`);
@@ -152,6 +168,21 @@ export default function ResellerCatalog({ userId }: { userId: string }) {
     toast.success("আপনার রেফারেল লিংক কপি হয়েছে!");
   };
 
+  const downloadImage = (p: CatalogProduct) => {
+    const url = p.images?.[0];
+    if (!url) return;
+    const ext = url.split(/[?#]/)[0].match(/\.(jpe?g|png|webp|gif|avif)$/i)?.[1]?.toLowerCase() ?? "jpg";
+    const filename = `${p.slug || "product"}.${ext === "jpeg" ? "jpg" : ext}`;
+    const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string;
+    const a = document.createElement("a");
+    a.href = `${supabaseUrl}/functions/v1/download-image?url=${encodeURIComponent(url)}&name=${encodeURIComponent(filename)}`;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    toast.success("ছবি ডাউনলোড হচ্ছে...");
+  };
+
   const copyDescription = async (p: CatalogProduct) => {
     const { data } = await (supabase.from("products") as any)
       .select("description")
@@ -167,7 +198,7 @@ export default function ResellerCatalog({ userId }: { userId: string }) {
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 font-display font-bold text-foreground">
           <Store className="h-5 w-5 text-primary" /> বিক্রির ক্যাটালগ
-          <span className="text-xs font-normal text-muted-foreground">— নিজের দাম বসান, লাভ দেখুন</span>
+          <span className="text-xs font-normal text-muted-foreground">— দাম বসিয়ে নিজের স্টোরে যোগ করুন, আনুমানিক লাভ দেখুন</span>
         </h2>
         <button
           onClick={applySuggestedToPage}
@@ -209,7 +240,8 @@ export default function ResellerCatalog({ userId }: { userId: string }) {
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {visible.map((p) => {
             const floor = floorOf(p);
-            const suggested = Number(p.price);
+            const bounds = boundsOf(p);
+            const suggested = bounds.suggested;
             const custom = prices.get(p.id);
             const draft = drafts[p.id] ?? (custom ? String(custom) : "");
             const draftNum = Number(draft);
@@ -231,8 +263,12 @@ export default function ResellerCatalog({ userId }: { userId: string }) {
                       />
                     </button>
                   </div>
-                  <p className="mt-0.5 text-[11px] text-muted-foreground">
-                    সর্বনিম্ন {fmt(floor)} • সাজেস্টেড {fmt(suggested)} • লাভ {fmt(suggested - floor)}
+                  <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">
+                    {p.base_price != null && <>বেস প্রাইস {fmt(Number(p.base_price))} • </>}
+                    শপ প্রাইস {fmt(floor)} • সর্বনিম্ন {fmt(bounds.min)}
+                    {bounds.max !== null && <> • সর্বোচ্চ {fmt(bounds.max)}</>}
+                    {" "}• সাজেস্টেড {fmt(suggested)} • আনুমানিক লাভ {fmt(suggested - floor)}
+                    {!bounds.allowFlexible && <span className="font-semibold text-orange-600"> • নির্দিষ্ট দাম</span>}
                     {p.stock <= 0 && <span className="font-semibold text-destructive"> • স্টক নেই</span>}
                   </p>
                   {custom && (
@@ -264,20 +300,23 @@ export default function ResellerCatalog({ userId }: { userId: string }) {
                         রিসেট
                       </button>
                     )}
-                    {draftProfit !== null && draftNum !== custom && (
-                      <span className={`text-[11px] font-medium ${draftProfit < 0 ? "text-destructive" : "text-success"}`}>
-                        {draftProfit < 0 ? "ফ্লোরের নিচে!" : `লাভ ${fmt(draftProfit)}`}
-                      </span>
-                    )}
+                    {draftProfit !== null && draftNum !== custom && (() => {
+                      const check = validateCustomPrice(bounds, draftNum);
+                      return (
+                        <span className={`text-[11px] font-medium ${check.ok ? "text-success" : "text-destructive"}`}>
+                          {check.ok ? `আনুমানিক লাভ ${fmt(draftProfit)}` : check.error}
+                        </span>
+                      );
+                    })()}
                   </div>
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     <button onClick={() => shareProduct(p)} className="flex items-center gap-1 rounded-md bg-muted px-2 py-1 text-[11px] font-medium text-foreground">
                       <Share2 className="h-3 w-3" /> লিংক কপি
                     </button>
                     {p.images?.[0] && (
-                      <a href={p.images[0]} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 rounded-md bg-muted px-2 py-1 text-[11px] font-medium text-foreground">
-                        <ImageDown className="h-3 w-3" /> ছবি
-                      </a>
+                      <button onClick={() => downloadImage(p)} className="flex items-center gap-1 rounded-md bg-muted px-2 py-1 text-[11px] font-medium text-foreground">
+                        <ImageDown className="h-3 w-3" /> ছবি ডাউনলোড
+                      </button>
                     )}
                     <button onClick={() => copyDescription(p)} className="flex items-center gap-1 rounded-md bg-muted px-2 py-1 text-[11px] font-medium text-foreground">
                       <FileText className="h-3 w-3" /> বিবরণ কপি

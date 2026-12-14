@@ -14,8 +14,8 @@ import BackButton from "@/components/ui/BackButton";
 
 const benefits = [
   { icon: "💰", title: "জিরো ইনভেস্টমেন্ট", desc: "কোন পূঁজি লাগবে না, সম্পূর্ণ ফ্রি তে শুরু করুন" },
-  { icon: "📦", title: "১০,০০০+ প্রোডাক্ট", desc: "অসংখ্য ক্যাটেগরির ভেরিফাইড প্রোডাক্ট" },
-  { icon: "💸", title: "ইনস্ট্যান্ট পেমেন্ট", desc: "ডেলিভারির সাথে সাথে বিকাশ/নগদে টাকা পান" },
+  { icon: "📦", title: "হাজারো প্রোডাক্ট", desc: "অসংখ্য ক্যাটেগরির প্রোডাক্ট থেকে বেছে বিক্রি করুন" },
+  { icon: "💸", title: "ওয়ালেটে লাভ", desc: "ডেলিভারি সম্পন্ন হলে লাভ ওয়ালেটে জমা হয়" },
   { icon: "🏷️", title: "আপনার ব্র্যান্ডে ডেলিভারি", desc: "আপনার শপের নামে ইনভয়েস ও প্যাকেজিং" },
   { icon: "📊", title: "রিয়েল-টাইম ড্যাশবোর্ড", desc: "সেলস, কমিশন ও উইথড্র ট্র্যাক করুন" },
   { icon: "📞", title: "ডেডিকেটেড সাপোর্ট", desc: "যেকোনো সমস্যায় কল সেন্টার সাপোর্ট" },
@@ -32,7 +32,7 @@ const faqs = [
   },
   {
     q: "টাকা কিভাবে উইথড্র করব?",
-    a: "বিকাশ, নগদ অথবা ব্যাংক অ্যাকাউন্টে যেকোনো সময় উইথড্র রিকুয়েস্ট দিতে পারবেন। ২৪ ঘণ্টার মধ্যে পেমেন্ট প্রসেস হবে।",
+    a: "ওয়ালেট ব্যালেন্স ৳৫০০ বা তার বেশি হলে বিকাশ, নগদ, রকেট অথবা ব্যাংক অ্যাকাউন্টে উইথড্র রিকুয়েস্ট দিতে পারবেন। রিভিউ শেষে পেমেন্ট প্রসেস করা হয়।",
   },
   {
     q: "প্রোডাক্ট কিভাবে সেল করব?",
@@ -70,7 +70,10 @@ export default function ResellerRegister() {
     facebookPage: "",
     experience: "",
     note: "",
+    paymentMethod: "",
+    paymentDetails: "",
   });
+  const [termsAgreed, setTermsAgreed] = useState(false);
   const set = (k: keyof typeof form) => (e: { target: { value: string } }) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
 
@@ -106,6 +109,9 @@ export default function ResellerRegister() {
     if (!/^01\d{9}$/.test(form.phone.trim())) return toast.error("সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (01 দিয়ে শুরু)");
     if (!form.city.trim()) return toast.error("আপনার জেলা/শহর লিখুন");
     if (!form.shopName.trim()) return toast.error("আপনার শপের নাম লিখুন");
+    if (!form.paymentMethod) return toast.error("পেমেন্টের মাধ্যম নির্বাচন করুন (বিকাশ/নগদ/রকেট/ব্যাংক)");
+    if (form.paymentDetails.trim().length < 6) return toast.error("পেমেন্টের নম্বর/অ্যাকাউন্টের তথ্য সঠিকভাবে লিখুন");
+    if (!termsAgreed) return toast.error("শর্তাবলিতে সম্মতি দিতে হবে");
     setLoading(true);
     const { error } = await (supabase.from("reseller_registrations") as any).insert({
       user_id: user.id,
@@ -119,6 +125,9 @@ export default function ResellerRegister() {
       facebook_page: form.facebookPage.trim() || null,
       experience: form.experience || null,
       applicant_note: form.note.trim() || null,
+      payment_method: form.paymentMethod,
+      payment_details: form.paymentDetails.trim(),
+      terms_agreed: true,
     });
     setLoading(false);
     if (error) {
@@ -166,7 +175,10 @@ export default function ResellerRegister() {
             🎯 রিসেলার হিসেবে যোগ দিন
           </h1>
           <p className="text-sm text-muted-foreground mb-6 text-center">
-            রেফারেল লিংকের মাধ্যমে প্রতিটি অর্ডারে ১০% কমিশন পান! আবেদন জমা দিন — অ্যাডমিন রিভিউ করে অনুমোদন দিলেই ড্যাশবোর্ড চালু হবে।
+            নিজের দাম বসিয়ে লাভ করুন — আবেদন জমা দিন, অ্যাডমিন রিভিউ করে অনুমোদন দিলেই ড্যাশবোর্ড চালু হবে।{" "}
+            <Link to="/reseller-program" className="font-semibold text-primary hover:underline">
+              প্রোগ্রাম সম্পর্কে জানুন →
+            </Link>
           </p>
 
           {!regLoaded ? (
@@ -188,7 +200,9 @@ export default function ResellerRegister() {
               <p className="text-4xl mb-3">⏳</p>
               <p className="font-semibold text-foreground mb-2">আপনার আবেদন রিভিউ চলছে</p>
               <p className="text-sm text-muted-foreground">
-                আবেদনটি {reg.status === "under_review" ? "রিভিউতে আছে" : "জমা হয়েছে"}। অনুমোদিত হলেই নোটিফিকেশনে জানিয়ে দেওয়া হবে — সাধারণত ২৪ ঘণ্টার মধ্যে।
+                {reg.shop_name ? <>“{reg.shop_name}” শপের </> : null}
+                আবেদনটি {reg.status === "under_review" ? "রিভিউতে আছে (under review)" : "জমা হয়েছে (pending)"}।
+                অনুমোদিত হলেই নোটিফিকেশনে জানিয়ে দেওয়া হবে। একই অ্যাকাউন্ট থেকে দ্বিতীয় আবেদন করা যাবে না।
               </p>
             </div>
           ) : reg?.status === "suspended" || reg?.status === "deactivated" ? (
@@ -257,12 +271,60 @@ export default function ResellerRegister() {
                     <input value={form.facebookPage} onChange={set("facebookPage")} placeholder="facebook.com/yourpage" className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-foreground" />
                   </div>
                   <div>
-                    <label className="text-xs font-semibold text-foreground">কিছু বলতে চান? (ঐচ্ছিক)</label>
-                    <textarea value={form.note} onChange={set("note")} rows={2} maxLength={500} placeholder="আপনার বিক্রির অভিজ্ঞতা বা পরিকল্পনা..." className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-foreground" />
+                    <label className="text-xs font-semibold text-foreground">কেন রিসেলার হতে চান?</label>
+                    <textarea value={form.note} onChange={set("note")} rows={2} maxLength={500} placeholder="আপনার বিক্রির পরিকল্পনা বা অভিজ্ঞতা সংক্ষেপে লিখুন..." className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-foreground" />
                   </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="text-xs font-semibold text-foreground">পেমেন্টের মাধ্যম *</label>
+                      <select value={form.paymentMethod} onChange={set("paymentMethod")} className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-foreground">
+                        <option value="">নির্বাচন করুন</option>
+                        <option value="bkash">বিকাশ (bKash)</option>
+                        <option value="nagad">নগদ (Nagad)</option>
+                        <option value="rocket">রকেট (Rocket)</option>
+                        <option value="bank">ব্যাংক অ্যাকাউন্ট</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="text-xs font-semibold text-foreground">
+                        {form.paymentMethod === "bank" ? "ব্যাংক অ্যাকাউন্টের তথ্য *" : "পেমেন্ট নম্বর *"}
+                      </label>
+                      <input
+                        value={form.paymentDetails}
+                        onChange={set("paymentDetails")}
+                        placeholder={form.paymentMethod === "bank" ? "ব্যাংকের নাম, অ্যাকাউন্ট নম্বর, শাখা" : "01XXXXXXXXX"}
+                        inputMode={form.paymentMethod === "bank" ? "text" : "tel"}
+                        className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-foreground"
+                      />
+                    </div>
+                  </div>
+                  <p className="text-[11px] text-muted-foreground">
+                    উইথড্রের টাকা এই নম্বর/অ্যাকাউন্টেই যাবে — নিজের নামে থাকা নম্বর বা অ্যাকাউন্ট দিন।
+                  </p>
+                  <label className="flex items-start gap-2.5 rounded-lg border border-border bg-background p-3 text-sm text-foreground cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={termsAgreed}
+                      onChange={(e) => setTermsAgreed(e.target.checked)}
+                      className="mt-0.5 h-4 w-4 shrink-0 accent-[#FF5722]"
+                    />
+                    <span className="text-[13px] leading-relaxed">
+                      আমি রিসেলার প্রোগ্রামের{" "}
+                      <Link
+                        to="/reseller-program#terms"
+                        target="_blank"
+                        rel="noreferrer"
+                        className="font-semibold text-primary hover:underline"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        শর্তাবলি ও নির্দেশিকা
+                      </Link>{" "}
+                      পড়েছি এবং তাতে সম্মত আছি। *
+                    </span>
+                  </label>
                   <button
                     onClick={handleApply}
-                    disabled={loading}
+                    disabled={loading || !termsAgreed}
                     className="w-full px-6 py-3 rounded-lg bg-gradient-primary text-primary-foreground font-bold text-sm hover:opacity-90 transition-opacity disabled:opacity-50"
                   >
                     {loading ? "জমা হচ্ছে..." : "আবেদন জমা দিন (ফ্রি)"}
@@ -300,10 +362,10 @@ export default function ResellerRegister() {
           {[
             { step: "১", text: "ফ্রি তে রেজিস্ট্রেশন করুন" },
             { step: "২", text: "প্রোডাক্ট শেয়ার করুন সোশ্যাল মিডিয়ায়" },
-            { step: "৩", text: "২০০-৩০০ টাকা প্রফিট রেখে সেল করুন" },
+            { step: "৩", text: "শপের দামের উপরে নিজের দাম বসিয়ে লাভ রেখে সেল করুন" },
             { step: "৪", text: "অর্ডার প্লেস করুন আমাদের প্ল্যাটফর্মে" },
             { step: "৫", text: "আমরা ডেলিভারি করব আপনার শপের নামে" },
-            { step: "৬", text: "ডেলিভারি হলেই প্রফিট পেয়ে যাবেন!" },
+            { step: "৬", text: "ডেলিভারি সম্পন্ন হলে লাভ ওয়ালেটে জমা হবে" },
           ].map((s) => (
             <div key={s.step} className="flex items-start gap-3 p-4 rounded-xl bg-card border border-border shadow-card">
               <span className="flex-shrink-0 w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold text-sm">

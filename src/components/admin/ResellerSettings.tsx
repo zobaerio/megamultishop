@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { Settings2, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import ResellerPricingRules from "@/components/admin/ResellerPricingRules";
+import { logAdminAction } from "@/lib/resellerProgram";
 
 /**
  * Reseller programme phase 11: reseller configuration panel.
@@ -22,6 +24,8 @@ import { toast } from "sonner";
 export default function ResellerSettings() {
   const [couponMax, setCouponMax] = useState("");
   const [commissionPct, setCommissionPct] = useState("");
+  const [earningModel, setEarningModel] = useState<"profit" | "fixed_percent">("profit");
+  const [approvalDelay, setApprovalDelay] = useState("0");
   const [loaded, setLoaded] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -30,10 +34,12 @@ export default function ResellerSettings() {
       const { data } = await supabase
         .from("site_settings")
         .select("key, value")
-        .in("key", ["reseller_coupon_max_percent", "referral_commission_percent"]);
+        .in("key", ["reseller_coupon_max_percent", "referral_commission_percent", "reseller_earning_model", "reseller_profit_approval_delay_days"]);
       const m = new Map((data || []).map((r: any) => [r.key, r.value || ""]));
       setCouponMax(m.get("reseller_coupon_max_percent") || "10");
       setCommissionPct(m.get("referral_commission_percent") || "10");
+      setEarningModel(m.get("reseller_earning_model") === "fixed_percent" ? "fixed_percent" : "profit");
+      setApprovalDelay(m.get("reseller_profit_approval_delay_days") || "0");
       setLoaded(true);
     })();
   }, []);
@@ -43,23 +49,32 @@ export default function ResellerSettings() {
     const rate = Number(commissionPct);
     if (!Number.isFinite(cap) || cap <= 0 || cap > 100) return toast.error("কুপন ছাড়ের সীমা ১–১০০% এর মধ্যে হতে হবে");
     if (!Number.isFinite(rate) || rate < 0 || rate > 100) return toast.error("কমিশন হার ০–১০০% এর মধ্যে হতে হবে");
+    const delay = Number(approvalDelay);
+    if (!Number.isInteger(delay) || delay < 0 || delay > 365) return toast.error("অনুমোদনের বিলম্ব ০–৩৬৫ দিনের মধ্যে পূর্ণসংখ্যা হতে হবে");
     setSaving(true);
     const rows = [
       { key: "reseller_coupon_max_percent", value: String(cap) },
       { key: "referral_commission_percent", value: String(rate) },
+      { key: "reseller_earning_model", value: earningModel },
+      { key: "reseller_profit_approval_delay_days", value: String(delay) },
     ];
     const { error } = await supabase.from("site_settings").upsert(rows, { onConflict: "key" });
     setSaving(false);
     if (error) return toast.error(error.message);
+    void logAdminAction("reseller_settings_change", "site_settings", null, {
+      reseller_coupon_max_percent: cap, referral_commission_percent: rate,
+      reseller_earning_model: earningModel, reseller_profit_approval_delay_days: delay,
+    });
     toast.success("রিসেলার সেটিংস সংরক্ষিত হয়েছে");
   };
 
   const input = "mt-1 w-full px-3 py-2 rounded-lg border border-input bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-ring";
 
   return (
-    <div className="bg-card border border-border rounded-lg p-4 space-y-3">
+    <div className="space-y-4"><div className="mms-admin-card bg-card border border-border rounded-xl p-4 space-y-3">
       <h3 className="font-bold text-foreground text-sm flex items-center gap-2">
-        <Settings2 className="w-4 h-4 text-primary" /> রিসেলার সেটিংস (Reseller Settings)
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-primary text-primary-foreground shadow-md shadow-orange-500/25"><Settings2 className="h-4 w-4" /></span>
+        প্রোগ্রাম সেটিংস (Program Settings)
       </h3>
       {!loaded ? (
         <div className="flex items-center gap-2 text-sm text-muted-foreground py-2">
@@ -78,14 +93,32 @@ export default function ResellerSettings() {
               <input type="number" min="0" max="100" step="0.5" value={commissionPct} onChange={(e) => setCommissionPct(e.target.value)} className={input} />
               <span className="text-[11px] text-muted-foreground">নতুন অর্ডার থেকেই কার্যকর — আগের কমিশন বদলাবে না</span>
             </label>
+            <label className="block">
+              <span className="text-xs text-muted-foreground">আয়ের মডেল (Earning Model)</span>
+              <select value={earningModel} onChange={(e) => setEarningModel(e.target.value as "profit" | "fixed_percent")} className={input}>
+                <option value="profit">লাভের মডেল — নিজের দাম − দোকানের দাম (বর্তমান)</option>
+                <option value="fixed_percent">নির্দিষ্ট কমিশন % — যোগ্য পরিমাণের উপর</option>
+              </select>
+              <span className="text-[11px] text-muted-foreground">
+                ⚠️ মডেল বদলালে শুধু <b>ভবিষ্যতের নতুন অর্ডার</b> থেকে কার্যকর হবে — আগের অর্ডার/কমিশন/ব্যালেন্স একদম বদলাবে না।
+                নির্দিষ্ট % মডেলে কমিশন = (ডেলিভারি চার্জ বাদে যোগ্য পরিমাণ) × উপরের কমিশন হার।
+              </span>
+            </label>
+            <label className="block">
+              <span className="text-xs text-muted-foreground">কমিশন অনুমোদনের বিলম্ব (দিন)</span>
+              <input type="number" min="0" max="365" step="1" value={approvalDelay} onChange={(e) => setApprovalDelay(e.target.value)} className={input} />
+              <span className="text-[11px] text-muted-foreground">ডেলিভারির এত দিন পর কমিশন অনুমোদিত হয়ে ওয়ালেটে যাবে। ০ = ডেলিভারিতেই অনুমোদন (বর্তমান আচরণ)।</span>
+            </label>
           </div>
           <button onClick={handleSave} disabled={saving}
             className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium disabled:opacity-50 flex items-center gap-2">
             {saving && <Loader2 className="w-4 h-4 animate-spin" />} সংরক্ষণ করুন
           </button>
-          <p className="text-[11px] text-muted-foreground">উত্তোলনের সর্বনিম্ন/ফি/দৈনিক সীমা/মাধ্যম — উপরের "উত্তোলন সেটিংস" প্যানেলে।</p>
+          <p className="text-[11px] text-muted-foreground">উত্তোলনের সর্বনিম্ন/ফি/দৈনিক সীমা/মাধ্যম — উপরের "উত্তোলন সেটিংস" প্যানেলেই আছে (একই পেজে)।</p>
         </>
       )}
+    </div>
+    <ResellerPricingRules />
     </div>
   );
 }

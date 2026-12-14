@@ -3,6 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { Loader2, Store, Package, Wallet, ExternalLink, PlusCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
+import { fetchResellerMoney } from "@/lib/resellerBalances";
+import { approveDueCommissions } from "@/lib/resellerProgram";
 
 const tk = (n: number) => `৳${Math.round(n).toLocaleString("en-IN")}`;
 
@@ -13,12 +15,16 @@ export default function DashboardReseller({ userId }: { userId: string }) {
     queryKey: ["dash-reseller", userId],
     enabled: !!isReseller,
     queryFn: async () => {
-      const [p, c, w] = await Promise.all([
+      await approveDueCommissions();
+      const [p, c, w, money] = await Promise.all([
         supabase.from("products").select("id,name,slug,price,stock,images").eq("reseller_id", userId).order("created_at", { ascending: false }),
-        supabase.from("reseller_commissions").select("id,order_id,commission_amount,created_at").eq("reseller_id", userId).order("created_at", { ascending: false }),
+        (supabase as any).from("reseller_commissions").select("id,order_id,commission_amount,created_at,status").eq("reseller_id", userId).order("created_at", { ascending: false }),
         supabase.from("reseller_withdrawals").select("amount,status").eq("reseller_id", userId),
+        // ONE balance definition (resellerBalances.ts): commission counts
+        // exactly once, reversed never counts.
+        fetchResellerMoney(),
       ]);
-      return { products: p.data || [], commissions: c.data || [], withdrawals: w.data || [] };
+      return { products: p.data || [], commissions: c.data || [], withdrawals: w.data || [], available: money.get(userId)?.available ?? 0 };
     },
   });
 
@@ -35,9 +41,9 @@ export default function DashboardReseller({ userId }: { userId: string }) {
 
   if (isLoading || !data) return <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>;
 
-  const earned = data.commissions.reduce((s, c) => s + Number(c.commission_amount), 0);
-  const paid = data.withdrawals.filter((w) => w.status === "paid").reduce((s, w) => s + Number(w.amount), 0);
-  const held = data.withdrawals.filter((w) => w.status === "pending" || w.status === "approved").reduce((s, w) => s + Number(w.amount), 0);
+  const earned = data.commissions
+    .filter((c: any) => c.status !== "reversed")
+    .reduce((s: number, c: any) => s + Number(c.commission_amount), 0);
   const shop = profile?.shop_name;
 
   return (
@@ -52,7 +58,7 @@ export default function DashboardReseller({ userId }: { userId: string }) {
           { l: "আমার প্রোডাক্ট", v: String(data.products.length), i: Package },
           { l: "মোট অর্ডার", v: String(data.commissions.length), i: Store },
           { l: "মোট কমিশন", v: tk(earned), i: Wallet },
-          { l: "তোলা যাবে", v: tk(Math.max(0, earned - paid - held)), i: Wallet },
+          { l: "তোলা যাবে", v: tk(Math.max(0, data.available)), i: Wallet },
         ].map((s) => (
           <div key={s.l} className="bg-card border border-border rounded-xl p-3">
             <s.i className="w-4 h-4 text-primary mb-1" />

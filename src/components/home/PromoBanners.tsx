@@ -57,7 +57,7 @@ export default function PromoBanners() {
 
         {/* Reseller programme */}
         <Link
-          to="/become-reseller"
+          to="/reseller-program"
           className="group relative flex min-h-[11rem] overflow-hidden rounded-[1.75rem] bg-[linear-gradient(120deg,#fffaf0,#ffedd5)] sm:min-h-[13rem]"
         >
           <div className="relative z-10 flex max-w-[78%] flex-col justify-center p-6 sm:p-8">

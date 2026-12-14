@@ -41,6 +41,10 @@ import ResellerTierSettings from "@/components/admin/ResellerTierSettings";
 import { fetchResellerMoney } from "@/lib/resellerBalances";
 import WithdrawalSettings from "@/components/admin/WithdrawalSettings";
 import ResellerPayoutStats from "@/components/admin/ResellerPayoutStats";
+import ResellerProductApprovals from "@/components/admin/ResellerProductApprovals";
+import ResellerCommissions from "@/components/admin/ResellerCommissions";
+import ResellerStores from "@/components/admin/ResellerStores";
+import ResellerAuditLog from "@/components/admin/ResellerAuditLog";
 import InvoiceButton from "@/components/orders/InvoiceButton";
 import { ORDER_STATUSES, ORDER_STATUS_LABELS, ORDER_STATUS_COLORS } from "@/lib/orderStatus";
 
@@ -1405,8 +1409,8 @@ function ResellersTab({ onPendingCountChange }: { onPendingCountChange?: (count:
   const [credits, setCredits] = useState<any[]>([]);
   const [summaries, setSummaries] = useState<ResellerSummary[]>([]);
   const [loading, setLoading] = useState(true);
-  const [activeSubTab, setActiveSubTab] = useState<"centre" | "registrations" | "withdrawals" | "credits" | "sales">("centre");
-  const [withdrawalFilter, setWithdrawalFilter] = useState<"all" | "pending" | "approved" | "paid" | "rejected">("all");
+  const [activeSubTab, setActiveSubTab] = useState<"centre" | "registrations" | "withdrawals" | "credits" | "sales" | "products" | "commissions" | "stores" | "audit">("centre");
+  const [withdrawalFilter, setWithdrawalFilter] = useState<"all" | "pending" | "approved" | "processing" | "paid" | "rejected">("all");
   const [withdrawalSearch, setWithdrawalSearch] = useState("");
   const [withdrawalLimit, setWithdrawalLimit] = useState(20);
   const [auditLogs, setAuditLogs] = useState<any[]>([]);
@@ -1417,7 +1421,7 @@ function ResellersTab({ onPendingCountChange }: { onPendingCountChange?: (count:
   // Once the admin clicks any sub-tab, never override their choice.
   const subTabChosenByUser = useRef(false);
   const initialSubTabDecided = useRef(false);
-  const selectSubTab = useCallback((subTab: "centre" | "registrations" | "withdrawals" | "credits" | "sales") => {
+  const selectSubTab = useCallback((subTab: "centre" | "registrations" | "withdrawals" | "credits" | "sales" | "products" | "commissions" | "stores" | "audit") => {
     subTabChosenByUser.current = true;
     setActiveSubTab(subTab);
   }, []);
@@ -1552,7 +1556,7 @@ function ResellersTab({ onPendingCountChange }: { onPendingCountChange?: (count:
     // (approve / reject / paid). It posts the withdrawal_release /
     // withdrawal_paid ledger rows for held withdrawals; legacy rows
     // (no ledger hold) just change status, exactly as before.
-    const action = status === "approved" ? "approve" : status === "paid" ? "paid" : "reject";
+    const action = status === "approved" ? "approve" : status === "paid" ? "paid" : status === "processing" ? "processing" : "reject";
     let trxId: string | null = null;
     let note: string | null = null;
     if (status === "paid") {
@@ -1587,10 +1591,12 @@ function ResellersTab({ onPendingCountChange }: { onPendingCountChange?: (count:
         ? `৳${w.net_amount != null ? w.net_amount : w.amount} আপনার ${w.payment_method || ""} নম্বরে পাঠানো হয়েছে। TrxID: ${trxId}`
         : status === "approved"
         ? `আপনার ৳${w.amount} উইথড্র রিকোয়েস্ট অনুমোদিত হয়েছে। শীঘ্রই টাকা পাঠানো হবে।`
+        : status === "processing"
+        ? `আপনার ৳${w.amount} উইথড্র প্রক্রিয়াধীন আছে — টাকা পাঠানো হচ্ছে।`
         : `আপনার ৳${w.amount} উইথড্র রিকোয়েস্ট বাতিল হয়েছে। কারণ: ${note}`;
     await supabase.from("notifications").insert({
       user_id: w.reseller_id,
-      title: status === "paid" ? "টাকা পাঠানো হয়েছে 💸" : status === "approved" ? "উইথড্র অনুমোদিত" : "উইথড্র বাতিল",
+      title: status === "paid" ? "টাকা পাঠানো হয়েছে 💸" : status === "approved" ? "উইথড্র অনুমোদিত" : status === "processing" ? "উইথড্র প্রক্রিয়াধীন" : "উইথড্র বাতিল",
       message: notifMessage,
       type: "withdrawal",
     });
@@ -1644,6 +1650,7 @@ function ResellersTab({ onPendingCountChange }: { onPendingCountChange?: (count:
     approved: "bg-success/10 text-success",
     rejected: "bg-destructive/10 text-destructive",
     paid: "bg-primary/10 text-primary",
+    processing: "bg-info/10 text-info",
   };
 
   const labelFor = (id: string) => {
@@ -1688,6 +1695,12 @@ function ResellersTab({ onPendingCountChange }: { onPendingCountChange?: (count:
           className={`px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors ${activeSubTab === "withdrawals" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:text-foreground"}`}>
           Withdrawals ({withdrawals.length})
         </button>
+        {([["products", "পণ্য অনুমোদন"], ["commissions", "কমিশন"], ["stores", "দোকান"], ["audit", "অডিট লগ"]] as const).map(([tab, label]) => (
+          <button key={tab} onClick={() => selectSubTab(tab)}
+            className={`px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors ${activeSubTab === tab ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:text-foreground"}`}>
+            {label}
+          </button>
+        ))}
         <button onClick={() => selectSubTab("registrations")}
           className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors ${activeSubTab === "registrations" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:text-foreground"}`}>
           Registrations ({registrations.length})
@@ -1813,7 +1826,7 @@ function ResellersTab({ onPendingCountChange }: { onPendingCountChange?: (count:
             className="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm"
           />
           <div className="flex gap-1.5 overflow-x-auto -mx-1 px-1 sm:flex-wrap sm:overflow-visible">
-            {(["all", "pending", "approved", "paid", "rejected"] as const).map((f) => {
+            {(["all", "pending", "approved", "processing", "paid", "rejected"] as const).map((f) => {
               const count = f === "all" ? withdrawals.length : withdrawals.filter((w) => w.status === f).length;
               return (
                 <button key={f} onClick={() => { setWithdrawalFilter(f); setWithdrawalLimit(20); }}
@@ -1879,6 +1892,13 @@ function ResellersTab({ onPendingCountChange }: { onPendingCountChange?: (count:
                                   )}
                                   {w.status === "approved" && (
                                     <>
+                                      <button onClick={() => handleWithdrawalStatus(w.id, "processing")} className="flex-1 sm:flex-none min-w-[88px] justify-center px-2 py-1.5 rounded text-xs bg-info/10 text-info hover:bg-info/20 flex items-center gap-1"><Check className="w-3 h-3" />Processing</button>
+                                      <button onClick={() => handleWithdrawalStatus(w.id, "paid")} className="flex-1 sm:flex-none min-w-[88px] justify-center px-2 py-1.5 rounded text-xs bg-primary/10 text-primary hover:bg-primary/20 flex items-center gap-1"><Check className="w-3 h-3" />Mark Paid</button>
+                                      <button onClick={() => handleWithdrawalStatus(w.id, "rejected")} className="flex-1 sm:flex-none min-w-[88px] justify-center px-2 py-1.5 rounded text-xs bg-destructive/10 text-destructive hover:bg-destructive/20 flex items-center gap-1"><XCircle className="w-3 h-3" />Deny</button>
+                                    </>
+                                  )}
+                                  {w.status === "processing" && (
+                                    <>
                                       <button onClick={() => handleWithdrawalStatus(w.id, "paid")} className="flex-1 sm:flex-none min-w-[88px] justify-center px-2 py-1.5 rounded text-xs bg-primary/10 text-primary hover:bg-primary/20 flex items-center gap-1"><Check className="w-3 h-3" />Mark Paid</button>
                                       <button onClick={() => handleWithdrawalStatus(w.id, "rejected")} className="flex-1 sm:flex-none min-w-[88px] justify-center px-2 py-1.5 rounded text-xs bg-destructive/10 text-destructive hover:bg-destructive/20 flex items-center gap-1"><XCircle className="w-3 h-3" />Deny</button>
                                     </>
@@ -1921,6 +1941,10 @@ function ResellersTab({ onPendingCountChange }: { onPendingCountChange?: (count:
       )}
 
       {activeSubTab === "registrations" && <ResellerApplications />}
+      {activeSubTab === "products" && <ResellerProductApprovals />}
+      {activeSubTab === "commissions" && <ResellerCommissions />}
+      {activeSubTab === "stores" && <ResellerStores />}
+      {activeSubTab === "audit" && <ResellerAuditLog />}
     </div>
   );
 }

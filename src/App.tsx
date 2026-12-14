@@ -13,6 +13,7 @@ import AnalyticsTracker from "@/components/analytics/AnalyticsTracker";
 import { CompareProvider } from "@/context/CompareContext";
 import { AuthProvider } from "@/context/AuthContext";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
+import { useReferralClick } from "@/hooks/useReferralClick";
 
 import Header from "@/components/layout/Header";
 import BottomNav from "@/components/layout/BottomNav";
@@ -38,6 +39,8 @@ const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const ResellerDashboard = lazy(() => import("./pages/ResellerDashboard"));
 const ResellerRegister = lazy(() => import("./pages/ResellerRegister"));
+const ResellerProgram = lazy(() => import("./pages/ResellerProgram"));
+const ResellerStorefront = lazy(() => import("./pages/ResellerStorefront"));
 const TrackOrder = lazy(() => import("./pages/TrackOrder"));
 const MyAccount = lazy(() => import("./pages/MyAccount"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
@@ -69,11 +72,18 @@ function PageLoader({ fullScreen = false }: { fullScreen?: boolean }) {
   );
 }
 
+/** Logs one reseller click per session+product on ?ref= product landings. */
+function ReferralClickTracker() {
+  useReferralClick();
+  return null;
+}
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <BrowserRouter>
         <AnalyticsTracker />
+        <ReferralClickTracker />
         <AuthProvider>
           <CartProvider>
             <CartSync />
@@ -141,6 +151,8 @@ const App = () => (
                           <Route path="/forgot-password" element={<ForgotPassword />} />
                           <Route path="/reset-password" element={<ResetPassword />} />
                           <Route path="/become-reseller" element={<ResellerRegister />} />
+                          <Route path="/reseller-program" element={<ResellerProgram />} />
+                          <Route path="/reseller/:username" element={<ResellerStorefront />} />
                           <Route path="/track-order" element={<TrackOrder />} />
                           <Route
                             path="/my-account"

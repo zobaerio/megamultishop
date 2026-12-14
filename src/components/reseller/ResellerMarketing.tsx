@@ -48,8 +48,8 @@ type ShareProduct = {
 const fmt = (n: number) => `৳${Math.round(n).toLocaleString()}`;
 const DEFAULT_CAP = 10;
 
-export default function ResellerMarketing({ userId }: { userId: string }) {
-  const refCode = userId.slice(0, 8);
+export default function ResellerMarketing({ userId, username }: { userId: string; username?: string | null }) {
+  const refCode = username || userId.slice(0, 8);
   const origin = typeof window !== "undefined" ? window.location.origin : "";
   const shopLink = `${origin}/?ref=${refCode}`;
 
@@ -214,6 +214,12 @@ export default function ResellerMarketing({ userId }: { userId: string }) {
           >
             <Share2 className="w-4 h-4" /> Facebook
           </a>
+          <a
+            href={`fb-messenger://share/?link=${encodeURIComponent(shopLink)}`}
+            className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-gradient-to-r from-sky-500 to-violet-500 text-white text-sm font-medium hover:opacity-90 transition-opacity"
+          >
+            <Share2 className="w-4 h-4" /> Messenger
+          </a>
         </div>
         <div className="grid grid-cols-2 gap-3 mt-4">
           <div className="rounded-lg bg-card border border-border p-3 text-center">
@@ -228,7 +234,7 @@ export default function ResellerMarketing({ userId }: { userId: string }) {
           </div>
         </div>
         <p className="text-[11px] text-muted-foreground mt-3">
-          লিংকে কতবার ক্লিক হয়েছে তা এই সিস্টেমে ট্র্যাক করা হয় না — উপরে শুধু আসল অর্ডার ও আয়ের হিসাব দেখানো হয়েছে।
+          লিংকের ক্লিক ও রূপান্তরের হিসাব Leaderboard বিভাগের রেফারেল অ্যানালিটিক্সে দেখা যাবে।
         </p>
       </div>
 
@@ -370,6 +376,12 @@ export default function ResellerMarketing({ userId }: { userId: string }) {
                         className="flex items-center gap-1 rounded-md bg-blue-600 px-2 py-1 text-[11px] font-medium text-white"
                       >
                         <Share2 className="h-3 w-3" /> Facebook
+                      </a>
+                      <a
+                        href={`fb-messenger://share/?link=${encodeURIComponent(link)}`}
+                        className="flex items-center gap-1 rounded-md bg-gradient-to-r from-sky-500 to-violet-500 px-2 py-1 text-[11px] font-medium text-white"
+                      >
+                        <Share2 className="h-3 w-3" /> Messenger
                       </a>
                       <button
                         onClick={() => copy(link, "আপনার রেফারেল লিংক কপি হয়েছে!")}
