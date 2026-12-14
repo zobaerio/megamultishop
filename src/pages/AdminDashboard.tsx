@@ -305,8 +305,20 @@ function ProductsTab() {
 
   const fetchProducts = useCallback(async () => {
     setLoadingProducts(true);
-    const { data } = await supabase.from("products").select("*").order("created_at", { ascending: false });
-    if (data) setProducts(data);
+    // PostgREST caps one request at 1000 rows — page through the whole
+    // catalogue (9k+) so admin search/edit sees every product.
+    const all: any[] = [];
+    for (let from = 0; ; from += 1000) {
+      const { data } = await supabase
+        .from("products")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .range(from, from + 999);
+      if (!data || data.length === 0) break;
+      all.push(...data);
+      if (data.length < 1000) break;
+    }
+    setProducts(all);
     setLoadingProducts(false);
   }, []);
 

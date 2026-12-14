@@ -1226,6 +1226,9 @@ export default function ChatBot() {
     setShareBlob({ ...built, title: "AI Insight" });
   };
 
+  // Storefront assistant must not float over the admin workspace.
+  if (location.pathname.startsWith("/admin")) return null;
+
   return (
     <>
       {/* Floating button */}
