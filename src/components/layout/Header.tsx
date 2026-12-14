@@ -233,6 +233,9 @@ export default function Header() {
             <Link to="/" className="px-3 py-2.5 text-sm font-semibold text-primary transition-colors hover:underline">
               Home
             </Link>
+            <Link to="/categories" className="whitespace-nowrap px-3 py-2.5 text-sm font-semibold text-primary transition-colors hover:underline">
+              প্রোডাক্ট
+            </Link>
             <div
               className="relative"
               onMouseEnter={() => setCatDropdown(true)}

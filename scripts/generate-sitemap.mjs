@@ -24,6 +24,7 @@ const PAGE_SIZE = 1000;
 const STATIC_ROUTES = [
   { path: "/", changefreq: "daily", priority: "1.0" },
   { path: "/products", changefreq: "daily", priority: "0.9" },
+  { path: "/categories", changefreq: "daily", priority: "0.9" },
   { path: "/brands", changefreq: "weekly", priority: "0.7" },
   { path: "/become-reseller", changefreq: "monthly", priority: "0.7" },
   { path: "/about", changefreq: "monthly", priority: "0.5" },

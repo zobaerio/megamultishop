@@ -25,6 +25,7 @@ export function mapDbProduct(p: any): Product {
     rating: p.rating ?? 4.0,
     reviewCount: p.review_count ?? 0,
     sizes: p.sizes || [],
+    sku: p.sku ?? null,
     brand: p.brand ?? null,
     brandId: p.brand_id ?? null,
     shopName: p.shop_name ?? null,

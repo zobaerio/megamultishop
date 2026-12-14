@@ -473,6 +473,7 @@ export default function ProductDetail() {
             </div>
           </div>
 
+          {product.reviewCount > 0 && (
           <div className="flex items-center gap-2 mb-3">
             <div className="flex items-center gap-0.5">
               {Array.from({ length: 5 }).map((_, i) => (
@@ -486,9 +487,10 @@ export default function ProductDetail() {
               {product.rating} ({product.reviewCount} reviews)
             </span>
           </div>
+          )}
 
           <div className="mb-2 text-xs text-muted-foreground font-mono">
-            Product ID: {product.id.slice(0, 8).toUpperCase()}
+            {product.sku ? `SKU: ${product.sku}` : `Product ID: ${product.id.slice(0, 8).toUpperCase()}`}
           </div>
 
           <div className="mb-4 rounded-2xl border border-primary/20 bg-gradient-soft p-4">
@@ -572,13 +574,13 @@ export default function ProductDetail() {
 
           <div className="mb-4">
             <span className={`text-sm font-medium ${product.stock > 0 ? "text-success" : "text-destructive"}`}>
-              {product.stock > 0 ? `✓ In Stock (${product.stock} available)` : "✕ Out of Stock"}
+              {product.stock > 0 ? `স্টক: আছে (${product.stock.toLocaleString("bn-BD")}টি)` : "স্টক: নেই"}
             </span>
           </div>
 
           {product.sizes && product.sizes.length > 0 && (
             <div className="mb-4">
-              <p className="text-sm font-medium text-foreground mb-2">Size:</p>
+              <p className="text-sm font-medium text-foreground mb-2">সাইজ:</p>
               <div className="flex flex-wrap gap-2">
                 {product.sizes.map((size) => (
                   <button

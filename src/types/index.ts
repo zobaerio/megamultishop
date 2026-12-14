@@ -19,6 +19,8 @@ export interface Product {
   rating: number;
   reviewCount: number;
   sizes: string[];
+  /** Supplier SKU (products.sku) — shown on the detail page when present. */
+  sku?: string | null;
   /** Legacy free-text brand (products.brand) — kept in sync by the forms. */
   brand?: string | null;
   /** Managed brand link (products.brand_id → brands table, step 9). */

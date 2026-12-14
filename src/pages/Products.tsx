@@ -43,35 +43,40 @@ const SUB_TILE_STYLES = [
   "from-amber-400 to-orange-500",
 ];
 
-function getColumnsForWidth(_gridWidth: number) {
+function getColumnsForWidth(_gridWidth: number, compact = false) {
   // Owner layout: 6 products per row on desktop (xl, incl. ~1366px
   // laptops), 5 at lg where the filter sidebar leaves less room,
-  // 3 on small tablets, 2 on phones.
+  // 3 on small tablets, 2 on phones. Compact mode (প্রোডাক্ট tab →
+  // subcategory, owner screenshot): 3 across on phones, 4 on small
+  // tablets, desktop unchanged.
   const vw = typeof window !== "undefined" ? window.innerWidth : 0;
   if (vw >= 1280) return 6; // xl desktop
   if (vw >= 1024) return 5; // lg
-  if (vw >= 640) return 3; // sm
-  return 2; // mobile: 2 per row — 3-across at ~101px was too cramped to read
+  if (vw >= 640) return compact ? 4 : 3; // sm
+  return compact ? 3 : 2; // mobile
 }
 
 type RowProps = {
   items: Product[];
   columns: number;
   cellWidth: number;
+  compact: boolean;
   isWishlisted: (id: string) => boolean;
   onToggleWishlist: (id: string) => void;
 };
 
-function ProductRow({ index, style, items, columns, cellWidth, isWishlisted, onToggleWishlist }: RowComponentProps<RowProps>) {
+function ProductRow({ index, style, items, columns, cellWidth, compact, isWishlisted, onToggleWishlist }: RowComponentProps<RowProps>) {
   const start = index * columns;
   const rowItems = items.slice(start, start + columns);
+  const gap = compact ? 8 : GAP;
   return (
     <div style={style} className="flex" >
-      <div className="flex gap-3 px-0" style={{ paddingBottom: GAP }}>
+      <div className="flex px-0" style={{ gap, paddingBottom: gap }}>
         {rowItems.map((p) => (
           <div key={p.id} style={{ width: cellWidth }}>
             <ProductCard
               product={p}
+              compact={compact}
               isWishlisted={isWishlisted(p.id)}
               onToggleWishlist={() => onToggleWishlist(p.id)}
             />
@@ -88,6 +93,7 @@ export default function Products() {
   const search = searchParams.get("search") || "";
   const category = searchParams.get("category") || "";
   const tag = searchParams.get("tag") || "";
+  const view = searchParams.get("view") || "";
   const wishlist = useWishlist();
   // Subcategory tile counts/photos come from the homepage RPC payload
   // (SWR-cached in localStorage) — instant, no catalogue download.
@@ -266,10 +272,14 @@ export default function Products() {
     return () => ro.disconnect();
   }, [loading, visibleProducts.length]);
 
-  const columns = gridWidth > 0 ? getColumnsForWidth(gridWidth) : 2;
-  const cellWidth = gridWidth > 0 ? (gridWidth - GAP * (columns - 1)) / columns : 0;
-  // Card aspect: square image + ~150px text/price block + 16px padding
-  const rowHeight = cellWidth > 0 ? Math.round(cellWidth + 150) + GAP : 360;
+  // Compact 3-across grid only from the প্রোডাক্ট tab into a subcategory.
+  const compact =
+    view === "compact" && !!category && findCategoryTrail(category).length === 2 && !search && !tag;
+  const gap = compact ? 8 : GAP;
+  const columns = gridWidth > 0 ? getColumnsForWidth(gridWidth, compact) : compact ? 3 : 2;
+  const cellWidth = gridWidth > 0 ? (gridWidth - gap * (columns - 1)) / columns : 0;
+  // Card aspect: square image + text/price block (~150px normal, ~94px compact)
+  const rowHeight = cellWidth > 0 ? Math.round(cellWidth + (compact ? 94 : 150)) + gap : 360;
   const rowCount = Math.ceil(visibleProducts.length / columns);
 
   // Category trail (Home > Group > Subcategory) from the real category tree —
@@ -839,7 +849,7 @@ export default function Products() {
           )}
 
           {(loading && visibleProducts.length === 0) || (isTyping && visibleProducts.length === 0) ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 gap-3">
+            <div className={compact ? "grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6" : "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 gap-3"}>
               {Array.from({ length: 8 }).map((_, i) => (
                 <ProductSkeleton key={i} />
               ))}
@@ -890,6 +900,7 @@ export default function Products() {
                       items: visibleProducts,
                       columns,
                       cellWidth,
+                      compact,
                       isWishlisted: (id: string) => wishlist.isInWishlist(id),
                       onToggleWishlist: (id: string) => wishlist.toggleWishlist(id),
                     }}
