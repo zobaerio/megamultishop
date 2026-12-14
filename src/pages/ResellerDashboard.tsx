@@ -386,7 +386,7 @@ export default function ResellerDashboard() {
                 )}
               </button>
               {showNotifications && (
-                <div className="absolute right-0 top-12 z-50 w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-orange-100 bg-white shadow-xl">
+                <div className="fixed inset-x-2 top-[4.25rem] z-50 rounded-2xl border border-orange-100 bg-white shadow-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:w-80">
                   <div className="flex items-center justify-between border-b border-orange-50 p-3">
                     <h3 className="text-sm font-semibold text-foreground">নোটিফিকেশন</h3>
                     {unreadCount > 0 && (

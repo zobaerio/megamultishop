@@ -481,7 +481,7 @@ export default function ProductDetail() {
                 <Share2 className="w-5 h-5 text-muted-foreground" />
               </button>
               {showShareMenu && (
-                <div className="absolute right-0 top-full mt-1 w-56 bg-card rounded-lg shadow-elevated border border-border py-2 z-50">
+                <div className="absolute right-0 top-full mt-1 w-56 max-w-[calc(100vw-2rem)] bg-card rounded-lg shadow-elevated border border-border py-2 z-50">
                   <div className="px-3 py-2 border-b border-border">
                     <p className="text-xs font-semibold text-foreground">
                       {isReseller ? "🎉 Share & Earn Commission!" : "Share this product"}

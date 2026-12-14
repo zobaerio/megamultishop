@@ -139,7 +139,7 @@ export default function NotificationCenter({
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full z-50 mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-orange-100 bg-white shadow-2xl shadow-orange-900/20">
+        <div className="fixed inset-x-2 top-[4.25rem] z-50 overflow-hidden rounded-2xl border border-orange-100 bg-white shadow-2xl shadow-orange-900/20 sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[min(22rem,calc(100vw-2rem))]">
           <div className="flex items-center gap-2 border-b border-neutral-100 px-4 py-3">
             <p className="flex-1 text-sm font-bold text-neutral-900">
               Notifications
