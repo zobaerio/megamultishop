@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { LOGO_HEADER_URL } from "@/lib/brandAssets";
+import { LOGO_WIDE_URL } from "@/lib/brandAssets";
 import { Link, useNavigate } from "react-router-dom";
 import {
   ShoppingCart,
@@ -162,9 +162,9 @@ export default function Header() {
 
       {/* Main header */}
       <div className={`border-b border-border bg-card/95 backdrop-blur transition-shadow ${scrolled ? "shadow-elevated" : "shadow-card"}`}>
-        <div className="container flex items-center gap-1 py-2 sm:gap-3 lg:py-0.5">
+        <div className="container flex items-center gap-1 px-2 py-[9px] sm:gap-3 sm:px-4 lg:py-0.5">
           <button
-            className="-ml-2 rounded-lg p-2 transition-colors hover:bg-muted lg:hidden"
+            className="-ml-1 rounded-lg p-1.5 transition-colors hover:bg-muted lg:hidden"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label="Menu"
           >
@@ -173,12 +173,12 @@ export default function Header() {
 
           <Link to="/" className="flex shrink-0 items-center" aria-label="Mega Multi Shop — হোম">
             <img
-              src={LOGO_HEADER_URL}
-              alt="Mega Multi Shop"
-              width={42}
-              height={40}
+              src={LOGO_WIDE_URL}
+              alt="MegaMultiShop"
+              width={610}
+              height={144}
               fetchPriority="high"
-              className="h-10 w-auto rounded-[10px] object-contain lg:h-11"
+              className="h-[30px] w-auto object-contain sm:h-9 lg:h-[42px]"
             />
           </Link>
 
@@ -216,7 +216,7 @@ export default function Header() {
                 Login
               </Link>
             )}
-            <Link to="/cart" className="relative -mr-2 rounded-full p-2 transition-colors hover:bg-muted lg:mr-0" aria-label="Cart">
+            <Link to="/cart" className="relative -mr-1 rounded-full p-1.5 transition-colors hover:bg-muted lg:mr-0 lg:p-2" aria-label="Cart">
               <ShoppingCart className="h-6 w-6 text-foreground" />
               {totalItems > 0 && (
                 <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-secondary px-1 text-[11px] font-bold text-white shadow">

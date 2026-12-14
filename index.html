@@ -19,7 +19,7 @@
          even inside Facebook's in-app browser on slow 4G. Removed by
          main.tsx as soon as React mounts. */
       #app-splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(160deg,#fff7ed 0%,#ffedd5 55%,#ffe4e6 100%);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;transition:opacity .15s ease}
-      #app-splash .mark{width:88px;height:88px;border-radius:22px;object-fit:contain;box-shadow:0 12px 30px rgba(255,87,34,.35)}
+      #app-splash .mark{width:min(260px,72vw);height:auto;object-fit:contain}
       #app-splash .name{font-size:22px;font-weight:800;color:#1c1917;letter-spacing:-.02em}
       #app-splash .name span{color:#ff5722}
       #app-splash .spin{width:26px;height:26px;border-radius:50%;border:3px solid rgba(255,87,34,.25);border-top-color:#ff5722;animation:mms-spin .8s linear infinite}
@@ -88,8 +88,7 @@
 
   <body>
     <div id="app-splash" aria-hidden="true">
-      <img class="mark" src="https://qjcixsiuhxtagrccwjkg.supabase.co/storage/v1/object/public/site-assets/logo/logo-192.png" alt="Mega Multi Shop" width="88" height="88" />
-      <div class="name">Mega <span>Multi</span> Shop</div>
+      <img class="mark" src="https://qjcixsiuhxtagrccwjkg.supabase.co/storage/v1/object/public/site-assets/logo/logo-wide.webp" alt="MegaMultiShop" width="610" height="144" />
       <div class="spin"></div>
       <div class="msg">লোড হচ্ছে...</div>
     </div>
