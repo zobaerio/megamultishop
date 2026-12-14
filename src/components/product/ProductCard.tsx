@@ -80,7 +80,9 @@ export default function ProductCard({ product, isWishlisted, onToggleWishlist, c
     <>
     <Link
       to={`/product/${product.slug}`}
-      className="group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-hover"
+      className={compact
+        ? "group relative flex flex-col overflow-hidden rounded-xl border border-purple-100 bg-white shadow-sm transition-all duration-300 hover:shadow-hover"
+        : "group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-hover"}
     >
       <div className="relative aspect-square overflow-hidden bg-muted">
         {cardImage ? (
@@ -116,7 +118,7 @@ export default function ProductCard({ product, isWishlisted, onToggleWishlist, c
           </div>
         )}
         <div className="absolute left-2 top-2 flex flex-col items-start gap-1.5">
-          {discount > 0 && (
+          {!compact && discount > 0 && (
             <span className="rounded-full bg-gradient-primary px-2 py-0.5 text-[11px] font-extrabold text-white shadow">
               -{discount}%
             </span>
@@ -188,7 +190,7 @@ export default function ProductCard({ product, isWishlisted, onToggleWishlist, c
 
       <div className={`flex flex-1 flex-col ${compact ? "p-2" : "p-3"}`}>
         <h3 className={compact
-          ? "mb-0.5 line-clamp-1 text-xs font-medium leading-snug text-foreground transition-colors group-hover:text-primary"
+          ? "mb-0.5 line-clamp-1 text-[13px] font-normal leading-snug text-foreground/90"
           : "mb-1 line-clamp-2 min-h-[2.5rem] text-sm font-medium leading-snug text-foreground transition-colors group-hover:text-primary"}>
           {product.name}
         </h3>
@@ -217,37 +219,44 @@ export default function ProductCard({ product, isWishlisted, onToggleWishlist, c
           </div>
         )}
         <div className={compact ? "mt-auto flex flex-col gap-1.5 pt-1" : "mt-auto flex items-center justify-between gap-2"}>
+          {compact ? (
+            <div className="flex items-baseline justify-between gap-1">
+              <span className="text-xs text-foreground/80">প্রাইস</span>
+              <span className="text-sm font-bold text-pink-600">{price.toLocaleString("bn-BD")}</span>
+            </div>
+          ) : (
           <div className="min-w-0">
             {product.discountPrice ? (
               <div className="flex flex-wrap items-baseline gap-x-1.5">
-                <span className={compact ? "text-sm font-extrabold text-primary" : "text-[15px] font-extrabold text-primary sm:text-base"}>৳{product.discountPrice.toLocaleString("en-IN")}</span>
+                <span className="text-[15px] font-extrabold text-primary sm:text-base">৳{product.discountPrice.toLocaleString("en-IN")}</span>
                 <span className="text-[11px] text-muted-foreground line-through sm:text-xs">৳{product.price.toLocaleString("en-IN")}</span>
               </div>
             ) : (
-              <span className={compact ? "text-sm font-extrabold text-foreground" : "text-[15px] font-extrabold text-foreground sm:text-base"}>৳{price.toLocaleString("en-IN")}</span>
+              <span className="text-[15px] font-extrabold text-foreground sm:text-base">৳{price.toLocaleString("en-IN")}</span>
             )}
-            {!compact && isConverted && (
+            {isConverted && (
               <p className="text-[11px] leading-tight text-muted-foreground">≈ {display(price)} আনুমানিক</p>
             )}
           </div>
+          )}
           {compact ? (
             <div className="flex items-center gap-1.5">
+              {product.stock > 0 && (
+                <button
+                  onClick={handleAddToCart}
+                  className="flex flex-1 items-center justify-center rounded-lg border border-green-300 bg-green-50/60 py-1.5 transition-all hover:bg-green-50 active:scale-95"
+                  aria-label="Add to cart"
+                >
+                  <ShoppingCart className="h-4 w-4 text-green-600" />
+                </button>
+              )}
               {onToggleWishlist && (
                 <button
                   onClick={handleWishlist}
                   aria-label="Add to wishlist"
-                  className="flex flex-1 items-center justify-center rounded-lg border border-border bg-card py-1.5 shadow-sm transition-all hover:scale-[1.03] active:scale-95"
+                  className="flex flex-1 items-center justify-center rounded-lg border border-green-300 bg-green-50/60 py-1.5 transition-all hover:bg-green-50 active:scale-95"
                 >
-                  <Heart className={`h-3.5 w-3.5 ${isWishlisted ? "fill-destructive text-destructive" : "text-muted-foreground"}`} />
-                </button>
-              )}
-              {product.stock > 0 && (
-                <button
-                  onClick={handleAddToCart}
-                  className="flex flex-1 items-center justify-center rounded-lg bg-gradient-primary py-1.5 text-white shadow-hover transition-all hover:scale-[1.03] active:scale-95"
-                  aria-label="Add to cart"
-                >
-                  <ShoppingCart className="h-3.5 w-3.5" />
+                  <Heart className={`h-4 w-4 ${isWishlisted ? "fill-green-600 text-green-600" : "text-green-600"}`} />
                 </button>
               )}
             </div>

@@ -1,5 +1,5 @@
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { Star, ShoppingCart, Minus, Plus, ChevronLeft, Heart, Share2, Copy, MessageCircle, Loader2, Send, Truck, ShieldCheck, RotateCcw, Zap, BadgeCheck, Play, Tag } from "lucide-react";
+import { Star, ShoppingCart, Minus, Plus, ChevronLeft, Heart, Share2, Copy, MessageCircle, Loader2, Send, Truck, ShieldCheck, RotateCcw, Zap, BadgeCheck, Play, Tag, Download } from "lucide-react";
 import { useProductBySlug, useRelatedProducts } from "@/hooks/useProducts";
 import { useWishlist } from "@/hooks/useWishlist";
 import { useCart } from "@/context/CartContext";
@@ -172,6 +172,23 @@ export default function ProductDetail() {
     const imgParam =
       selectedImage > 0 && selectedImage < imageCount ? `&img=${selectedImage}` : "";
     return `${baseUrl}/product/${product.slug}?ref=${refCode}${imgParam}`;
+  };
+
+  const downloadCurrentImage = async () => {
+    const url = product?.images?.[Math.min(selectedImage, Math.max(imageCount - 1, 0))];
+    if (!url) return;
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(String(res.status));
+      const blob = await res.blob();
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${product.slug || "product"}.jpg`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    } catch {
+      window.open(url, "_blank", "noopener");
+    }
   };
 
   const copyAffiliateLink = () => {
@@ -414,6 +431,22 @@ export default function ProductDetail() {
               )}
             </div>
           )}
+          <div className="mt-2 flex items-center justify-center gap-3">
+            <button
+              onClick={downloadCurrentImage}
+              className="flex items-center gap-1.5 rounded-lg border border-green-400 bg-white px-4 py-2 text-sm font-semibold text-green-700 transition-colors hover:bg-green-50 active:scale-95"
+            >
+              <Download className="h-4 w-4 text-green-600" />
+              ছবি ডাউনলোড
+            </button>
+            <button
+              onClick={() => wishlist.toggleWishlist(product.id)}
+              className="flex items-center gap-1.5 rounded-lg border border-green-400 bg-white px-4 py-2 text-sm font-semibold text-green-700 transition-colors hover:bg-green-50 active:scale-95"
+            >
+              <Heart className={`h-4 w-4 ${wishlisted ? "fill-green-600 text-green-600" : "text-green-600"}`} />
+              ফেভারিট
+            </button>
+          </div>
         </div>
 
         <div className="min-w-0">
@@ -493,19 +526,33 @@ export default function ProductDetail() {
             {product.sku ? `SKU: ${product.sku}` : `Product ID: ${product.id.slice(0, 8).toUpperCase()}`}
           </div>
 
-          <div className="mb-4 rounded-2xl border border-primary/20 bg-gradient-soft p-4">
-            {product.discountPrice ? (
-              <div className="flex flex-wrap items-center gap-3">
-                <span className="font-display text-3xl font-extrabold text-primary sm:text-4xl">৳{product.discountPrice.toLocaleString("en-IN")}</span>
-                <span className="text-lg text-muted-foreground line-through">৳{product.price.toLocaleString("en-IN")}</span>
-                <span className="rounded-full bg-gradient-primary px-2.5 py-1 text-xs font-extrabold text-white">
+          <div className="mb-4 rounded-2xl border border-purple-100 bg-white p-4 shadow-sm">
+            <div className="mb-3 flex justify-center rounded-lg bg-purple-50/70 py-1.5">
+              <span className="flex items-center gap-1.5 text-sm font-semibold text-purple-800">
+                <BadgeCheck className="h-4 w-4 text-green-600" />
+                MegaMultiShop-এর প্রোডাক্ট
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
+              <span className="text-base text-foreground">
+                প্রাইসঃ{" "}
+                <span className="font-display text-2xl font-extrabold text-pink-600">
+                  ৳{(product.discountPrice ?? product.price).toLocaleString("bn-BD")}
+                </span>
+                {product.discountPrice && (
+                  <span className="ml-2 text-sm text-muted-foreground line-through">৳{product.price.toLocaleString("bn-BD")}</span>
+                )}
+              </span>
+              <span className={`text-sm font-semibold ${product.stock > 0 ? "text-green-600" : "text-destructive"}`}>
+                স্টক: {product.stock > 0 ? "আছে" : "নেই"}
+              </span>
+              {discount > 0 && (
+                <span className="rounded-full bg-pink-600 px-2.5 py-1 text-xs font-extrabold text-white">
                   -{discount}% OFF
                 </span>
-              </div>
-            ) : (
-              <span className="font-display text-3xl font-extrabold text-foreground sm:text-4xl">৳{product.price.toLocaleString("en-IN")}</span>
-            )}
-            <p className="mt-1 text-xs text-muted-foreground">সেরা দাম • ক্যাশ অন ডেলিভারি উপলব্ধ</p>
+              )}
+            </div>
+            <p className="mt-1.5 text-xs text-muted-foreground">সেরা দাম • ক্যাশ অন ডেলিভারি উপলব্ধ</p>
             {isConverted && (
               <p className="mt-1 text-xs text-muted-foreground">
                 ≈ {display(product.discountPrice || product.price)} (আনুমানিক — শুধু দেখার জন্য; পেমেন্ট হবে ৳ টাকায়)
@@ -571,12 +618,6 @@ export default function ProductDetail() {
               <span className="text-xs text-muted-foreground">Sold on {platform}</span>
             </div>
           )}
-
-          <div className="mb-4">
-            <span className={`text-sm font-medium ${product.stock > 0 ? "text-success" : "text-destructive"}`}>
-              {product.stock > 0 ? `স্টক: আছে (${product.stock.toLocaleString("bn-BD")}টি)` : "স্টক: নেই"}
-            </span>
-          </div>
 
           {product.sizes && product.sizes.length > 0 && (
             <div className="mb-4">

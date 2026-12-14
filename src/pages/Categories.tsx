@@ -14,10 +14,30 @@ import type { Category } from "@/types";
  * name). Counts/photos come from the SWR-cached homepage_data payload,
  * so the page opens instantly with real numbers — no catalogue
  * download. Tapping a tile opens that subcategory in the compact
- * 3-column grid. Our brand throughout (orange, MegaMultiShop).
+ * 3-column grid. Design language matched to the reference screenshots on owner order (2026-12-14 evening); our name/counts throughout.
  */
 
 const bn = (n: number) => n.toLocaleString("bn-BD");
+
+/** Small orange ray marks flanking the group title, like the
+ *  reference screenshots. */
+function SparkleRays({ flip }: { flip?: boolean }) {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 14 20"
+      className={`h-4 w-3 shrink-0 text-orange-400 ${flip ? "-scale-x-100" : ""}`}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.4"
+      strokeLinecap="round"
+    >
+      <path d="M12 2 L7 7" />
+      <path d="M13 10 L6 10" />
+      <path d="M12 18 L7 13" />
+    </svg>
+  );
+}
 
 function GroupSection({
   group,
@@ -39,13 +59,13 @@ function GroupSection({
       <div ref={headingRef}>
         <Link
           to={`/products?category=${group.slug}`}
-          className="flex items-center justify-center gap-2 rounded-full border border-orange-200/70 bg-gradient-to-r from-orange-100 via-amber-50 to-orange-50 px-4 py-2.5 shadow-sm transition-shadow hover:shadow"
+          className="flex items-center justify-center gap-2.5 rounded-full border border-pink-300/80 bg-gradient-to-r from-pink-100 via-purple-50 to-sky-100 px-4 py-2.5 shadow-sm transition-shadow hover:shadow"
         >
-          <span aria-hidden className="hidden h-1.5 w-1.5 rounded-full bg-primary/60 sm:block" />
-          <h2 className="text-center font-display text-base font-extrabold tracking-tight text-primary sm:text-xl">
+          <SparkleRays flip />
+          <h2 className="text-center font-display text-base font-extrabold tracking-tight text-purple-800 sm:text-xl">
             {group.name} ({bn(groupTotal)})
           </h2>
-          <span aria-hidden className="hidden h-1.5 w-1.5 rounded-full bg-primary/60 sm:block" />
+          <SparkleRays />
         </Link>
       </div>
 
@@ -57,12 +77,13 @@ function GroupSection({
             <Link
               key={sub.id}
               to={`/products?category=${sub.slug}&view=compact`}
-              className="group relative flex flex-col overflow-hidden rounded-2xl border border-orange-100 bg-card shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-hover"
+              className="group relative rounded-2xl bg-gradient-to-br from-pink-300/70 via-purple-200/60 to-sky-300/70 p-[1.5px] shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-hover"
             >
-              <span className="absolute right-1.5 top-1.5 z-10 rounded-full bg-orange-100/95 px-1.5 py-0.5 text-[10px] font-extrabold leading-none text-primary shadow-sm sm:text-[11px]">
+              <span className="relative flex h-full flex-col overflow-hidden rounded-[14px] bg-white">
+              <span className="absolute right-1.5 top-1.5 z-10 rounded-full bg-purple-100/95 px-1.5 py-0.5 text-[10px] font-extrabold leading-none text-purple-700 shadow-sm sm:text-[11px]">
                 {bn(count)}
               </span>
-              <span className="relative block aspect-square w-full overflow-hidden bg-orange-50/60">
+              <span className="relative block aspect-square w-full overflow-hidden bg-white">
                 {img ? (
                   <img
                     src={img}
@@ -73,13 +94,14 @@ function GroupSection({
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
                   />
                 ) : (
-                  <span className="flex h-full w-full items-center justify-center bg-gradient-to-br from-orange-50 via-amber-50 to-orange-100 text-3xl sm:text-4xl">
+                  <span className="flex h-full w-full items-center justify-center bg-gradient-to-br from-pink-50 via-purple-50 to-sky-50 text-3xl sm:text-4xl">
                     {group.icon}
                   </span>
                 )}
               </span>
-              <span className="flex min-h-[2.4rem] items-center justify-center px-1 py-1.5 text-center text-[11px] font-semibold leading-snug text-foreground transition-colors group-hover:text-primary sm:min-h-[2.6rem] sm:text-[13px]">
+              <span className="flex min-h-[2.4rem] items-center justify-center px-1 py-1.5 text-center text-[11px] font-semibold leading-snug text-purple-800 sm:min-h-[2.6rem] sm:text-[13px]">
                 <span className="line-clamp-2">{sub.name}</span>
+              </span>
               </span>
             </Link>
           );
@@ -110,6 +132,7 @@ export default function Categories() {
     });
 
   return (
+    <div className="bg-gradient-to-b from-purple-50/80 via-[#faf8ff] to-sky-50/60">
     <div className="container py-6 sm:py-10">
       <SEO
         title="প্রোডাক্ট — সব ক্যাটাগরি"
@@ -117,7 +140,7 @@ export default function Categories() {
         path="/categories"
       />
       <div className="mb-6 text-center sm:mb-8">
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+        <h1 className="font-display text-2xl font-extrabold tracking-tight text-purple-800 sm:text-3xl">
           প্রোডাক্ট
         </h1>
         <p className="mt-1.5 text-[13px] text-muted-foreground sm:text-sm">
@@ -135,6 +158,7 @@ export default function Categories() {
           onImgError={onImgError}
         />
       ))}
+    </div>
     </div>
   );
 }
