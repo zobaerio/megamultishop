@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -60,6 +60,21 @@ const FAQ = lazy(() => import("./pages/FAQ"));
 const Disclaimer = lazy(() => import("./pages/Disclaimer"));
 
 const queryClient = new QueryClient();
+
+/** Chat widget (168 KB + jsPDF chain) loads after idle/first
+ *  interaction so it never competes with first paint/LCP. */
+function DeferredChatBot() {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const go = () => setReady(true);
+    const t = window.setTimeout(go, 2500);
+    window.addEventListener("pointerdown", go, { once: true, passive: true });
+    window.addEventListener("keydown", go, { once: true });
+    return () => { window.clearTimeout(t); window.removeEventListener("pointerdown", go); window.removeEventListener("keydown", go); };
+  }, []);
+  if (!ready) return null;
+  return (<DeferredChatBot />);
+}
 
 function PageLoader({ fullScreen = false }: { fullScreen?: boolean }) {
   return (

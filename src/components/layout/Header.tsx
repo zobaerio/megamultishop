@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
 import { LOGO_WIDE_URL } from "@/lib/brandAssets";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -26,7 +27,7 @@ import { RESELLER_ICON_URL } from "@/lib/brandAssets";
 import { useCurrency } from "@/context/CurrencyContext";
 import type { DisplayCurrency } from "@/lib/enterprise";
 import { categories } from "@/data/categories";
-import ImageSearchDialog from "@/components/search/ImageSearchDialog";
+const ImageSearchDialog = lazy(() => import("@/components/search/ImageSearchDialog"));
 import AppDownloadButton from "@/components/layout/AppDownloadButton";
 
 export default function Header() {
@@ -352,11 +353,15 @@ export default function Header() {
           </div>
         </div>
       )}
-      <ImageSearchDialog
-        open={imgDialogOpen}
-        onClose={() => setImgDialogOpen(false)}
-        onKeywords={(kw) => setSearchQuery(kw)}
-      />
+      {imgDialogOpen && (
+        <Suspense fallback={null}>
+          <ImageSearchDialog
+            open={imgDialogOpen}
+            onClose={() => setImgDialogOpen(false)}
+            onKeywords={(kw) => setSearchQuery(kw)}
+          />
+        </Suspense>
+      )}
     </header>
   );
 }

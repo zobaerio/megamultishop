@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { thumbUrl } from "@/lib/imageThumb";
 import { Link } from "react-router-dom";
 import { categories } from "@/data/categories";
 import { useHomepageData } from "@/hooks/useProducts";
@@ -86,11 +87,11 @@ function GroupSection({
               <span className="relative block aspect-square w-full overflow-hidden bg-white">
                 {img ? (
                   <img
-                    src={img}
+                    src={thumbUrl(img, 300)}
                     alt={sub.name}
                     loading="lazy"
                     decoding="async"
-                    onError={() => onImgError(img)}
+                    onError={(e) => { if (!e.currentTarget.dataset.fbk) { e.currentTarget.dataset.fbk = "1"; e.currentTarget.src = img; return; } onImgError(img); }}
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
                   />
                 ) : (

@@ -5,7 +5,10 @@ import { Product } from "@/types";
 import { useCart } from "@/context/CartContext";
 import { useCurrency } from "@/context/CurrencyContext";
 import { useCompare } from "@/context/CompareContext";
-import QuickView from "@/components/product/QuickView";
+import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
+import { Suspense } from "react";
+import { thumbUrl } from "@/lib/imageThumb";
+const QuickView = lazy(() => import("@/components/product/QuickView"));
 import { toast } from "sonner";
 
 
@@ -30,12 +33,14 @@ export default function ProductCard({ product, isWishlisted, onToggleWishlist, c
   const [imgIndex, setImgIndex] = useState(0);
   const [imgLoaded, setImgLoaded] = useState(false);
   const [quickViewOpen, setQuickViewOpen] = useState(false);
+  const [useOriginal, setUseOriginal] = useState(false);
 
   // Reset the photo fallback chain when the card is reused for another
   // product (lists recycle component instances).
   useEffect(() => {
     setImgIndex(0);
     setImgLoaded(false);
+    setUseOriginal(false);
   }, [product.id]);
 
   const cardImages = (product.images || []).filter(Boolean);
@@ -95,15 +100,18 @@ export default function ProductCard({ product, isWishlisted, onToggleWishlist, c
               ref={(el) => {
                 if (el?.complete && el.naturalWidth > 0) setImgLoaded(true);
               }}
-              src={cardImage}
+              src={useOriginal ? cardImage : thumbUrl(cardImage, 400)}
               alt={product.name}
               loading="lazy"
               decoding="async"
               onLoad={() => setImgLoaded(true)}
               onError={() => {
-                // Try the next photo in the gallery before giving up
-                // to the placeholder (dead first image, alive rest).
+                // Resized CDN copy failed -> original first; only then
+                // try the next photo in the gallery (dead first image,
+                // alive rest) before giving up to the placeholder.
+                if (!useOriginal) { setUseOriginal(true); return; }
                 setImgLoaded(false);
+                setUseOriginal(false);
                 setImgIndex((i) => i + 1);
               }}
               className={`h-full w-full object-cover transition duration-500 group-hover:scale-110 ${
@@ -274,7 +282,7 @@ export default function ProductCard({ product, isWishlisted, onToggleWishlist, c
         </div>
       </div>
     </Link>
-    <QuickView product={product} open={quickViewOpen} onOpenChange={setQuickViewOpen} />
+    {quickViewOpen && (<Suspense fallback={null}><QuickView product={product} open={quickViewOpen} onOpenChange={setQuickViewOpen} /></Suspense>)}
     </>
   );
 }

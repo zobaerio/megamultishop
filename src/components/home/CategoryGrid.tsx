@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { thumbUrl } from "@/lib/imageThumb";
 import { useReveal } from "@/hooks/useReveal";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
@@ -132,17 +133,18 @@ export default function CategoryGrid() {
               <span className="relative block h-[4.5rem] w-[4.5rem] overflow-hidden rounded-full bg-orange-50 ring-1 ring-orange-100 transition-all duration-300 group-hover:ring-2 group-hover:ring-primary/50 sm:h-24 sm:w-24 lg:h-28 lg:w-28">
                 {img ? (
                   <img
-                    src={img}
+                    src={thumbUrl(img, 300)}
                     alt={cat.name}
                     loading="lazy"
                     decoding="async"
-                    onError={() =>
+                    onError={(e) => {
+                      if (!e.currentTarget.dataset.fbk) { e.currentTarget.dataset.fbk = "1"; e.currentTarget.src = img; return; }
                       setFailedImgs((prev) => {
                         const next = new Set(prev);
                         next.add(img);
                         return next;
-                      })
-                    }
+                      });
+                    }}
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
                   />
                 ) : (

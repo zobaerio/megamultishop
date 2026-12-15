@@ -1,4 +1,5 @@
 import { useParams, Link, useNavigate } from "react-router-dom";
+import { thumbUrl } from "@/lib/imageThumb";
 import { Star, ShoppingCart, Minus, Plus, ChevronLeft, Heart, Share2, Copy, MessageCircle, Loader2, Send, Truck, ShieldCheck, RotateCcw, Zap, BadgeCheck, Play, Tag, Download } from "lucide-react";
 import { useProductBySlug, useRelatedProducts } from "@/hooks/useProducts";
 import { useWishlist } from "@/hooks/useWishlist";
@@ -358,9 +359,11 @@ export default function ProductDetail() {
             ) : product.images && product.images.length > 0 && product.images[selectedImage] ? (
               <img
                 key={selectedImage}
-                src={product.images[selectedImage]}
+                src={thumbUrl(product.images[selectedImage], 900)}
                 alt={product.name}
-                onError={() => {
+                fetchPriority="high"
+                onError={(e) => {
+                  if (!e.currentTarget.dataset.fbk) { e.currentTarget.dataset.fbk = "1"; e.currentTarget.src = product.images[selectedImage]; return; }
                   if (selectedImage < (product.images?.length ?? 0) - 1) selectImage(selectedImage + 1);
                 }}
                 className="h-full w-full animate-fade-in-up object-cover"
@@ -394,7 +397,7 @@ export default function ProductDetail() {
                   }`}
                   aria-label={`View image ${i + 1}`}
                 >
-                  <img src={src} alt="" loading="lazy" onError={(e) => { (e.currentTarget.parentElement as HTMLElement).style.display = "none"; }} className="h-full w-full object-cover" />
+                  <img src={thumbUrl(src, 200)} alt="" loading="lazy" decoding="async" onError={(e) => { if (!e.currentTarget.dataset.fbk) { e.currentTarget.dataset.fbk = "1"; e.currentTarget.src = src; return; } (e.currentTarget.parentElement as HTMLElement).style.display = "none"; }} className="h-full w-full object-cover" />
                 </button>
               ))}
               {video && (
