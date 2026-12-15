@@ -14,6 +14,7 @@ import PushToggle from "@/components/pwa/PushToggle";
 import DeliveryInfo from "@/components/orders/DeliveryInfo";
 import BackButton from "@/components/ui/BackButton";
 import ResellerEntryCard from "@/components/account/ResellerEntryCard";
+import AccountUpgrades from "@/components/account/AccountUpgrades";
 import { getMyAffiliateCode, bnNum } from "@/lib/affiliate";
 import { fetchLoyaltyConfig, fetchLoyaltyBalance } from "@/lib/marketing";
 import {
@@ -148,6 +149,11 @@ export default function MyAccount() {
               <span className="inline-flex items-center gap-1 rounded-full bg-emerald-400/25 px-2.5 py-1 text-[11px] font-bold backdrop-blur">
                 অ্যাকাউন্ট সক্রিয়
               </span>
+              {profile?.phone_verified_at && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-sky-400/30 px-2.5 py-1 text-[11px] font-bold backdrop-blur">
+                  <BadgeCheck className="h-3 w-3" /> মোবাইল ভেরিফাইড
+                </span>
+              )}
               <button
                 type="button"
                 onClick={() => copyText(user.id, "ইউজার আইডি কপি হয়েছে!")}
@@ -205,6 +211,13 @@ export default function MyAccount() {
         isReseller={isReseller}
         onEdit={() => openTab("profile")}
         onNotifications={() => openTab("notifications")}
+      />
+
+      <AccountUpgrades
+        user={user}
+        profile={profile}
+        onEdit={() => openTab("profile")}
+        refreshProfile={refreshProfile}
       />
 
       <div ref={tabsRef} className="scroll-mt-24">

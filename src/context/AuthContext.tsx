@@ -17,10 +17,12 @@ export interface UserProfile {
   division: string | null;
   postal_code: string | null;
   shop_name?: string | null;
+  phone_verified_at?: string | null;
+  phone_verified_number?: string | null;
 }
 
 const PROFILE_FIELDS =
-  "full_name, phone, address, avatar_url, date_of_birth, gender, area, district, division, postal_code, shop_name";
+  "full_name, phone, address, avatar_url, date_of_birth, gender, area, district, division, postal_code, shop_name, phone_verified_at, phone_verified_number";
 
 interface SignUpDetails {
   fullName: string;
@@ -50,6 +52,39 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+
+// Record a login event (device/browser/OS from UA) once per browser
+// session, for the account page login-history section. Best-effort.
+async function recordLoginEvent(userId: string) {
+  try {
+    const key = `mms_login_recorded_${userId}`;
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, "1");
+    const ua = navigator.userAgent || "";
+    const os = /Android/i.test(ua) ? "Android"
+      : /iPhone|iPad|iPod/i.test(ua) ? "iOS"
+      : /Windows/i.test(ua) ? "Windows"
+      : /Mac OS/i.test(ua) ? "macOS"
+      : /Linux/i.test(ua) ? "Linux" : "অজানা";
+    const browser = /Edg\//i.test(ua) ? "Edge"
+      : /OPR\/|Opera/i.test(ua) ? "Opera"
+      : /Chrome\//i.test(ua) ? "Chrome"
+      : /Firefox\//i.test(ua) ? "Firefox"
+      : /Safari\//i.test(ua) ? "Safari" : "ব্রাউজার";
+    const device = /iPhone/i.test(ua) ? "iPhone"
+      : /iPad/i.test(ua) ? "iPad"
+      : /Android/i.test(ua) ? (/Mobile/i.test(ua) ? "Android ফোন" : "Android ট্যাবলেট")
+      : /Windows|Mac OS|Linux/i.test(ua) ? "কম্পিউটার" : "ডিভাইস";
+    await (supabase as any).from("login_events").insert({
+      user_id: userId,
+      device_label: device,
+      browser,
+      os,
+      user_agent: ua.slice(0, 300),
+    });
+  } catch { /* best effort */ }
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
@@ -69,7 +104,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const fetchProfile = async (userId: string) => {
-    const { data } = await supabase
+    const { data } = await (supabase as any)
       .from("profiles")
       .select(PROFILE_FIELDS)
       .eq("user_id", userId)
@@ -115,6 +150,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, nextSession) => {
       if (event === "INITIAL_SESSION") return;
+      if (event === "SIGNED_IN" && nextSession?.user) void recordLoginEvent(nextSession.user.id);
       void hydrateAuthState(nextSession);
       setLoading(false);
     });
