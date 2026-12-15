@@ -194,13 +194,23 @@ export default function Header() {
             {user && (
               <>
                 <Link
-                  to={isAdmin ? "/admin" : "/dashboard"}
+                  to="/my-account"
                   className="hidden items-center gap-1.5 rounded-full px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-muted md:flex"
-                  title={isAdmin ? "Admin Panel" : "Dashboard"}
+                  title="আমার অ্যাকাউন্ট"
                 >
-                  <LayoutDashboard className="h-5 w-5" />
-                  <span className="hidden lg:inline">{isAdmin ? "Admin Panel" : "Dashboard"}</span>
+                  <User className="h-5 w-5" />
+                  <span className="hidden lg:inline">আমার অ্যাকাউন্ট</span>
                 </Link>
+                {isAdmin && (
+                  <Link
+                    to="/admin"
+                    className="hidden items-center gap-1.5 rounded-full px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-muted md:flex"
+                    title="Admin Panel"
+                  >
+                    <LayoutDashboard className="h-5 w-5" />
+                    <span className="hidden lg:inline">Admin Panel</span>
+                  </Link>
+                )}
                 <Link
                   to="/wishlist"
                   className="relative hidden rounded-full p-2 transition-colors hover:bg-muted lg:block"
@@ -337,9 +347,14 @@ export default function Header() {
               )}
               {user ? (
                 <>
-                  <Link to={isAdmin ? "/admin" : "/dashboard"} onClick={() => setMobileMenuOpen(false)} className="block rounded-lg px-3 py-2.5 text-sm font-medium transition-colors hover:bg-muted">
-                    {isAdmin ? "🛠️ Admin Panel" : "👤 My Dashboard"}
+                  <Link to="/my-account" onClick={() => setMobileMenuOpen(false)} className="block rounded-lg px-3 py-2.5 text-sm font-medium transition-colors hover:bg-muted">
+                    👤 আমার অ্যাকাউন্ট
                   </Link>
+                  {isAdmin && (
+                    <Link to="/admin" onClick={() => setMobileMenuOpen(false)} className="block rounded-lg px-3 py-2.5 text-sm font-medium transition-colors hover:bg-muted">
+                      🛠️ Admin Panel
+                    </Link>
+                  )}
                   <button onClick={() => { setMobileMenuOpen(false); handleLogout(); }} className="block w-full rounded-lg px-3 py-2.5 text-left text-sm font-medium text-destructive transition-colors hover:bg-muted">
                     Logout
                   </button>

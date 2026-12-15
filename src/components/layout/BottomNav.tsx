@@ -11,12 +11,12 @@ const items = [
   { to: "/categories", label: "প্রোডাক্ট", icon: LayoutGrid },
   { to: "/cart", label: "Cart", icon: ShoppingCart, badgeKey: "cart" as const },
   { to: "/wishlist", label: "Wishlist", icon: Heart, authOnly: true },
-  { to: "/dashboard", label: "Account", icon: User },
+  { to: "/my-account", label: "Account", icon: User },
 ];
 
 export default function BottomNav() {
   const { totalItems } = useCart();
-  const { user, isAdmin } = useAuth();
+  const { user } = useAuth();
   const goHome = useGoHome();
   const homeRefreshing =
     useIsFetching({ queryKey: ["homepage-data"] }) +
@@ -32,7 +32,7 @@ export default function BottomNav() {
         {items.map((it) => {
           if (it.authOnly && !user) return null;
           const Icon = it.icon;
-          const to = it.to === "/dashboard" ? (!user ? "/login" : isAdmin ? "/admin" : "/dashboard") : it.to;
+          const to = it.to === "/my-account" ? (!user ? "/login" : "/my-account") : it.to;
           return (
             <li key={it.label} className="min-w-0 flex-1">
               <NavLink
