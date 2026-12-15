@@ -27,6 +27,8 @@ type OrderLike = {
   courier_tracking_number?: string | null;
   estimated_delivery_from?: string | null;
   estimated_delivery_to?: string | null;
+  delivery_zone?: string | null;
+  courier_charge_advance?: boolean | null;
 };
 
 type ItemLike = {
@@ -135,8 +137,9 @@ export default function InvoiceButton({
     <tfoot>
       <tr><td colspan="5" style="text-align:right">Subtotal</td><td style="text-align:right">${fmt(order.subtotal)}</td></tr>
       ${discountRow}
-      <tr><td colspan="5" style="text-align:right">Delivery Charge</td><td style="text-align:right">${fmt(order.delivery_charge)}</td></tr>
+      <tr><td colspan="5" style="text-align:right">Courier Charge${order.delivery_zone ? ` (${esc(order.delivery_zone)})` : ""}</td><td style="text-align:right">${fmt(order.delivery_charge)}</td></tr>
       <tr class="grand"><td colspan="5" style="text-align:right">Total</td><td style="text-align:right">${fmt(order.total)}</td></tr>
+      ${order.courier_charge_advance ? `<tr><td colspan="5" style="text-align:right;color:#db2777"><b>কুরিয়ার চার্জ অগ্রিম নেওয়া — কাস্টমারের কাছ থেকে কালেক্ট (Collect from Customer)</b></td><td style="text-align:right;color:#db2777"><b>${fmt(Math.max(0, Number(order.total) - Number(order.delivery_charge)))}</b></td></tr>` : ""}
     </tfoot>
   </table>
   <div class="foot">ধন্যবাদ! Mega Multi Shop থেকে কেনাকাটার জন্য কৃতজ্ঞ। • ৭ দিনের সহজ রিটার্ন পলিসি প্রযোজ্য।</div>

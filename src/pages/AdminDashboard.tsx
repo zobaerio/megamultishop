@@ -1083,6 +1083,7 @@ function OrdersTab() {
                 { label: "Phone", value: o.phone },
                 { label: "City", value: o.city },
                 ...(o.district ? [{ label: "District", value: o.district }] : []),
+                ...(o.delivery_zone ? [{ label: "ডেলিভারি এলাকা", value: o.delivery_zone }] : []),
               ].map(item => (
                 <div key={item.label} className="flex justify-between">
                   <span className="text-muted-foreground">{item.label}</span>
@@ -1203,6 +1204,18 @@ function OrdersTab() {
               <span className="text-foreground">Total</span>
               <span className="text-primary">৳{Number(o.total).toLocaleString()}</span>
             </div>
+            {o.courier_charge_advance && (
+              <>
+                <div className="flex justify-between text-pink-600 font-medium">
+                  <span>কুরিয়ার চার্জ অগ্রিম নেওয়া হয়েছে</span>
+                  <span>হ্যাঁ</span>
+                </div>
+                <div className="flex justify-between font-bold text-pink-600">
+                  <span>কাস্টমারের কাছ থেকে কালেক্ট (COD)</span>
+                  <span>৳{Math.max(0, Number(o.total) - Number(o.delivery_charge)).toLocaleString()}</span>
+                </div>
+              </>
+            )}
           </div>
         </div>
       </div>

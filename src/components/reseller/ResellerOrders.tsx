@@ -5,6 +5,8 @@ import {
   ShoppingBag, Loader2, Search, Plus, Minus, Trash2,
   CheckCircle2, Copy, Package,
 } from "lucide-react";
+import CourierChargeFields, { AddressNote } from "@/components/orders/CourierChargeFields";
+import { courierZone, type CourierZoneKey } from "@/lib/delivery";
 
 /**
  * Reseller programme phase 6: reseller orders.
@@ -108,7 +110,9 @@ export default function ResellerOrders({ userId }: { userId: string }) {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
-  const [city, setCity] = useState<"dhaka" | "outside-dhaka">("dhaka");
+  const [zone, setZone] = useState<CourierZoneKey>("dhaka-city");
+  const [chargeDraft, setChargeDraft] = useState("70");
+  const [advance, setAdvance] = useState(false);
   const [note, setNote] = useState("");
 
   const [search, setSearch] = useState("");
@@ -122,7 +126,11 @@ export default function ResellerOrders({ userId }: { userId: string }) {
   const [myOrders, setMyOrders] = useState<MyOrder[]>([]);
   const [loadingOrders, setLoadingOrders] = useState(true);
 
-  const deliveryCharge = city === "dhaka" ? 100 : 150;
+  const deliveryCharge = Math.min(1000, Math.max(0, Number(chargeDraft) || 0));
+  const changeZone = (z: CourierZoneKey) => {
+    setZone(z);
+    setChargeDraft(String(courierZone(z).charge));
+  };
 
   const loadBase = useCallback(async () => {
     const [{ data: custRows }, { data: priceRows }] = await Promise.all([
@@ -199,7 +207,7 @@ export default function ResellerOrders({ userId }: { userId: string }) {
     setName(c.name);
     setPhone(c.phone);
     setAddress(c.address || "");
-    setCity(c.city && c.city.toLowerCase().includes("dhaka") ? "dhaka" : "outside-dhaka");
+    changeZone(c.city && c.city.toLowerCase().includes("dhaka") ? "dhaka-city" : "outside-dhaka");
   };
 
   const addProduct = (p: Product) => {
@@ -277,7 +285,9 @@ export default function ResellerOrders({ userId }: { userId: string }) {
           full_name: name.trim().slice(0, 100),
           phone: cleanPhone.slice(0, 11),
           address: address.trim().slice(0, 500),
-          city,
+          city: courierZone(zone).cityKey,
+          delivery_zone: courierZone(zone).name,
+          courier_charge_advance: advance,
           payment_method: "cod",
           payment_status: "pending",
           subtotal,
@@ -382,20 +392,23 @@ export default function ResellerOrders({ userId }: { userId: string }) {
           </div>
         </div>
         <div className="mb-3">
-          <label className="text-xs text-muted-foreground block mb-1">ঠিকানা *</label>
-          <textarea value={address} onChange={(e) => setAddress(e.target.value)} className={inputCls} rows={2} placeholder="বাসা/হোল্ডিং, রোড, এলাকা" />
+          <label className="text-sm font-semibold text-foreground block mb-1">ডেলিভারির ঠিকানা <span className="text-pink-600">*</span></label>
+          <textarea value={address} onChange={(e) => setAddress(e.target.value)} className={inputCls} rows={3} placeholder="বাসা/হোল্ডিং, রোড, এলাকা" />
+          <AddressNote />
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
-          <div>
-            <label className="text-xs text-muted-foreground block mb-1">ডেলিভারি এলাকা</label>
-            <select value={city} onChange={(e) => setCity(e.target.value as "dhaka" | "outside-dhaka")} className={inputCls}>
-              <option value="dhaka">ঢাকার ভিতরে (চার্জ ৳১০০)</option>
-              <option value="outside-dhaka">ঢাকার বাইরে (চার্জ ৳১৫০)</option>
-            </select>
-          </div>
-          <div>
-            <label className="text-xs text-muted-foreground block mb-1">নোট (ঐচ্ছিক)</label>
-            <input value={note} onChange={(e) => setNote(e.target.value)} className={inputCls} placeholder="বিশেষ নির্দেশনা থাকলে লিখুন" />
+        <div className="mb-4">
+          <CourierChargeFields
+            zone={zone}
+            onZoneChange={changeZone}
+            chargeDraft={chargeDraft}
+            onChargeChange={setChargeDraft}
+            advance={advance}
+            onAdvanceChange={setAdvance}
+            inputCls={inputCls}
+          />
+          <div className="mt-3">
+            <label className="text-sm font-semibold text-foreground block mb-1">কমেন্টস (অপশনাল)</label>
+            <textarea value={note} onChange={(e) => setNote(e.target.value)} className={inputCls} rows={2} placeholder="বিশেষ নির্দেশনা থাকলে লিখুন" />
           </div>
         </div>
 
@@ -522,6 +535,9 @@ export default function ResellerOrders({ userId }: { userId: string }) {
               <div className="flex justify-between"><span className="text-muted-foreground">সাবটোটাল</span><span>{fmt(subtotal)}</span></div>
               <div className="flex justify-between"><span className="text-muted-foreground">ডেলিভারি চার্জ</span><span>{fmt(deliveryCharge)}</span></div>
               <div className="flex justify-between font-semibold text-foreground"><span>সর্বমোট (COD)</span><span>{fmt(total)}</span></div>
+              {advance && (
+                <div className="flex justify-between font-medium text-pink-600"><span>কাস্টমারের কাছ থেকে কালেক্ট (চার্জ অগ্রিম নেওয়া)</span><span>{fmt(Math.max(0, total - deliveryCharge))}</span></div>
+              )}
               <div className="flex justify-between text-success font-medium"><span>আপনার মোট লাভ</span><span>{fmt(totalProfit)}</span></div>
             </div>
 

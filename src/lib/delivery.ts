@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
  * Everything fails SOFT (step 9/10/11 pattern): if migration
  * 20261208330000 has not been applied, the config fetch returns null
  * and Checkout keeps the legacy two-button Dhaka / Outside Dhaka
- * selector with the flat ৳100 / ৳150 charges. Order displays simply
+ * selector with the flat ৳70 / ৳120 charges. Order displays simply
  * omit district / courier lines whose columns are absent.
  */
 
@@ -113,11 +113,44 @@ export function zoneOfDistrict(
   return config.zones.find((z) => z.id === district.zoneId) || null;
 }
 
-/** Legacy defaults — the shop's facts before step 12. */
+/** Fallback defaults matching the live zones (2026-12-15):
+ *  ঢাকা সিটি ৳70 · সাব ঢাকা ৳100 · ঢাকার বাহিরে ৳120. */
 export const LEGACY_DELIVERY = {
-  dhaka: { charge: 100, etaMinDays: 2, etaMaxDays: 3 },
-  outside: { charge: 150, etaMinDays: 3, etaMaxDays: 5 },
+  dhaka: { charge: 70, etaMinDays: 1, etaMaxDays: 3 },
+  subDhaka: { charge: 100, etaMinDays: 2, etaMaxDays: 4 },
+  outside: { charge: 120, etaMinDays: 3, etaMaxDays: 5 },
 } as const;
+
+/* ── Courier zones (reseller order form) ─────────────────────────── */
+
+export type CourierZoneKey = "dhaka-city" | "sub-dhaka" | "outside-dhaka";
+
+export const COURIER_ZONES: {
+  key: CourierZoneKey;
+  name: string;
+  cityKey: "dhaka" | "outside-dhaka";
+  charge: number;
+}[] = [
+  { key: "dhaka-city", name: "ঢাকা সিটি", cityKey: "dhaka", charge: 70 },
+  { key: "sub-dhaka", name: "সাব ঢাকা", cityKey: "dhaka", charge: 100 },
+  { key: "outside-dhaka", name: "ঢাকার বাহিরে", cityKey: "outside-dhaka", charge: 120 },
+];
+
+export function courierZone(key: CourierZoneKey) {
+  return COURIER_ZONES.find((z) => z.key === key) || COURIER_ZONES[2];
+}
+
+/** COD amount to collect from the customer: when the reseller took
+ *  the courier charge in advance, only the product price is collected. */
+export function codCollectAmount(order: {
+  total?: number | null;
+  delivery_charge?: number | null;
+  courier_charge_advance?: boolean | null;
+}): number {
+  const total = Number(order.total) || 0;
+  if (!order.courier_charge_advance) return total;
+  return Math.max(0, total - (Number(order.delivery_charge) || 0));
+}
 
 /* ── Couriers ────────────────────────────────────────────────────── */
 

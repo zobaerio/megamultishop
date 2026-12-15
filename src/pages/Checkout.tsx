@@ -26,6 +26,7 @@ import {
   type DeliveryConfig,
 } from "@/lib/delivery";
 import { unitPriceFor } from "@/lib/pricing";
+import { AddressNote, COURIER_CHARGE_NOTE_BN } from "@/components/orders/CourierChargeFields";
 import { quoteGiftCard } from "@/lib/enterprise";
 
 type City = "dhaka" | "outside-dhaka";
@@ -70,6 +71,8 @@ export default function Checkout() {
   // null = not loaded / migration not applied → legacy behaviour.
   const [deliveryConfig, setDeliveryConfig] = useState<DeliveryConfig | null>(null);
   const [districtName, setDistrictName] = useState("");
+  // Dhaka district customers choose city (৳70) or sub-Dhaka (৳100).
+  const [dhakaArea, setDhakaArea] = useState<"city" | "sub">("city");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cod");
   const [txnId, setTxnId] = useState("");
   const [senderNumber, setSenderNumber] = useState("");
@@ -158,10 +161,14 @@ export default function Checkout() {
   // → the legacy buttons decide, exactly the pre-step-12 behaviour.
   const selectedDistrict =
     deliveryConfig?.districts.find((d) => d.name === districtName) || null;
-  const selectedZone =
+  const districtZone =
     deliveryConfig && selectedDistrict
       ? zoneOfDistrict(deliveryConfig, selectedDistrict)
       : null;
+  const selectedZone =
+    selectedDistrict?.name === "Dhaka" && dhakaArea === "sub" && deliveryConfig
+      ? deliveryConfig.zones.find((z) => z.nameEn === "Sub Dhaka") || districtZone
+      : districtZone;
   const effectiveCity: City = selectedZone ? selectedZone.cityKey : city;
   const deliveryCharge = selectedZone
     ? selectedZone.charge
@@ -390,6 +397,11 @@ export default function Checkout() {
       const now = new Date();
       const step12Payload = {
         district: selectedDistrict ? selectedDistrict.name : null,
+        delivery_zone: selectedZone
+          ? selectedZone.name
+          : effectiveCity === "dhaka"
+            ? "ঢাকা সিটি"
+            : "ঢাকার বাহিরে",
         estimated_delivery_from: toISODate(addDays(now, etaWindow.min)),
         estimated_delivery_to: toISODate(addDays(now, etaWindow.max)),
       };
@@ -511,8 +523,8 @@ export default function Checkout() {
   const legacyCityButtons = (
     <div className="flex gap-3">
       {[
-        { value: "dhaka" as City, label: "Dhaka (৳100)" },
-        { value: "outside-dhaka" as City, label: "Outside Dhaka (৳150)" },
+        { value: "dhaka" as City, label: "ঢাকা সিটি (৳৭০)" },
+        { value: "outside-dhaka" as City, label: "ঢাকার বাহিরে (৳১২০)" },
       ].map((opt) => (
         <button key={opt.value} type="button" onClick={() => setCity(opt.value)}
           className={`flex-1 py-2.5 px-3 rounded-lg text-sm font-medium border transition-colors ${
@@ -549,10 +561,11 @@ export default function Checkout() {
               placeholder="01XXXXXXXXX" required maxLength={11} />
           </div>
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1">Full Address *</label>
+            <label className="block text-sm font-medium text-foreground mb-1">ডেলিভারির ঠিকানা *</label>
             <textarea value={address} onChange={(e) => setAddress(e.target.value)}
               className="w-full px-3 py-2.5 rounded-lg border border-input bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring text-sm"
-              rows={3} placeholder="Enter your full address" required maxLength={500} />
+              rows={3} placeholder="বাসা/হোল্ডিং, রোড, এলাকা" required maxLength={500} />
+            <AddressNote />
           </div>
           {deliveryConfig ? (
             <div>
@@ -575,10 +588,27 @@ export default function Checkout() {
                   </optgroup>
                 ))}
               </select>
+              {selectedDistrict?.name === "Dhaka" && (
+                <div className="mt-2 flex gap-3" role="radiogroup" aria-label="ঢাকার এলাকা">
+                  {[
+                    { value: "city" as const, label: "ঢাকা সিটি (৳৭০)" },
+                    { value: "sub" as const, label: "সাব ঢাকা (৳১০০)" },
+                  ].map((opt) => (
+                    <button key={opt.value} type="button" role="radio" aria-checked={dhakaArea === opt.value}
+                      onClick={() => setDhakaArea(opt.value)}
+                      className={`flex-1 py-2.5 px-3 rounded-lg text-sm font-medium border transition-colors ${
+                        dhakaArea === opt.value ? "border-primary bg-primary text-primary-foreground" : "border-border hover:border-primary"
+                      }`}>{opt.label}</button>
+                  ))}
+                </div>
+              )}
               {selectedZone ? (
-                <p className="mt-1.5 text-xs text-muted-foreground">
-                  🚚 ডেলিভারি চার্জ ৳{selectedZone.charge} • আনুমানিক ডেলিভারি: {selectedZone.etaMinDays}–{selectedZone.etaMaxDays} দিন
-                </p>
+                <>
+                  <p className="mt-1.5 text-xs text-muted-foreground">
+                    🚚 কুরিয়ার চার্জ ৳{selectedZone.charge} ({selectedZone.name}) • আনুমানিক ডেলিভারি: {selectedZone.etaMinDays}–{selectedZone.etaMaxDays} দিন
+                  </p>
+                  <p className="mt-1 text-[13px] font-medium text-pink-600">{COURIER_CHARGE_NOTE_BN}</p>
+                </>
               ) : (
                 <div className="mt-2">
                   <p className="mb-1.5 text-xs text-muted-foreground">অথবা এলাকা বেছে নিন:</p>
@@ -593,7 +623,7 @@ export default function Checkout() {
             </div>
           )}
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1">Order Note (ঐচ্ছিক)</label>
+            <label className="block text-sm font-medium text-foreground mb-1">কমেন্টস (অপশনাল)</label>
             <textarea value={customerNote} onChange={(e) => setCustomerNote(e.target.value)}
               className="w-full px-3 py-2.5 rounded-lg border border-input bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring text-sm"
               rows={2} placeholder="যেমন: সন্ধ্যার পর ডেলিভারি দিবেন, গিফট প্যাক করবেন" maxLength={500} />
