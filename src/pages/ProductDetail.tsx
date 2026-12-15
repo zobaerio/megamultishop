@@ -724,7 +724,7 @@ export default function ProductDetail() {
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li className="flex items-start gap-2">
                 <Truck className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                <span className="min-w-0">ঢাকায় ৳১০০ • ঢাকার বাইরে ৳১৫০ — ২–৫ কর্মদিবসে ডেলিভারি</span>
+                <span className="min-w-0">ঢাকা সিটি ৳৭০ • সাব ঢাকা ৳১০০ • ঢাকার বাইরে ৳১২০ — ২–৫ কর্মদিবসে ডেলিভারি</span>
               </li>
               <li className="flex items-start gap-2">
                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />

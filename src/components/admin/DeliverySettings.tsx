@@ -16,7 +16,7 @@ const db = supabase as any;
  * charges and quotes, live: no deploy needed. If the delivery tables
  * do not exist yet (migration 20261208330000 not applied) this tab
  * says so instead of breaking, and checkout keeps the legacy
- * ৳100 / ৳150 behaviour.
+ * built-in ৳70 / ৳100 / ৳120 behaviour.
  */
 export default function DeliverySettings() {
   const [zones, setZones] = useState<DeliveryZone[] | null>(null);
@@ -124,7 +124,7 @@ export default function DeliverySettings() {
       <div className="rounded-lg border border-border bg-card p-6 text-sm text-muted-foreground">
         ডেলিভারি জোন টেবিল এখনো তৈরি হয়নি — মাইগ্রেশন{" "}
         <span className="font-mono text-foreground">20261208330000_delivery.sql</span>{" "}
-        প্রয়োগ হলে এই ট্যাব চালু হবে। ততক্ষণ চেকআউটে আগের নিয়মে (ঢাকা ৳১০০ / বাইরে ৳১৫০) চার্জ হচ্ছে।
+        প্রয়োগ হলে এই ট্যাব চালু হবে। ততক্ষণ চেকআউটে বিল্ট-ইন নিয়মে (ঢাকা সিটি ৳৭০ / সাব ঢাকা ৳১০০ / বাইরে ৳১২০) চার্জ হচ্ছে।
       </div>
     );
   }
