@@ -207,6 +207,8 @@ export default function Products() {
   const {
     products: visibleProducts,
     total,
+    suggestion,
+    fuzzy,
     loading,
     hasMore,
     loadMore,
@@ -732,6 +734,25 @@ export default function Products() {
             )}
           </div>
 
+
+          {/* Fuzzy search notice: typed spelling matched nothing exact,
+              closest products are shown instead (owner 2026-12-15). */}
+          {debouncedSearch && fuzzy && visibleProducts.length > 0 && (
+            <div className="mb-2.5 flex flex-wrap items-center gap-2 rounded-2xl border border-primary/25 bg-primary/5 px-3.5 py-2.5 text-sm">
+              <span className="text-muted-foreground">
+                “{debouncedSearch}” নামে কিছু পাওয়া যায়নি — কাছাকাছি প্রোডাক্ট দেখানো হচ্ছে।
+              </span>
+              {suggestion && (
+                <button
+                  type="button"
+                  onClick={() => setSearchInput(suggestion)}
+                  className="rounded-full bg-gradient-primary px-3 py-1 text-xs font-bold text-primary-foreground"
+                >
+                  আপনি কি “{suggestion}” খুঁজছেন?
+                </button>
+              )}
+            </div>
+          )}
 
           {(loading && visibleProducts.length === 0) || (isTyping && visibleProducts.length === 0) ? (
             <div className={compact ? "grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6" : "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 gap-3"}>

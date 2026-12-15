@@ -430,6 +430,64 @@ interface ProductsPage {
   items: Product[];
   total: number;
   nextOffset: number | null;
+  /** Fuzzy search: corrected term when the typed spelling matched nothing. */
+  suggestion?: string | null;
+  fuzzy?: boolean;
+}
+
+/**
+ * Fuzzy search page (owner 2026-12-15): misspelled names still find the
+ * product. search_products_page RPC (pg_trgm + synonym normalizer:
+ * hudi/hodie/হুডি -> hoodie) returns ranked ids with all shop filters
+ * applied; rows are then fetched by id and restored to rank order.
+ * Returns null on RPC error so the caller falls back to plain ilike.
+ */
+async function fetchFuzzySearchPage(
+  params: ProductsPageParams,
+  offset: number,
+  limit: number
+): Promise<ProductsPage | null> {
+  const { data, error } = await (supabase as any).rpc("search_products_page", {
+    _q: params.search.trim(),
+    _slugs:
+      params.categorySlugs && params.categorySlugs.length > 0
+        ? params.categorySlugs
+        : null,
+    _tag: params.tag.trim() || null,
+    _sort: params.sort,
+    _price_min: params.priceMin,
+    _price_max: params.priceMax,
+    _brand_ids: params.brandIds.length > 0 ? params.brandIds : null,
+    _sizes: params.sizes.length > 0 ? params.sizes : null,
+    _min_rating: params.minRating,
+    _min_discount: params.minDiscount,
+    _in_stock_only: params.inStockOnly,
+    _offset: offset,
+    _limit: limit,
+  });
+  if (error || !data) return null;
+  const ids: string[] = Array.isArray(data.ids) ? data.ids : [];
+  const total = Number(data.total) || 0;
+  let items: Product[] = [];
+  if (ids.length > 0) {
+    const { data: rows, error: rowError } = await supabase
+      .from("products")
+      .select(LIST_COLUMNS as typeof LIST_COLUMNS)
+      .in("id", ids);
+    if (rowError) return null;
+    const byId = new Map((rows || []).map((r: any) => [r.id, r]));
+    items = ids
+      .map((id) => byId.get(id))
+      .filter(Boolean)
+      .map(mapDbProduct);
+  }
+  return {
+    items,
+    total,
+    nextOffset: offset + ids.length < total ? offset + ids.length : null,
+    suggestion: data.suggestion || null,
+    fuzzy: !!data.fuzzy,
+  };
 }
 
 function escapeIlike(q: string): string {
@@ -442,6 +500,12 @@ async function fetchProductsPage(
   offset: number,
   limit: number
 ): Promise<ProductsPage> {
+  // Any typed search goes through the fuzzy RPC (exact matches rank
+  // first inside it); plain ilike below is only an error fallback.
+  if (params.search.trim()) {
+    const fuzzy = await fetchFuzzySearchPage(params, offset, limit);
+    if (fuzzy) return fuzzy;
+  }
   let query: any = supabase
     .from("products")
     .select(LIST_COLUMNS as typeof LIST_COLUMNS, { count: "exact" });
@@ -542,6 +606,8 @@ export function useProductsPage(params: ProductsPageParams) {
   return {
     products,
     total,
+    suggestion: query.data?.pages[0]?.suggestion ?? null,
+    fuzzy: query.data?.pages[0]?.fuzzy ?? false,
     loading: query.isLoading,
     fetching: query.isFetching,
     hasMore: !!query.hasNextPage,
