@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { thumbUrl } from "@/lib/imageThumb";
 import { Link } from "react-router-dom";
 import { Loader2, Minus, Plus, ShoppingCart, Star } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -56,7 +57,7 @@ export default function QuickView({ product, open, onOpenChange }: QuickViewProp
         <div className="grid gap-0 sm:grid-cols-2">
           <div className="relative aspect-square bg-muted sm:aspect-auto sm:min-h-[320px]">
             {p.images?.[imgIdx] ? (
-              <img src={p.images[imgIdx]} alt={p.name} className="absolute inset-0 h-full w-full object-cover" />
+              <img src={thumbUrl(p.images[imgIdx], 700)} alt={p.name} className="absolute inset-0 h-full w-full object-cover" />
             ) : (
               <span className="flex h-full items-center justify-center p-6 text-center text-sm text-muted-foreground">{p.name}</span>
             )}
@@ -74,7 +75,7 @@ export default function QuickView({ product, open, onOpenChange }: QuickViewProp
                     className={`h-10 w-10 shrink-0 overflow-hidden rounded-lg border-2 ${i === imgIdx ? "border-primary" : "border-white/60 opacity-80"}`}
                     aria-label={`ছবি ${i + 1}`}
                   >
-                    <img src={src} alt="" loading="lazy" className="h-full w-full object-cover" />
+                    <img src={thumbUrl(src, 200)} alt="" loading="lazy" className="h-full w-full object-cover" />
                   </button>
                 ))}
               </div>

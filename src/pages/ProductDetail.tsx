@@ -411,7 +411,7 @@ export default function ProductDetail() {
                   aria-label="পণ্যের ভিডিও দেখুন"
                 >
                   {product.images?.[0] ? (
-                    <img src={product.images[0]} alt="" loading="lazy" className="h-full w-full object-cover" />
+                    <img src={thumbUrl(product.images[0], 200)} alt="" loading="lazy" className="h-full w-full object-cover" />
                   ) : (
                     <span className="block h-full w-full bg-foreground" />
                   )}

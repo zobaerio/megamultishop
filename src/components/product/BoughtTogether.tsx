@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { thumbUrl } from "@/lib/imageThumb";
 import { Link } from "react-router-dom";
 import { Check, Loader2, ShoppingCart } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
@@ -147,7 +148,7 @@ export default function BoughtTogether({ product, mainSize }: BoughtTogetherProp
       )}
       <Link to={`/product/${p.slug}`} className="shrink-0">
         {p.images?.[0] ? (
-          <img src={p.images[0]} alt={p.name} loading="lazy" className="h-12 w-12 rounded-lg border border-border object-cover" />
+          <img src={thumbUrl(p.images[0], 200)} alt={p.name} loading="lazy" className="h-12 w-12 rounded-lg border border-border object-cover" />
         ) : (
           <span className="flex h-12 w-12 items-center justify-center rounded-lg border border-border bg-muted px-1 text-center text-[8px] text-muted-foreground line-clamp-2">{p.name}</span>
         )}
