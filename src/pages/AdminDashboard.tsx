@@ -45,6 +45,7 @@ import ResellerProductApprovals from "@/components/admin/ResellerProductApproval
 import ResellerCommissions from "@/components/admin/ResellerCommissions";
 import ResellerStores from "@/components/admin/ResellerStores";
 import ResellerAuditLog from "@/components/admin/ResellerAuditLog";
+import FraudChecker from "@/components/reseller/FraudChecker";
 import InvoiceButton from "@/components/orders/InvoiceButton";
 import { ORDER_STATUSES, ORDER_STATUS_LABELS, ORDER_STATUS_COLORS } from "@/lib/orderStatus";
 
@@ -118,7 +119,7 @@ export default function AdminDashboard() {
       {activeTab === "products" && <ProductsTab />}
       {activeTab === "categories" && <CategoriesTab />}
       {activeTab === "inventory" && <InventoryTab />}
-      {activeTab === "orders" && <OrdersTab />}
+      {activeTab === "orders" && (<div className="space-y-4"><FraudChecker /><OrdersTab /></div>)}
       {activeTab === "delivery" && <DeliverySettings />}
       {activeTab === "payments" && <PaymentsTab />}
       {activeTab === "coupons" && <CouponsTab />}

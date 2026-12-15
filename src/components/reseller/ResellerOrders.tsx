@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import CourierChargeFields, { AddressNote } from "@/components/orders/CourierChargeFields";
 import ResellerOrderTermsModal, { type AdvancePayment } from "@/components/reseller/ResellerOrderTermsModal";
+import { FraudAutoCheck } from "@/components/reseller/FraudChecker";
 import { courierZone, type CourierZoneKey } from "@/lib/delivery";
 
 /**
@@ -402,6 +403,7 @@ export default function ResellerOrders({ userId }: { userId: string }) {
           <div>
             <label className="text-xs text-muted-foreground block mb-1">মোবাইল নম্বর *</label>
             <input value={phone} onChange={(e) => setPhone(e.target.value)} className={inputCls} placeholder="01XXXXXXXXX" inputMode="tel" />
+            <FraudAutoCheck phone={phone} />
           </div>
         </div>
         <div className="mb-3">

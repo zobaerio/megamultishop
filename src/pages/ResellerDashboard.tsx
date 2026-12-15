@@ -26,6 +26,7 @@ const ResellerCatalog = lazy(() => import("@/components/reseller/ResellerCatalog
 const ProductSubmission = lazy(() => import("@/components/reseller/ProductSubmission"));
 const ResellerCRM = lazy(() => import("@/components/reseller/ResellerCRM"));
 const ResellerOrders = lazy(() => import("@/components/reseller/ResellerOrders"));
+const FraudChecker = lazy(() => import("@/components/reseller/FraudChecker"));
 const ResellerMarketing = lazy(() => import("@/components/reseller/ResellerMarketing"));
 const MarketingExtras = lazy(() => import("@/components/reseller/MarketingExtras"));
 const EarningsCenter = lazy(() => import("@/components/reseller/EarningsCenter"));
@@ -48,12 +49,13 @@ const Fallback = () => (
   </div>
 );
 
-type Section = "overview" | "products" | "orders" | "earnings" | "marketing" | "customers" | "leaderboard" | "settings" | "support";
+type Section = "overview" | "products" | "orders" | "fraud" | "earnings" | "marketing" | "customers" | "leaderboard" | "settings" | "support";
 
 const NAV: { id: Section; label: string; sub: string; icon: any }[] = [
   { id: "overview", label: "Overview", sub: "ওভারভিউ", icon: LayoutDashboard },
   { id: "products", label: "Products", sub: "ক্যাটালগ • আমার পণ্য • জমা দিন", icon: Package },
   { id: "orders", label: "Orders", sub: "অর্ডার", icon: ShoppingCart },
+  { id: "fraud", label: "Fraud Checker", sub: "ফ্রড কাস্টমার চেকার", icon: ShieldAlert },
   { id: "earnings", label: "Earnings", sub: "কমিশন • ওয়ালেট • উত্তোলন", icon: Wallet },
   { id: "marketing", label: "Marketing", sub: "লিংক • শেয়ার • কুপন", icon: Megaphone },
   { id: "customers", label: "Customers", sub: "কাস্টমার (CRM)", icon: Users },
@@ -739,6 +741,10 @@ export default function ResellerDashboard() {
                 )}
               </SectionCard>
             </>
+          )}
+
+          {section === "fraud" && (
+            <Suspense fallback={<Fallback />}><FraudChecker /></Suspense>
           )}
 
           {section === "earnings" && (
