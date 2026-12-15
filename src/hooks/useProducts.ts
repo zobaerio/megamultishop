@@ -5,6 +5,25 @@ import { Product } from "@/types";
 import { normalizeSpecs } from "@/lib/productExtras";
 import { normalizePriceTiers } from "@/lib/pricing";
 
+/**
+ * Homepage rotation seed (owner request 2026-12-15: homepage
+ * products must keep changing every visit/refresh, cycling through
+ * the whole catalogue). One seed per page load, reused for load-more
+ * pagination so pages never duplicate/skip within a session; the
+ * Home button rotates it for a fresh selection on soft refresh.
+ * Passed to mixed_products()/homepage_data() as p_seed.
+ */
+let homepageSeed = Math.random().toString(36).slice(2) + Date.now().toString(36);
+
+export function getHomepageSeed(): string {
+  return homepageSeed;
+}
+
+export function rotateHomepageSeed(): string {
+  homepageSeed = Math.random().toString(36).slice(2) + Date.now().toString(36);
+  return homepageSeed;
+}
+
 // ShopBase serves product images from /public/uploads/shop/products/ — the
 // /images/product/ variant 404s, so normalize any legacy URL to the live path.
 export function fixImageUrl(u: string): string {
@@ -225,12 +244,18 @@ export function useHomepageData() {
   // categories/rails immediately, then stale data revalidates in the
   // background without blanking the page.
   const [cached] = useState<HomepageCacheEntry | undefined>(() => readHomepageCache());
+  const seed = getHomepageSeed();
   const { data, isLoading } = useQuery({
-    queryKey: ["homepage-data"],
+    queryKey: ["homepage-data", seed],
     initialData: cached?.data,
-    initialDataUpdatedAt: cached?.savedAt,
+    // 0 = always revalidate in the background on first mount of a
+    // page load, so the deals/popular rails rotate per visit; the
+    // cached snapshot still paints categories/hero instantly.
+    initialDataUpdatedAt: 0,
     queryFn: async (): Promise<HomepageData> => {
-      const { data, error } = await (supabase as any).rpc("homepage_data");
+      const { data, error } = await (supabase as any).rpc("homepage_data", {
+        p_seed: seed,
+      });
       // Throwing preserves cached initialData on a failed revalidation;
       // with no cache the hook below still resolves to EMPTY_HOMEPAGE_DATA.
       if (error || !data) throw error || new Error("homepage_data returned no data");
@@ -590,13 +615,15 @@ export function useShopFacets(categorySlugs: string[] | null) {
 export const MIXED_PAGE_SIZE = 24;
 
 export function useMixedProducts() {
+  const seed = getHomepageSeed();
   const query = useInfiniteQuery({
-    queryKey: ["mixed-products"],
+    queryKey: ["mixed-products", seed],
     initialPageParam: 0,
     queryFn: async ({ pageParam }) => {
       const { data, error } = await (supabase as any).rpc("mixed_products", {
         p_page: pageParam,
         p_page_size: MIXED_PAGE_SIZE,
+        p_seed: seed,
       });
       if (error || !data) throw error || new Error("mixed_products returned no data");
       return {

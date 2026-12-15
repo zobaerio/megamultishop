@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
+import { rotateHomepageSeed } from "@/hooks/useProducts";
 
 /**
  * Home button behaviour (owner request 2026-12-15): clicking Home
@@ -27,6 +28,9 @@ export function useGoHome() {
       } catch {
         // storage unavailable — query reset below still refreshes
       }
+      // Fresh rotation seed: the refreshed homepage shows a new
+      // product selection, not the same one again.
+      rotateHomepageSeed();
       void queryClient.resetQueries({ queryKey: ["homepage-data"] });
       void queryClient.resetQueries({ queryKey: ["mixed-products"] });
 
