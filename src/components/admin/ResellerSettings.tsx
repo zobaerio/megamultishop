@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Settings2, Loader2, Trophy } from "lucide-react";
+import { Settings2, Loader2, Trophy, Coins } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import ResellerPricingRules from "@/components/admin/ResellerPricingRules";
@@ -27,6 +27,8 @@ export default function ResellerSettings() {
   const [earningModel, setEarningModel] = useState<"profit" | "fixed_percent">("profit");
   const [approvalDelay, setApprovalDelay] = useState("0");
   const [joinBonus, setJoinBonus] = useState("5");
+  const [affiliateEnabled, setAffiliateEnabled] = useState(true);
+  const [affiliatePct, setAffiliatePct] = useState("5");
   // Monthly campaign banner (auto-generated each month)
   const [campaignEnabled, setCampaignEnabled] = useState(true);
   const [campaignTitle, setCampaignTitle] = useState("");
@@ -46,13 +48,15 @@ export default function ResellerSettings() {
       const { data } = await supabase
         .from("site_settings")
         .select("key, value")
-        .in("key", ["reseller_coupon_max_percent", "referral_commission_percent", "reseller_earning_model", "reseller_profit_approval_delay_days", "referral_join_bonus_amount", "campaign_banner_enabled", "campaign_banner_title", "campaign_top_seller_amount", "campaign_top_seller_count", "campaign_registration_amount", "campaign_registration_count", "campaign_top_leader_amount", "campaign_top_leader_count", "campaign_banner_start_date", "campaign_banner_end_date"]);
+        .in("key", ["reseller_coupon_max_percent", "referral_commission_percent", "reseller_earning_model", "reseller_profit_approval_delay_days", "referral_join_bonus_amount", "affiliate_enabled", "affiliate_commission_percent", "campaign_banner_enabled", "campaign_banner_title", "campaign_top_seller_amount", "campaign_top_seller_count", "campaign_registration_amount", "campaign_registration_count", "campaign_top_leader_amount", "campaign_top_leader_count", "campaign_banner_start_date", "campaign_banner_end_date"]);
       const m = new Map((data || []).map((r: any) => [r.key, r.value || ""]));
       setCouponMax(m.get("reseller_coupon_max_percent") || "10");
       setCommissionPct(m.get("referral_commission_percent") || "10");
       setEarningModel(m.get("reseller_earning_model") === "fixed_percent" ? "fixed_percent" : "profit");
       setApprovalDelay(m.get("reseller_profit_approval_delay_days") || "0");
       setJoinBonus(m.get("referral_join_bonus_amount") || "5");
+      setAffiliateEnabled(m.get("affiliate_enabled") !== "false");
+      setAffiliatePct(m.get("affiliate_commission_percent") || "5");
       setCampaignEnabled(m.get("campaign_banner_enabled") !== "false");
       setCampaignTitle(m.get("campaign_banner_title") || "");
       setCampTopSeller(m.get("campaign_top_seller_amount") || "5000");
@@ -74,6 +78,8 @@ export default function ResellerSettings() {
     if (!Number.isFinite(rate) || rate < 0 || rate > 100) return toast.error("কমিশন হার ০–১০০% এর মধ্যে হতে হবে");
     const bonus = Number(joinBonus);
     if (!Number.isFinite(bonus) || bonus < 0 || bonus > 10000) return toast.error("রেফারেল জয়েন বোনাস ০–১০,০০০ টাকার মধ্যে হতে হবে");
+    const affRate = Number(affiliatePct);
+    if (!Number.isFinite(affRate) || affRate < 0 || affRate > 100) return toast.error("অ্যাফিলিয়েট কমিশন হার ০–১০০% এর মধ্যে হতে হবে");
     const delay = Number(approvalDelay);
     if (!Number.isInteger(delay) || delay < 0 || delay > 365) return toast.error("অনুমোদনের বিলম্ব ০–৩৬৫ দিনের মধ্যে পূর্ণসংখ্যা হতে হবে");
     const campNums = [campTopSeller, campTopSellerCount, campReg, campRegCount, campLeader, campLeaderCount].map(Number);
@@ -87,6 +93,8 @@ export default function ResellerSettings() {
       { key: "reseller_earning_model", value: earningModel },
       { key: "reseller_profit_approval_delay_days", value: String(delay) },
       { key: "referral_join_bonus_amount", value: String(bonus) },
+      { key: "affiliate_enabled", value: affiliateEnabled ? "true" : "false" },
+      { key: "affiliate_commission_percent", value: String(affRate) },
       { key: "campaign_banner_enabled", value: campaignEnabled ? "true" : "false" },
       { key: "campaign_banner_title", value: campaignTitle.trim() },
       { key: "campaign_top_seller_amount", value: String(Number(campTopSeller)) },
@@ -153,6 +161,24 @@ export default function ResellerSettings() {
               <span className="text-xs text-muted-foreground">কমিশন অনুমোদনের বিলম্ব (দিন)</span>
               <input type="number" min="0" max="365" step="1" value={approvalDelay} onChange={(e) => setApprovalDelay(e.target.value)} className={input} />
               <span className="text-[11px] text-muted-foreground">ডেলিভারির এত দিন পর কমিশন অনুমোদিত হয়ে ওয়ালেটে যাবে। ০ = ডেলিভারিতেই অনুমোদন (বর্তমান আচরণ)।</span>
+            </label>
+          </div>
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3 space-y-3">
+            <h4 className="font-bold text-foreground text-sm flex items-center gap-2">
+              <Coins className="h-4 w-4 text-emerald-600" /> লিংক কমিশন — সবার জন্য (Universal Affiliate)
+            </h4>
+            <p className="text-[11px] text-muted-foreground">
+              যেকোনো রেজিস্টার্ড ব্যবহারকারী যেকোনো প্রোডাক্টের লিংক শেয়ার করলে বিক্রিতে এই হারে কমিশন পাবেন
+              (ডেলিভারি চার্জ বাদে)। নিজের কেনাকাটায় কমিশন নেই; রিসেলারের নিজের দামের অর্ডারে লাভের মডেলই চলবে, ডাবল কমিশন হবে না।
+            </p>
+            <label className="flex items-center gap-2 text-sm text-foreground">
+              <input type="checkbox" checked={affiliateEnabled} onChange={(e) => setAffiliateEnabled(e.target.checked)} className="h-4 w-4 accent-emerald-600" />
+              লিংক কমিশন চালু রাখুন
+            </label>
+            <label className="block max-w-xs">
+              <span className="text-xs text-muted-foreground">কমিশন হার (%)</span>
+              <input type="number" min="0" max="100" step="0.5" value={affiliatePct} onChange={(e) => setAffiliatePct(e.target.value)} className={input} />
+              <span className="text-[11px] text-muted-foreground">নতুন অর্ডার থেকেই কার্যকর — আগের কমিশন বদলাবে না</span>
             </label>
           </div>
           <div className="rounded-xl border border-orange-200 bg-orange-50/60 p-3 space-y-3">

@@ -1,4 +1,5 @@
 import { Suspense, useEffect } from "react";
+import { captureAffiliateRef } from "@/lib/affiliate";
 import { useSearchParams } from "react-router-dom";
 import SEO from "@/components/seo/SEO";
 import HeroBanner from "@/components/home/HeroBanner";
@@ -32,7 +33,7 @@ const Index = () => {
 
   useEffect(() => {
     const ref = searchParams.get("ref");
-    if (ref) localStorage.setItem("mms_ref", ref);
+    if (ref) captureAffiliateRef(ref);
   }, [searchParams]);
 
   return (

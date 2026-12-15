@@ -9,6 +9,8 @@ import ProductQA from "@/components/product/ProductQA";
 import BoughtTogether from "@/components/product/BoughtTogether";
 import SubscriptionBox from "@/components/product/SubscriptionBox";
 import ResellerProductPanel from "@/components/reseller/ResellerProductPanel";
+import AffiliateShareCard from "@/components/product/AffiliateShareCard";
+import { getMyAffiliateCode, fetchAffiliateConfig, bnNum } from "@/lib/affiliate";
 import { baseUnitPrice, tierForQty } from "@/lib/pricing";
 import { useCurrency } from "@/context/CurrencyContext";
 import { parseProductVideo } from "@/lib/productExtras";
@@ -32,6 +34,13 @@ export default function ProductDetail() {
   const [qty, setQty] = useState(1);
   const [selectedSize, setSelectedSize] = useState<string | undefined>(undefined);
   const [showShareMenu, setShowShareMenu] = useState(false);
+  // Universal affiliate: my short code + admin rate (default ৫%).
+  const [affiliateCode, setAffiliateCode] = useState("");
+  const [affiliateCfg, setAffiliateCfg] = useState({ enabled: true, percent: 5 });
+  useEffect(() => {
+    fetchAffiliateConfig().then(setAffiliateCfg);
+    if (user) getMyAffiliateCode(user.id).then(setAffiliateCode);
+  }, [user]);
   // Variant-photo link (owner request 2026-12-14): ?img=<index> opens
   // the exact design photo the customer clicked/shared, so an order
   // link never falls back to the first photo.
@@ -167,7 +176,7 @@ export default function ProductDetail() {
   // Generate affiliate link with referral code
   const getAffiliateLink = () => {
     const baseUrl = window.location.origin;
-    const refCode = user?.id?.slice(0, 8) || "";
+    const refCode = affiliateCode || user?.id?.slice(0, 8) || "";
     // Carry the exact design photo being viewed (img index) so the
     // person opening the link sees — and orders — this design.
     const imgParam =
@@ -485,11 +494,11 @@ export default function ProductDetail() {
                 <div className="absolute right-0 top-full mt-1 w-56 max-w-[calc(100vw-2rem)] bg-card rounded-lg shadow-elevated border border-border py-2 z-50">
                   <div className="px-3 py-2 border-b border-border">
                     <p className="text-xs font-semibold text-foreground">
-                      {isReseller ? "🎉 Share & Earn Commission!" : "Share this product"}
+                      {user ? `🎉 লিংক শেয়ার করে ${bnNum(affiliateCfg.percent)}% কমিশন পান!` : "Share this product"}
                     </p>
-                    {isReseller && (
+                    {user && (
                       <p className="text-xs text-muted-foreground mt-1">
-                        Earn 10% on every order!
+                        আপনার লিংক থেকে বিক্রি হলেই কমিশন ব্যালেন্সে যোগ হবে
                       </p>
                     )}
                   </div>
@@ -569,6 +578,16 @@ export default function ProductDetail() {
               </p>
             )}
           </div>
+
+          {affiliateCfg.enabled && (
+            <AffiliateShareCard
+              loggedIn={!!user}
+              percent={affiliateCfg.percent}
+              link={getAffiliateLink()}
+              productName={product.name}
+              price={product.discountPrice || product.price}
+            />
+          )}
 
           {isReseller && user && (
             <ResellerProductPanel

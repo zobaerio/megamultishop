@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { captureAffiliateRef, getStoredAffiliateRef } from "@/lib/affiliate";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
@@ -104,11 +105,10 @@ export default function Checkout() {
   const [referralCode, setReferralCode] = useState("");
 
   useEffect(() => {
-    const ref = searchParams.get("ref") || localStorage.getItem("mms_ref") || "";
-    if (ref) {
-      setReferralCode(ref);
-      localStorage.setItem("mms_ref", ref);
-    }
+    const urlRef = searchParams.get("ref");
+    if (urlRef) captureAffiliateRef(urlRef);
+    const ref = urlRef || getStoredAffiliateRef();
+    if (ref) setReferralCode(ref);
   }, [searchParams]);
 
   useEffect(() => {
@@ -450,8 +450,7 @@ export default function Checkout() {
         })),
       });
 
-      // Clear referral after successful order
-      localStorage.removeItem("mms_ref");
+      // Affiliate attribution stays for its 30-day window (last click).
       // Step 11: the bundle was consumed by this order.
       try { localStorage.removeItem(ACTIVE_BUNDLE_KEY); } catch { /* ignore */ }
 

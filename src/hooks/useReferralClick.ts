@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { captureAffiliateRef } from "@/lib/affiliate";
 
 /**
  * Fire-and-forget reseller click logging (Unit B, 2026-12-14).
@@ -56,7 +57,7 @@ export function useReferralClick() {
     const ref = new URLSearchParams(search).get("ref");
     if (!ref) return;
     // Persist attribution for checkout + reseller application (join bonus).
-    try { localStorage.setItem("mms_ref", ref); } catch { /* ignore */ }
+    captureAffiliateRef(ref); // last click wins, 30-day window
     const match = pathname.match(/^\/(?:product|products)\/([^/]+)/);
     if (!match) return;
     const slug = decodeURIComponent(match[1]);

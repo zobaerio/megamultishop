@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { getStoredAffiliateRef } from "@/lib/affiliate";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -60,7 +61,7 @@ export default function ResellerRegister() {
   const [searchParams] = useSearchParams();
   const referralRef =
     searchParams.get("ref") ||
-    (typeof localStorage !== "undefined" ? localStorage.getItem("mms_ref") : null);
+    (typeof localStorage !== "undefined" ? getStoredAffiliateRef() || null : null);
   const [loading, setLoading] = useState(false);
   const [reg, setReg] = useState<RegState>(null);
   const [regLoaded, setRegLoaded] = useState(false);

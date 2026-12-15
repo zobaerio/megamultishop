@@ -34,12 +34,14 @@ const DashboardNotifications = lazy(() => import("@/components/dashboard/Dashboa
 const SupportTickets = lazy(() => import("@/components/support/SupportTickets"));
 const DashboardSecurity = lazy(() => import("@/components/dashboard/DashboardSecurity"));
 const DashboardReseller = lazy(() => import("@/components/dashboard/DashboardReseller"));
+const DashboardAffiliate = lazy(() => import("@/components/dashboard/DashboardAffiliate"));
 const DashboardSettings = lazy(() => import("@/components/dashboard/DashboardSettings"));
 
 const SECTIONS = [
   { id: "", label: "ড্যাশবোর্ড", icon: LayoutDashboard, chip: "from-orange-500 to-rose-500" },
   { id: "orders", label: "আমার অর্ডার", icon: Package, chip: "from-amber-500 to-orange-600" },
   { id: "reseller", label: "রিসেলার ড্যাশবোর্ড", icon: Store, chip: "from-violet-500 to-purple-600" },
+  { id: "affiliate", label: "কমিশন আয়", icon: Coins, chip: "from-emerald-500 to-green-600" },
   { id: "wishlist", label: "উইশলিস্ট", icon: Heart, chip: "from-rose-500 to-pink-600" },
   { id: "addresses", label: "সেভড অ্যাড্রেস", icon: MapPin, chip: "from-sky-500 to-blue-600" },
   { id: "reviews", label: "আমার রিভিউ", icon: Star, chip: "from-yellow-500 to-amber-600" },
@@ -102,6 +104,8 @@ export default function Dashboard() {
         return <DashboardSecurity />;
       case "reseller":
         return <DashboardReseller userId={user.id} />;
+      case "affiliate":
+        return <DashboardAffiliate userId={user.id} />;
       case "settings":
         return <DashboardSettings userId={user.id} />;
       default:

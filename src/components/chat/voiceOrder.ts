@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { getStoredAffiliateRef } from "@/lib/affiliate";
 import { unitPriceFor, normalizePriceTiers } from "@/lib/pricing";
 import { addDays, toISODate } from "@/lib/delivery";
 import { trackPurchase } from "@/lib/analytics";
@@ -263,7 +264,7 @@ export async function placeVoiceOrder(
 
   let referralCode = "";
   try {
-    referralCode = localStorage.getItem("mms_ref") || "";
+    referralCode = getStoredAffiliateRef();
   } catch {
     /* ignore */
   }
@@ -348,11 +349,7 @@ export async function placeVoiceOrder(
     items: [{ id: product.id, name: product.name, price: unitPrice, quantity }],
   });
 
-  try {
-    localStorage.removeItem("mms_ref");
-  } catch {
-    /* ignore */
-  }
+  // Affiliate attribution stays for its 30-day window.
 
   return { trackingId, total, unitPrice };
 }
