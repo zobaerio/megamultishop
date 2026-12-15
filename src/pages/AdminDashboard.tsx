@@ -1204,6 +1204,58 @@ function OrdersTab() {
               <span className="text-foreground">Total</span>
               <span className="text-primary">৳{Number(o.total).toLocaleString()}</span>
             </div>
+            {o.advance_payment_status && (
+              <div className="rounded-lg border border-pink-200 bg-pink-50/70 p-3 space-y-1.5">
+                <div className="flex justify-between font-bold text-pink-700">
+                  <span>নতুন সেলার — ডেলিভারি চার্জ অগ্রিম পেমেন্ট</span>
+                  <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${o.advance_payment_status === "verified" ? "bg-success/10 text-success" : o.advance_payment_status === "rejected" ? "bg-destructive/10 text-destructive" : "bg-warning/10 text-warning"}`}>
+                    {o.advance_payment_status === "verified" ? "যাচাই সম্পন্ন" : o.advance_payment_status === "rejected" ? "প্রত্যাখ্যাত" : "যাচাই বাকি"}
+                  </span>
+                </div>
+                <div className="flex justify-between"><span className="text-muted-foreground">পরিমাণ</span><span className="font-medium">৳{Number(o.advance_payment_amount || o.delivery_charge).toLocaleString()}</span></div>
+                <div className="flex justify-between"><span className="text-muted-foreground">মাধ্যম</span><span className="font-medium capitalize">{o.advance_payment_method || "—"}</span></div>
+                <div className="flex justify-between"><span className="text-muted-foreground">TrxID</span><span className="font-mono text-xs font-bold">{o.advance_payment_txn_id || "—"}</span></div>
+                <div className="flex justify-between"><span className="text-muted-foreground">প্রেরক নম্বর</span><span className="font-medium">{o.advance_payment_sender || "—"}</span></div>
+                {o.terms_accepted_at && (
+                  <div className="flex justify-between"><span className="text-muted-foreground">শর্তে রাজি</span><span className="font-medium">{new Date(o.terms_accepted_at).toLocaleString("bn-BD")}</span></div>
+                )}
+                {o.advance_payment_status === "pending_verification" && (
+                  <div className="flex gap-2 pt-1">
+                    <button
+                      onClick={async () => {
+                        const { data: auth } = await supabase.auth.getUser();
+                        const patch = { advance_payment_status: "verified", advance_payment_verified_at: new Date().toISOString(), advance_payment_verified_by: auth?.user?.id || null };
+                        const { error } = await (supabase as any).from("orders").update(patch).eq("id", o.id);
+                        if (error) toast.error(error.message);
+                        else {
+                          setOrders((prev) => prev.map((x) => (x.id === o.id ? { ...x, ...patch } : x)));
+                          setSelectedOrder((prev: any) => (prev ? { ...prev, ...patch } : prev));
+                          toast.success("অগ্রিম পেমেন্ট যাচাই সম্পন্ন");
+                        }
+                      }}
+                      className="flex-1 rounded-lg bg-green-600 px-3 py-2 text-xs font-bold text-white hover:bg-green-700"
+                    >
+                      ✓ পেমেন্ট যাচাই করুন
+                    </button>
+                    <button
+                      onClick={async () => {
+                        const patch = { advance_payment_status: "rejected" };
+                        const { error } = await (supabase as any).from("orders").update(patch).eq("id", o.id);
+                        if (error) toast.error(error.message);
+                        else {
+                          setOrders((prev) => prev.map((x) => (x.id === o.id ? { ...x, ...patch } : x)));
+                          setSelectedOrder((prev: any) => (prev ? { ...prev, ...patch } : prev));
+                          toast.success("অগ্রিম পেমেন্ট প্রত্যাখ্যান করা হয়েছে");
+                        }
+                      }}
+                      className="rounded-lg border border-destructive/40 px-3 py-2 text-xs font-bold text-destructive hover:bg-destructive/5"
+                    >
+                      প্রত্যাখ্যান
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
             {o.courier_charge_advance && (
               <>
                 <div className="flex justify-between text-pink-600 font-medium">

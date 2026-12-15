@@ -11,6 +11,7 @@ import {
   type PricingBounds,
 } from "@/lib/resellerProgram";
 import CourierChargeFields, { AddressNote } from "@/components/orders/CourierChargeFields";
+import ResellerOrderTermsModal, { type AdvancePayment } from "@/components/reseller/ResellerOrderTermsModal";
 import { courierZone, type CourierZoneKey } from "@/lib/delivery";
 
 /**
@@ -535,6 +536,7 @@ function ResellerOrderForm({
   const [note, setNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [trackingId, setTrackingId] = useState<string | null>(null);
+  const [showTerms, setShowTerms] = useState(false);
 
   const deliveryCharge = Math.min(1000, Math.max(0, Number(chargeDraft) || 0));
   const subtotal = items.reduce((s, l) => s + l.sellPrice * l.quantity, 0);
@@ -550,16 +552,20 @@ function ResellerOrderForm({
   const inputCls =
     "w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-green-500/50";
 
-  const submit = async () => {
+  const submit = () => {
     if (!name.trim() || !phone.trim() || !address.trim()) {
       toast.error("কাস্টমারের নাম, ফোন ও ঠিকানা দিন");
       return;
     }
-    const cleanPhone = normalizePhone(phone);
-    if (!/^01\d{9}$/.test(cleanPhone)) {
+    if (!/^01\d{9}$/.test(normalizePhone(phone))) {
       toast.error("সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন");
       return;
     }
+    setShowTerms(true);
+  };
+
+  const placeOrder = async (advancePay: AdvancePayment | null) => {
+    const cleanPhone = normalizePhone(phone);
     setSubmitting(true);
     try {
       // Fresh stock + shop-price re-check, same as ResellerOrders:
@@ -594,7 +600,13 @@ function ResellerOrderForm({
         address: address.trim().slice(0, 500),
         city: courierZone(zone).cityKey,
         delivery_zone: courierZone(zone).name,
-        courier_charge_advance: advance,
+        courier_charge_advance: advance || !!advancePay,
+        terms_accepted_at: new Date().toISOString(),
+        advance_payment_status: advancePay ? "pending_verification" : null,
+        advance_payment_method: advancePay?.method ?? null,
+        advance_payment_txn_id: advancePay?.txnId ?? null,
+        advance_payment_sender: advancePay?.sender ?? null,
+        advance_payment_amount: advancePay ? deliveryCharge : null,
         payment_method: "cod",
         payment_status: "pending",
         subtotal,
@@ -623,6 +635,7 @@ function ResellerOrderForm({
       );
       if (itemsError) throw itemsError;
 
+      setShowTerms(false);
       setTrackingId((tid as string) || "");
       toast.success("অর্ডার তৈরি হয়েছে!");
     } catch (err: any) {
@@ -737,6 +750,15 @@ function ResellerOrderForm({
           </>
         )}
       </div>
+      {showTerms && (
+        <ResellerOrderTermsModal
+          userId={userId}
+          deliveryCharge={deliveryCharge}
+          submitting={submitting}
+          onCancel={() => setShowTerms(false)}
+          onConfirm={placeOrder}
+        />
+      )}
     </div>
   );
 }

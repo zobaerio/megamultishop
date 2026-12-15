@@ -6,6 +6,7 @@ import {
   CheckCircle2, Copy, Package,
 } from "lucide-react";
 import CourierChargeFields, { AddressNote } from "@/components/orders/CourierChargeFields";
+import ResellerOrderTermsModal, { type AdvancePayment } from "@/components/reseller/ResellerOrderTermsModal";
 import { courierZone, type CourierZoneKey } from "@/lib/delivery";
 
 /**
@@ -122,6 +123,7 @@ export default function ResellerOrders({ userId }: { userId: string }) {
   const [lines, setLines] = useState<Line[]>([]);
 
   const [submitting, setSubmitting] = useState(false);
+  const [showTerms, setShowTerms] = useState(false);
   const [lastTrackingId, setLastTrackingId] = useState<string | null>(null);
   const [myOrders, setMyOrders] = useState<MyOrder[]>([]);
   const [loadingOrders, setLoadingOrders] = useState(true);
@@ -258,7 +260,11 @@ export default function ResellerOrders({ userId }: { userId: string }) {
       toast.error("কোনো প্রোডাক্টের দাম সর্বনিম্ন দামের নিচে রাখা যাবে না");
       return;
     }
+    setShowTerms(true);
+  };
 
+  const placeOrder = async (advancePay: AdvancePayment | null) => {
+    const cleanPhone = normalizePhone(phone);
     setSubmitting(true);
     try {
       // Same fresh-stock re-check as customer checkout (step 5).
@@ -287,7 +293,13 @@ export default function ResellerOrders({ userId }: { userId: string }) {
           address: address.trim().slice(0, 500),
           city: courierZone(zone).cityKey,
           delivery_zone: courierZone(zone).name,
-          courier_charge_advance: advance,
+          courier_charge_advance: advance || !!advancePay,
+          terms_accepted_at: new Date().toISOString(),
+          advance_payment_status: advancePay ? "pending_verification" : null,
+          advance_payment_method: advancePay?.method ?? null,
+          advance_payment_txn_id: advancePay?.txnId ?? null,
+          advance_payment_sender: advancePay?.sender ?? null,
+          advance_payment_amount: advancePay ? deliveryCharge : null,
           payment_method: "cod",
           payment_status: "pending",
           subtotal,
@@ -321,6 +333,7 @@ export default function ResellerOrders({ userId }: { userId: string }) {
       const { error: itemsError } = await (supabase as any).from("order_items").insert(orderItems);
       if (itemsError) throw itemsError;
 
+      setShowTerms(false);
       setLastTrackingId(trackingId);
       toast.success(`অর্ডার তৈরি হয়েছে! Tracking ID: ${trackingId}`);
       setLines([]);
@@ -607,6 +620,15 @@ export default function ResellerOrders({ userId }: { userId: string }) {
       <p className="text-[11px] text-muted-foreground mt-4">
         অর্ডার অ্যাডমিন প্যানেল থেকে প্রসেস হবে — স্ট্যাটাস বদলালে এখানে আপডেট দেখা যাবে।
       </p>
+      {showTerms && (
+        <ResellerOrderTermsModal
+          userId={userId}
+          deliveryCharge={deliveryCharge}
+          submitting={submitting}
+          onCancel={() => setShowTerms(false)}
+          onConfirm={placeOrder}
+        />
+      )}
     </div>
   );
 }
