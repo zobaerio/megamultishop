@@ -296,6 +296,9 @@ export default function Header() {
             >
               🏠 Home
             </Link>
+            <div className="py-2">
+              <AppDownloadButton variant="card" />
+            </div>
             <div className="mx-4 my-2 border-t border-border" />
             <p className="px-4 pb-1 text-xs font-bold uppercase tracking-wider text-muted-foreground">
               Categories
@@ -345,9 +348,6 @@ export default function Header() {
                   Login / Register
                 </Link>
               )}
-              <div className="pt-2">
-                <AppDownloadButton className="flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-primary px-4 py-3 text-sm font-bold text-white transition-opacity hover:opacity-90" />
-              </div>
             </div>
           </div>
         </div>

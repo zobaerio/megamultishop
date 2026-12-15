@@ -104,7 +104,7 @@ export default function Footer() {
               ))}
             </div>
             <div className="mt-5">
-              <AppDownloadButton className="inline-flex items-center gap-2 rounded-xl bg-gradient-primary px-4 py-2.5 text-sm font-bold text-white transition-opacity hover:opacity-90" />
+              <AppDownloadButton showInstalled className="inline-flex items-center gap-2 rounded-xl bg-gradient-primary px-4 py-2.5 text-sm font-bold text-white transition-opacity hover:opacity-90" />
             </div>
           </div>
 
