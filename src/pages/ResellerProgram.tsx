@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/accordion";
 import { useAuth } from "@/context/AuthContext";
 import { RESELLER_ICON_URL } from "@/lib/brandAssets";
+import CampaignBanner from "@/components/CampaignBanner";
 
 /**
  * Public Reseller Program page (/reseller-program) — Unit B, 2026-12-14.
@@ -203,6 +204,9 @@ export default function ResellerProgram() {
           </p>
         </div>
       </section>
+
+      {/* Monthly campaign banner (auto-generated) */}
+      <section className="container pt-8 sm:pt-10"><CampaignBanner /></section>
 
       {/* How it works */}
       <section className="container py-10 sm:py-14">

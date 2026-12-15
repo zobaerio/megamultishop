@@ -2,6 +2,7 @@ import { Suspense, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import SEO from "@/components/seo/SEO";
 import HeroBanner from "@/components/home/HeroBanner";
+import CampaignBanner from "@/components/CampaignBanner";
 import TrustStrip from "@/components/home/TrustStrip";
 import CategoryGrid from "@/components/home/CategoryGrid";
 import { PopularRail, DealsRail } from "@/components/home/DiscoverySections";
@@ -45,6 +46,8 @@ const Index = () => {
         path="/"
       />
       <HeroBanner />
+      {/* Monthly reseller campaign (auto-generated) — slim strip */}
+      <div className="container pt-3 sm:pt-4"><CampaignBanner variant="compact" /></div>
       <TrustStrip />
       <CategoryGrid />
       <PopularRail />

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, lazy, Suspense } from "react";
 import { RESELLER_ICON_URL } from "@/lib/brandAssets";
+import CampaignBanner from "@/components/CampaignBanner";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -473,6 +474,7 @@ export default function ResellerDashboard() {
 
           {section === "overview" && (
             <>
+              <CampaignBanner />
               <div className="overflow-hidden rounded-3xl bg-gradient-to-r from-orange-500 via-red-500 to-rose-500 p-5 text-white shadow-lg shadow-orange-500/25 sm:p-6">
                 <p className="text-xs font-medium text-orange-100">স্বাগতম{shop?.full_name ? `, ${shop.full_name}` : ""} 👋</p>
                 <h2 className="mt-1 truncate font-display text-xl font-bold sm:text-2xl">{shop?.shop_name || "আমার রিসেলার শপ"}</h2>

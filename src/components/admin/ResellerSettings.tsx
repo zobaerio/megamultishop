@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Settings2, Loader2 } from "lucide-react";
+import { Settings2, Loader2, Trophy } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import ResellerPricingRules from "@/components/admin/ResellerPricingRules";
@@ -27,6 +27,17 @@ export default function ResellerSettings() {
   const [earningModel, setEarningModel] = useState<"profit" | "fixed_percent">("profit");
   const [approvalDelay, setApprovalDelay] = useState("0");
   const [joinBonus, setJoinBonus] = useState("5");
+  // Monthly campaign banner (auto-generated each month)
+  const [campaignEnabled, setCampaignEnabled] = useState(true);
+  const [campaignTitle, setCampaignTitle] = useState("");
+  const [campTopSeller, setCampTopSeller] = useState("5000");
+  const [campTopSellerCount, setCampTopSellerCount] = useState("10");
+  const [campReg, setCampReg] = useState("2000");
+  const [campRegCount, setCampRegCount] = useState("50");
+  const [campLeader, setCampLeader] = useState("3000");
+  const [campLeaderCount, setCampLeaderCount] = useState("5");
+  const [campStart, setCampStart] = useState("");
+  const [campEnd, setCampEnd] = useState("");
   const [loaded, setLoaded] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -35,13 +46,23 @@ export default function ResellerSettings() {
       const { data } = await supabase
         .from("site_settings")
         .select("key, value")
-        .in("key", ["reseller_coupon_max_percent", "referral_commission_percent", "reseller_earning_model", "reseller_profit_approval_delay_days", "referral_join_bonus_amount"]);
+        .in("key", ["reseller_coupon_max_percent", "referral_commission_percent", "reseller_earning_model", "reseller_profit_approval_delay_days", "referral_join_bonus_amount", "campaign_banner_enabled", "campaign_banner_title", "campaign_top_seller_amount", "campaign_top_seller_count", "campaign_registration_amount", "campaign_registration_count", "campaign_top_leader_amount", "campaign_top_leader_count", "campaign_banner_start_date", "campaign_banner_end_date"]);
       const m = new Map((data || []).map((r: any) => [r.key, r.value || ""]));
       setCouponMax(m.get("reseller_coupon_max_percent") || "10");
       setCommissionPct(m.get("referral_commission_percent") || "10");
       setEarningModel(m.get("reseller_earning_model") === "fixed_percent" ? "fixed_percent" : "profit");
       setApprovalDelay(m.get("reseller_profit_approval_delay_days") || "0");
       setJoinBonus(m.get("referral_join_bonus_amount") || "5");
+      setCampaignEnabled(m.get("campaign_banner_enabled") !== "false");
+      setCampaignTitle(m.get("campaign_banner_title") || "");
+      setCampTopSeller(m.get("campaign_top_seller_amount") || "5000");
+      setCampTopSellerCount(m.get("campaign_top_seller_count") || "10");
+      setCampReg(m.get("campaign_registration_amount") || "2000");
+      setCampRegCount(m.get("campaign_registration_count") || "50");
+      setCampLeader(m.get("campaign_top_leader_amount") || "3000");
+      setCampLeaderCount(m.get("campaign_top_leader_count") || "5");
+      setCampStart(m.get("campaign_banner_start_date") || "");
+      setCampEnd(m.get("campaign_banner_end_date") || "");
       setLoaded(true);
     })();
   }, []);
@@ -55,6 +76,10 @@ export default function ResellerSettings() {
     if (!Number.isFinite(bonus) || bonus < 0 || bonus > 10000) return toast.error("রেফারেল জয়েন বোনাস ০–১০,০০০ টাকার মধ্যে হতে হবে");
     const delay = Number(approvalDelay);
     if (!Number.isInteger(delay) || delay < 0 || delay > 365) return toast.error("অনুমোদনের বিলম্ব ০–৩৬৫ দিনের মধ্যে পূর্ণসংখ্যা হতে হবে");
+    const campNums = [campTopSeller, campTopSellerCount, campReg, campRegCount, campLeader, campLeaderCount].map(Number);
+    if (campNums.some((n) => !Number.isFinite(n) || n < 0)) return toast.error("ক্যাম্পেইন বোনাসের পরিমাণ/সংখ্যা ০ বা তার বেশি হতে হবে");
+    if ((campStart && !campEnd) || (!campStart && campEnd)) return toast.error("ক্যাম্পেইনের কাস্টম তারিখ দিলে শুরু ও শেষ দুটোই দিন");
+    if (campStart && campEnd && campEnd < campStart) return toast.error("ক্যাম্পেইনের শেষ তারিখ শুরুর তারিখের পরে হতে হবে");
     setSaving(true);
     const rows = [
       { key: "reseller_coupon_max_percent", value: String(cap) },
@@ -62,6 +87,16 @@ export default function ResellerSettings() {
       { key: "reseller_earning_model", value: earningModel },
       { key: "reseller_profit_approval_delay_days", value: String(delay) },
       { key: "referral_join_bonus_amount", value: String(bonus) },
+      { key: "campaign_banner_enabled", value: campaignEnabled ? "true" : "false" },
+      { key: "campaign_banner_title", value: campaignTitle.trim() },
+      { key: "campaign_top_seller_amount", value: String(Number(campTopSeller)) },
+      { key: "campaign_top_seller_count", value: String(Number(campTopSellerCount)) },
+      { key: "campaign_registration_amount", value: String(Number(campReg)) },
+      { key: "campaign_registration_count", value: String(Number(campRegCount)) },
+      { key: "campaign_top_leader_amount", value: String(Number(campLeader)) },
+      { key: "campaign_top_leader_count", value: String(Number(campLeaderCount)) },
+      { key: "campaign_banner_start_date", value: campStart },
+      { key: "campaign_banner_end_date", value: campEnd },
     ];
     const { error } = await supabase.from("site_settings").upsert(rows, { onConflict: "key" });
     setSaving(false);
@@ -119,6 +154,43 @@ export default function ResellerSettings() {
               <input type="number" min="0" max="365" step="1" value={approvalDelay} onChange={(e) => setApprovalDelay(e.target.value)} className={input} />
               <span className="text-[11px] text-muted-foreground">ডেলিভারির এত দিন পর কমিশন অনুমোদিত হয়ে ওয়ালেটে যাবে। ০ = ডেলিভারিতেই অনুমোদন (বর্তমান আচরণ)।</span>
             </label>
+          </div>
+          <div className="rounded-xl border border-orange-200 bg-orange-50/60 p-3 space-y-3">
+            <h4 className="font-bold text-foreground text-sm flex items-center gap-2">
+              <Trophy className="h-4 w-4 text-orange-500" /> মাসিক ক্যাম্পেইন ব্যানার (Monthly Campaign)
+            </h4>
+            <p className="text-[11px] text-muted-foreground">
+              ব্যানার প্রতি মাসে নিজে নিজে তৈরি হয় — মাসের নাম, ঋতু আর তারিখ (১ তারিখ – মাসের শেষ দিন) অটো বসে।
+              নতুন মাস এলেই নতুন ব্যানার দেখাবে, কিছু করতে হবে না। নিচে শুধু টাকার পরিমাণ বদলাতে পারবেন।
+              ব্যানার দেখায়: রিসেলার ড্যাশবোর্ড, Reseller Program পেজ ও হোমপেজে।
+            </p>
+            <label className="flex items-center gap-2 text-sm text-foreground">
+              <input type="checkbox" checked={campaignEnabled} onChange={(e) => setCampaignEnabled(e.target.checked)} className="h-4 w-4 accent-orange-500" />
+              ক্যাম্পেইন ব্যানার চালু রাখুন
+            </label>
+            <label className="block">
+              <span className="text-xs text-muted-foreground">ক্যাম্পেইনের নাম (খালি রাখলে অটো: ঋতু + মাস + সাল)</span>
+              <input type="text" value={campaignTitle} onChange={(e) => setCampaignTitle(e.target.value)} placeholder="যেমন: উইন্টার সেলস ক্যাম্পেইন — ডিসেম্বর ২০২৬" className={input} />
+            </label>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <label className="block"><span className="text-xs text-muted-foreground">টপ সেলার বোনাস (৳)</span>
+                <input type="number" min="0" value={campTopSeller} onChange={(e) => setCampTopSeller(e.target.value)} className={input} /></label>
+              <label className="block"><span className="text-xs text-muted-foreground">টপ সেলার কতজন</span>
+                <input type="number" min="0" value={campTopSellerCount} onChange={(e) => setCampTopSellerCount(e.target.value)} className={input} /></label>
+              <label className="block"><span className="text-xs text-muted-foreground">রেজিস্ট্রেশন বোনাস (৳)</span>
+                <input type="number" min="0" value={campReg} onChange={(e) => setCampReg(e.target.value)} className={input} /></label>
+              <label className="block"><span className="text-xs text-muted-foreground">রেজিস্ট্রেশন কতজন</span>
+                <input type="number" min="0" value={campRegCount} onChange={(e) => setCampRegCount(e.target.value)} className={input} /></label>
+              <label className="block"><span className="text-xs text-muted-foreground">টপ লিডার বোনাস (৳)</span>
+                <input type="number" min="0" value={campLeader} onChange={(e) => setCampLeader(e.target.value)} className={input} /></label>
+              <label className="block"><span className="text-xs text-muted-foreground">টপ লিডার কতজন</span>
+                <input type="number" min="0" value={campLeaderCount} onChange={(e) => setCampLeaderCount(e.target.value)} className={input} /></label>
+              <label className="block"><span className="text-xs text-muted-foreground">কাস্টম শুরুর তারিখ (ঐচ্ছিক)</span>
+                <input type="date" value={campStart} onChange={(e) => setCampStart(e.target.value)} className={input} /></label>
+              <label className="block"><span className="text-xs text-muted-foreground">কাস্টম শেষের তারিখ (ঐচ্ছিক)</span>
+                <input type="date" value={campEnd} onChange={(e) => setCampEnd(e.target.value)} className={input} /></label>
+            </div>
+            <p className="text-[11px] text-muted-foreground">তারিখ খালি রাখলে প্রতি মাসের ১ তারিখ থেকে মাসের শেষ দিন পর্যন্ত অটো চলবে।</p>
           </div>
           <button onClick={handleSave} disabled={saving}
             className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium disabled:opacity-50 flex items-center gap-2">
