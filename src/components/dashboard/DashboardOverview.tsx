@@ -149,7 +149,7 @@ export default function DashboardOverview({
     { label: "অর্ডার ট্র্যাক করুন", desc: "ট্র্যাকিং আইডি দিয়ে খুঁজুন", icon: Search, chip: "from-teal-500 to-emerald-600", to: "/track-order" },
     { label: "নতুন কিছু কিনুন", desc: "সব প্রোডাক্ট দেখুন", icon: ShoppingBag, chip: "from-amber-500 to-orange-600", to: "/products" },
     ...(isReseller
-      ? [{ label: "রিসেলার ড্যাশবোর্ড", desc: "শপ ও আয় ব্যবস্থাপনা", icon: Store, chip: "from-fuchsia-500 to-purple-600", to: "/dashboard/reseller" }]
+      ? [{ label: "রিসেলার ড্যাশবোর্ড", desc: "শপ ও আয় ব্যবস্থাপনা", icon: Store, chip: "from-fuchsia-500 to-purple-600", to: "/reseller" }]
       : []),
     ...(isAdmin
       ? [{ label: "Admin Panel", desc: "অ্যাডমিন ড্যাশবোর্ড খুলুন", icon: LayoutDashboard, chip: "from-slate-700 to-slate-900", to: "/admin" }]

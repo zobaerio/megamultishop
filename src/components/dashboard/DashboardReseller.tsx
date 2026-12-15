@@ -49,7 +49,7 @@ export default function DashboardReseller({ userId }: { userId: string }) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap gap-2">
-        <Link to="/reseller" className="flex items-center gap-2 px-3 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium"><PlusCircle className="w-4 h-4" /> প্রোডাক্ট যোগ / উইথড্র</Link>
+        <Link to="/reseller" className="flex items-center gap-2 px-3 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium"><PlusCircle className="w-4 h-4" /> রিসেলার ড্যাশবোর্ড খুলুন</Link>
         {shop && <Link to={`/shop/${encodeURIComponent(shop)}`} className="flex items-center gap-2 px-3 py-2 rounded-lg border border-border bg-card text-sm font-medium"><ExternalLink className="w-4 h-4" /> আমার দোকান দেখুন</Link>}
       </div>
 

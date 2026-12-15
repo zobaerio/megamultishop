@@ -9,6 +9,7 @@ import SubscriptionsTab from "@/components/account/SubscriptionsTab";
 import PushToggle from "@/components/pwa/PushToggle";
 import DeliveryInfo from "@/components/orders/DeliveryInfo";
 import BackButton from "@/components/ui/BackButton";
+import ResellerEntryCard from "@/components/account/ResellerEntryCard";
 import {
   BD_MOBILE_HINT,
   checkPasswordStrength,
@@ -84,6 +85,8 @@ export default function MyAccount() {
           </span>
         </button>
       )}
+
+      <ResellerEntryCard />
 
       <div className="mms-no-scrollbar -mx-3 mb-5 flex gap-2 overflow-x-auto px-3 pb-1 sm:-mx-5 sm:px-5">
         {[

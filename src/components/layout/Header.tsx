@@ -22,6 +22,7 @@ import {
 import { useCart } from "@/context/CartContext";
 import { useGoHome } from "@/hooks/useGoHome";
 import { useAuth } from "@/context/AuthContext";
+import { RESELLER_ICON_URL } from "@/lib/brandAssets";
 import { useCurrency } from "@/context/CurrencyContext";
 import type { DisplayCurrency } from "@/lib/enterprise";
 import { categories } from "@/data/categories";
@@ -31,7 +32,7 @@ import AppDownloadButton from "@/components/layout/AppDownloadButton";
 export default function Header() {
   const { totalItems } = useCart();
   const { currency, setCurrency, available } = useCurrency();
-  const { user, isAdmin, signOut } = useAuth();
+  const { user, isAdmin, isReseller, signOut } = useAuth();
   const [searchQuery, setSearchQuery] = useState("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [catDropdown, setCatDropdown] = useState(false);
@@ -320,9 +321,16 @@ export default function Header() {
               <Link to="/track-order" onClick={() => setMobileMenuOpen(false)} className="block rounded-lg px-3 py-2.5 text-sm font-medium transition-colors hover:bg-muted">
                 📦 Track Order
               </Link>
-              <Link to="/become-reseller" onClick={() => setMobileMenuOpen(false)} className="block rounded-lg px-3 py-2.5 text-sm font-medium transition-colors hover:bg-muted">
-                💰 Become a Reseller
-              </Link>
+              {user && (isReseller || isAdmin) ? (
+                <Link to="/reseller" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#ff7a2f] via-[#ff4b12] to-[#f32d45] px-3 py-2.5 text-sm font-bold text-white shadow-md shadow-orange-500/30">
+                  <img src={RESELLER_ICON_URL} alt="" className="h-6 w-6 rounded-md bg-white object-contain" />
+                  রিসেলার ড্যাশবোর্ড
+                </Link>
+              ) : (
+                <Link to="/become-reseller" onClick={() => setMobileMenuOpen(false)} className="block rounded-lg px-3 py-2.5 text-sm font-medium transition-colors hover:bg-muted">
+                  💰 Become a Reseller
+                </Link>
+              )}
               {user ? (
                 <>
                   <Link to={isAdmin ? "/admin" : "/dashboard"} onClick={() => setMobileMenuOpen(false)} className="block rounded-lg px-3 py-2.5 text-sm font-medium transition-colors hover:bg-muted">
