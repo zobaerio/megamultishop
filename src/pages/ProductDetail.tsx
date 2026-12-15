@@ -8,6 +8,7 @@ import ProductCard from "@/components/product/ProductCard";
 import ProductQA from "@/components/product/ProductQA";
 import BoughtTogether from "@/components/product/BoughtTogether";
 import SubscriptionBox from "@/components/product/SubscriptionBox";
+import ResellerProductPanel from "@/components/reseller/ResellerProductPanel";
 import { baseUnitPrice, tierForQty } from "@/lib/pricing";
 import { useCurrency } from "@/context/CurrencyContext";
 import { parseProductVideo } from "@/lib/productExtras";
@@ -569,6 +570,15 @@ export default function ProductDetail() {
             )}
           </div>
 
+          {isReseller && user && (
+            <ResellerProductPanel
+              product={product}
+              userId={user.id}
+              selectedImage={selectedImage}
+              onDownloadImage={downloadCurrentImage}
+            />
+          )}
+
           {/* Step 16: wholesale quantity price breaks — shown only
               when the admin has set real tiers for this product. */}
           {product.priceTiers && product.priceTiers.length > 0 && (
@@ -602,7 +612,9 @@ export default function ProductDetail() {
             </div>
           )}
 
-          <p className="mb-4 whitespace-pre-line break-words text-sm text-muted-foreground [overflow-wrap:anywhere]">{product.description}</p>
+          {!isReseller && (
+            <p className="mb-4 whitespace-pre-line break-words text-sm text-muted-foreground [overflow-wrap:anywhere]">{product.description}</p>
+          )}
 
           {product.tags && product.tags.length > 0 && (
             <div className="mb-4 flex flex-wrap items-center gap-1.5">
@@ -722,7 +734,7 @@ export default function ProductDetail() {
       </div>
 
       {/* Sticky mobile buy bar */}
-      {product.stock > 0 && (
+      {product.stock > 0 && !isReseller && (
         <div className="fixed inset-x-0 bottom-12 z-40 border-t border-border bg-card/95 py-2.5 pl-3 pr-[5.25rem] shadow-elevated backdrop-blur lg:hidden" style={{ paddingBottom: "calc(0.625rem + env(safe-area-inset-bottom))" }}>
           <div className="flex items-center gap-2.5">
             <div className="shrink-0">
