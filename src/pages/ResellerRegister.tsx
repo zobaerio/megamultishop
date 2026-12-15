@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -57,6 +57,10 @@ type RegState = {
 export default function ResellerRegister() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const referralRef =
+    searchParams.get("ref") ||
+    (typeof localStorage !== "undefined" ? localStorage.getItem("mms_ref") : null);
   const [loading, setLoading] = useState(false);
   const [reg, setReg] = useState<RegState>(null);
   const [regLoaded, setRegLoaded] = useState(false);
@@ -128,6 +132,7 @@ export default function ResellerRegister() {
       payment_method: form.paymentMethod,
       payment_details: form.paymentDetails.trim(),
       terms_agreed: true,
+      referral_ref: referralRef || null,
     });
     setLoading(false);
     if (error) {
@@ -180,6 +185,12 @@ export default function ResellerRegister() {
               প্রোগ্রাম সম্পর্কে জানুন →
             </Link>
           </p>
+
+          {referralRef && !reg && (
+            <p className="mb-4 rounded-lg border border-orange-200 bg-orange-50 px-3 py-2 text-center text-xs font-medium text-orange-700">
+              🎁 আপনি বন্ধুর রেফারেল লিংক থেকে এসেছেন — অনুমোদিত হলে আপনার বন্ধু জয়েন বোনাস পাবেন।
+            </p>
+          )}
 
           {!regLoaded ? (
             <p className="text-center text-sm text-muted-foreground py-6">লোড হচ্ছে...</p>

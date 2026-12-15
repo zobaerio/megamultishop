@@ -76,6 +76,9 @@ const TXN_LABEL: Record<string, string> = {
   withdrawal_hold: "উত্তোলন হোল্ড",
   withdrawal_release: "হোল্ড ফেরত",
   withdrawal_paid: "উত্তোলন পরিশোধ",
+  commission_credit: "কমিশন জমা",
+  commission_reversal: "কমিশন ফেরত",
+  referral_bonus: "রেফারেল বোনাস",
 };
 
 const fmt = (n: number) => `৳${Math.round(n).toLocaleString("en-US")}`;

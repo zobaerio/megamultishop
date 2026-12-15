@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Trophy, Crown, MousePointerClick, Loader2, Info } from "lucide-react";
+import { Trophy, Crown, MousePointerClick, Loader2, Info, Gift } from "lucide-react";
 import { SectionCard, StatCard, StatusPill, fmtTk, fmtNum, CHIPS } from "./resellerUi";
 
 /**
@@ -22,6 +22,7 @@ export default function Leaderboard({
   const [rows, setRows] = useState<Row[] | null>(null);
   const [ownSales, setOwnSales] = useState<number | null>(null);
   const [productNames, setProductNames] = useState<Map<string, string>>(new Map());
+  const [bonus, setBonus] = useState<{ total: number; count: number } | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -31,6 +32,9 @@ export default function Leaderboard({
         db.from("reseller_shops").select("user_id, shop_name, username").limit(30),
         db.rpc("reseller_lifetime_sales", { p_user_id: userId }),
       ]);
+      const { data: bonusRows } = await db.from("reseller_wallet_transactions")
+        .select("amount").eq("reseller_id", userId).eq("type", "referral_bonus");
+      setBonus({ total: (bonusRows || []).reduce((s: number, r: any) => s + Number(r.amount || 0), 0), count: (bonusRows || []).length });
       setTiers(tierRows || []);
       setOwnSales(Number(own?.data || 0));
       const list: Row[] = await Promise.all(
@@ -73,7 +77,7 @@ export default function Leaderboard({
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         <StatCard icon={Crown} chip={CHIPS[1]} label="আমার টিয়ার"
           value={currentTier ? `${currentTier.name_bn || currentTier.name}` : "—"}
           sub={currentTier ? currentTier.name : undefined} />
@@ -81,6 +85,9 @@ export default function Leaderboard({
         <StatCard icon={Trophy} chip={CHIPS[2]} label="আমার র‍্যাংক"
           value={ownRank ? `#${ownRank}` : "—"}
           sub={ownRank ? `${rows?.length} জন রিসেলারের মধ্যে` : "অন্যদের বিক্রি গোপনীয়"} />
+        <StatCard icon={Gift} chip={CHIPS[2]} label="রেফারেল জয়েন বোনাস"
+          value={bonus === null ? "…" : fmtTk(bonus.total)}
+          sub={bonus ? `${fmtNum(bonus.count)} জন বন্ধু জয়েন করেছেন` : undefined} />
         <StatCard icon={MousePointerClick} chip={CHIPS[3]} label="ক্লিক → অর্ডার রূপান্তর"
           value={conversion !== null ? `${conversion}%` : "—"}
           sub={`${fmtNum(clicks.length)} ক্লিক • ${fmtNum(ordersCount)} অর্ডার`} />

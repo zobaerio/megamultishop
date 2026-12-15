@@ -24,6 +24,7 @@ export default function MarketingExtras({
   const shopLink = username ? `${origin}/reseller/${username}` : `${origin}/?ref=${legacyRef}`;
   const refLink = `${origin}/?ref=${mainRef}`;
   const legacyLink = `${origin}/?ref=${legacyRef}`;
+  const inviteLink = `${origin}/become-reseller?ref=${mainRef}`;
 
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<P[]>([]);
@@ -173,6 +174,10 @@ export default function MarketingExtras({
         <div className="space-y-4">
           {linkRow(username ? "শপ লিংক" : "রেফারেল লিংক", shopLink)}
           {username && linkRow("রেফারেল লিংক (?ref=)", refLink)}
+          {linkRow("বন্ধুকে রিসেলার হতে আমন্ত্রণ (জয়েন বোনাস)", inviteLink)}
+          <p className="text-[11px] text-muted-foreground">
+            🎁 এই লিংকে বন্ধু রিসেলার হিসেবে জয়েন করে অনুমোদিত হলেই আপনার ব্যালেন্সে <b className="text-orange-600">রেফারেল বোনাস</b> যোগ হবে (প্রতি বন্ধুর জন্য একবার)।
+          </p>
           {username && (
             <p className="break-all text-[11px] text-muted-foreground">
               পুরনো লিংকও কাজ করবে: {legacyLink}

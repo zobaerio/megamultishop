@@ -34,6 +34,9 @@ export const LEDGER_TYPE_LABELS: Record<string, string> = {
   withdrawal_hold: "উত্তোলন হোল্ড",
   withdrawal_release: "হোল্ড মুক্তি",
   withdrawal_paid: "উত্তোলন পরিশোধ",
+  commission_credit: "কমিশন জমা",
+  commission_reversal: "কমিশন ফেরত (রিভার্সাল)",
+  referral_bonus: "রেফারেল বোনাস",
 };
 
 export interface Statement {

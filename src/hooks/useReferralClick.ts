@@ -55,6 +55,8 @@ export function useReferralClick() {
   useEffect(() => {
     const ref = new URLSearchParams(search).get("ref");
     if (!ref) return;
+    // Persist attribution for checkout + reseller application (join bonus).
+    try { localStorage.setItem("mms_ref", ref); } catch { /* ignore */ }
     const match = pathname.match(/^\/(?:product|products)\/([^/]+)/);
     if (!match) return;
     const slug = decodeURIComponent(match[1]);

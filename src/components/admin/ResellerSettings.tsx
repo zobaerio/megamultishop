@@ -26,6 +26,7 @@ export default function ResellerSettings() {
   const [commissionPct, setCommissionPct] = useState("");
   const [earningModel, setEarningModel] = useState<"profit" | "fixed_percent">("profit");
   const [approvalDelay, setApprovalDelay] = useState("0");
+  const [joinBonus, setJoinBonus] = useState("5");
   const [loaded, setLoaded] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -34,12 +35,13 @@ export default function ResellerSettings() {
       const { data } = await supabase
         .from("site_settings")
         .select("key, value")
-        .in("key", ["reseller_coupon_max_percent", "referral_commission_percent", "reseller_earning_model", "reseller_profit_approval_delay_days"]);
+        .in("key", ["reseller_coupon_max_percent", "referral_commission_percent", "reseller_earning_model", "reseller_profit_approval_delay_days", "referral_join_bonus_amount"]);
       const m = new Map((data || []).map((r: any) => [r.key, r.value || ""]));
       setCouponMax(m.get("reseller_coupon_max_percent") || "10");
       setCommissionPct(m.get("referral_commission_percent") || "10");
       setEarningModel(m.get("reseller_earning_model") === "fixed_percent" ? "fixed_percent" : "profit");
       setApprovalDelay(m.get("reseller_profit_approval_delay_days") || "0");
+      setJoinBonus(m.get("referral_join_bonus_amount") || "5");
       setLoaded(true);
     })();
   }, []);
@@ -49,6 +51,8 @@ export default function ResellerSettings() {
     const rate = Number(commissionPct);
     if (!Number.isFinite(cap) || cap <= 0 || cap > 100) return toast.error("কুপন ছাড়ের সীমা ১–১০০% এর মধ্যে হতে হবে");
     if (!Number.isFinite(rate) || rate < 0 || rate > 100) return toast.error("কমিশন হার ০–১০০% এর মধ্যে হতে হবে");
+    const bonus = Number(joinBonus);
+    if (!Number.isFinite(bonus) || bonus < 0 || bonus > 10000) return toast.error("রেফারেল জয়েন বোনাস ০–১০,০০০ টাকার মধ্যে হতে হবে");
     const delay = Number(approvalDelay);
     if (!Number.isInteger(delay) || delay < 0 || delay > 365) return toast.error("অনুমোদনের বিলম্ব ০–৩৬৫ দিনের মধ্যে পূর্ণসংখ্যা হতে হবে");
     setSaving(true);
@@ -57,13 +61,14 @@ export default function ResellerSettings() {
       { key: "referral_commission_percent", value: String(rate) },
       { key: "reseller_earning_model", value: earningModel },
       { key: "reseller_profit_approval_delay_days", value: String(delay) },
+      { key: "referral_join_bonus_amount", value: String(bonus) },
     ];
     const { error } = await supabase.from("site_settings").upsert(rows, { onConflict: "key" });
     setSaving(false);
     if (error) return toast.error(error.message);
     void logAdminAction("reseller_settings_change", "site_settings", null, {
       reseller_coupon_max_percent: cap, referral_commission_percent: rate,
-      reseller_earning_model: earningModel, reseller_profit_approval_delay_days: delay,
+      reseller_earning_model: earningModel, reseller_profit_approval_delay_days: delay, referral_join_bonus_amount: bonus,
     });
     toast.success("রিসেলার সেটিংস সংরক্ষিত হয়েছে");
   };
@@ -92,6 +97,11 @@ export default function ResellerSettings() {
               <span className="text-xs text-muted-foreground">রেফারেল কমিশন হার (%)</span>
               <input type="number" min="0" max="100" step="0.5" value={commissionPct} onChange={(e) => setCommissionPct(e.target.value)} className={input} />
               <span className="text-[11px] text-muted-foreground">নতুন অর্ডার থেকেই কার্যকর — আগের কমিশন বদলাবে না</span>
+            </label>
+            <label className="block">
+              <span className="text-xs text-muted-foreground">রেফারেল জয়েন বোনাস (৳)</span>
+              <input type="number" min="0" max="10000" step="1" value={joinBonus} onChange={(e) => setJoinBonus(e.target.value)} className={input} />
+              <span className="text-[11px] text-muted-foreground">রেফারেল লিংকে বন্ধু রিসেলার হিসেবে অনুমোদিত হলে রেফারার এই বোনাস ব্যালেন্সে পাবেন (প্রতি বন্ধু একবার)। ০ = বন্ধ।</span>
             </label>
             <label className="block">
               <span className="text-xs text-muted-foreground">আয়ের মডেল (Earning Model)</span>
