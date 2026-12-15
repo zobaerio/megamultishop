@@ -122,10 +122,10 @@ export default function CampaignBanner({
               className={`min-w-0 overflow-hidden rounded-2xl bg-white text-center shadow-lg ring-2 ${style.ring}`}
             >
               <div
-                className={`${style.head} flex items-center justify-center gap-1 px-1 py-1.5 text-[10px] font-extrabold text-white sm:gap-1.5 sm:py-2 sm:text-sm`}
+                className={`${style.head} flex min-h-9 items-center justify-center gap-1 px-1 py-1.5 text-[10px] font-extrabold leading-tight text-white sm:min-h-0 sm:gap-1.5 sm:py-2 sm:text-sm`}
               >
                 <Icon className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
-                <span className="truncate">{box.label}</span>
+                <span>{box.label}</span>
               </div>
               <div className="px-1.5 py-2 sm:px-3 sm:py-3">
                 <p className="text-[9px] leading-snug text-slate-500 sm:text-[11px]">
