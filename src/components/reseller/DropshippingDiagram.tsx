@@ -116,12 +116,12 @@ export function DropshippingDiagramWide() {
         <div className="mt-8 flex-1 sm:mt-12"><FlowArrow /></div>
         <Node icon={<ShopIcon />} title="রিসেলার" sub="আপনার শপ — স্টক রাখতে হয় না" />
         <div className="mt-8 flex-1 sm:mt-12"><FlowArrow /></div>
-        <Node icon={<WarehouseIcon />} title="গুদাম" sub="MegaMultiShop (সাপ্লায়ার) প্যাকেজিং করে" />
+        <Node icon={<WarehouseIcon />} title="গুদাম" sub="সাপ্লায়ার প্যাকেজিং করে" />
       </div>
       <div className="mt-5 flex items-center gap-3 rounded-2xl border-2 border-dashed border-[#FF5722]/40 bg-white/80 px-4 py-3">
         <TruckIcon />
         <p className="text-[13px] leading-relaxed text-[#263238] sm:text-sm">
-          <span className="font-bold text-[#e64a19]">ডেলিভারি সরাসরি কাস্টমারের কাছে</span>{" "}
+          <span className="font-bold text-[#e64a19]">MegaMultiShop থেকে ডেলিভারি সরাসরি কাস্টমারের কাছে</span>{" "}
           — ক্যাশ অন ডেলিভারিতে টাকা উঠলে আপনার লাভ ওয়ালেটে জমা হয়।
         </p>
         <span className="ml-auto hidden shrink-0 text-2xl text-[#FF5722] sm:block" aria-hidden>↩</span>
