@@ -280,11 +280,11 @@ export default function Header() {
                 </div>
               )}
             </div>
-            {categories.slice(0, 6).map((cat) => (
+            {categories.slice(0, 6).map((cat, i) => (
               <Link
                 key={cat.id}
                 to={`/products?category=${cat.slug}`}
-                className="whitespace-nowrap px-2.5 py-0.5 text-sm text-muted-foreground transition-colors hover:text-primary"
+                className={`whitespace-nowrap px-2 py-0.5 text-sm text-muted-foreground transition-colors hover:text-primary xl:px-2.5 ${i >= 4 ? "hidden xl:block" : ""}`}
               >
                 {cat.name}
               </Link>

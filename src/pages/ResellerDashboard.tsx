@@ -500,7 +500,7 @@ export default function ResellerDashboard() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+              <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
                 <StatCard icon={TrendingUp} chip={CHIPS[0]} label="মোট বিক্রি (Total Sales)" value={fmtTk(totalSales)} sub="রেফারেল + নিজের অর্ডার" />
                 <StatCard icon={ShoppingCart} chip={CHIPS[1]} label="মোট অর্ডার (Orders)" value={fmtNum(orders.length)}
                   sub={`ডেলিভারি ${orderStatusCounts.delivered} • প্রক্রিয়াধীন ${orderStatusCounts.inProgress + orderStatusCounts.pending}`} />
@@ -510,7 +510,7 @@ export default function ResellerDashboard() {
                   sub={conversion !== null ? `ক্লিক → অর্ডার রূপান্তর ${conversion}%` : "লিংক শেয়ার করলে ক্লিক জমা হবে"} />
               </div>
 
-              <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+              <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
                 <StatCard icon={Wallet} chip={CHIPS[0]} label="লাভ + কমিশন আয়" value={fmtTk(money.earnedTotal)}
                   sub={`লাভ ${fmtTk(money.profitNet)} • কমিশন ${fmtTk(money.commissionLifetime)}`} />
                 <StatCard icon={Hourglass} chip={CHIPS[1]} label="অপেক্ষমাণ" value={fmtTk(money.pending)} />
@@ -521,7 +521,7 @@ export default function ResellerDashboard() {
 
               <SectionCard icon={CalendarDays} chip={CHIPS[1]} title={`এই মাসের হিসাব — ${monthly.label}`}
                 action={<button onClick={() => go("settings")} className="text-xs font-semibold text-orange-600 hover:underline">টার্গেট সেট করুন</button>}>
-                <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
                   {[
                     { l: "মাসিক বিক্রি", v: fmtTk(monthly.sales) },
                     { l: "মাসিক অর্ডার", v: fmtNum(monthly.orders) },
@@ -703,7 +703,7 @@ export default function ResellerDashboard() {
 
           {section === "orders" && (
             <>
-              <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+              <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
                 <StatCard icon={Hourglass} chip={CHIPS[1]} label="মুলতুবি (pending)" value={fmtNum(orderStatusCounts.pending)} />
                 <StatCard icon={Clock} chip={CHIPS[3]} label="প্রক্রিয়াধীন" value={fmtNum(orderStatusCounts.inProgress)} />
                 <StatCard icon={CheckCircle2} chip={CHIPS[2]} label="ডেলিভার হয়েছে" value={fmtNum(orderStatusCounts.delivered)} />

@@ -563,7 +563,7 @@ export default function Products() {
           <h2 className="mb-3 font-display text-base font-extrabold text-foreground sm:text-lg">
             সাব-ক্যাটাগরি বেছে নিন
           </h2>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-6">
             {activeGroup.subcategories.map((sub, i) => {
               const count = subCountFor(sub.slug, sub.productCount);
               const img = subImageFor(sub.slug);
@@ -755,7 +755,7 @@ export default function Products() {
           )}
 
           {(loading && visibleProducts.length === 0) || (isTyping && visibleProducts.length === 0) ? (
-            <div className={compact ? "grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6" : "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 gap-3"}>
+            <div className={compact ? "grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-5 xl:grid-cols-6" : "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3"}>
               {Array.from({ length: 8 }).map((_, i) => (
                 <ProductSkeleton key={i} />
               ))}

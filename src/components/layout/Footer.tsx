@@ -66,7 +66,7 @@ export default function Footer() {
       </div>
 
       <div className="container py-10">
-        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
           {/* Brand */}
           <div className="lg:col-span-2">
             <Link to="/" className="flex items-center gap-3" aria-label="Mega Multi Shop — হোম">
@@ -153,7 +153,7 @@ export default function Footer() {
               </li>
               <li className="flex items-start gap-2">
                 <Mail className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
-                <span>support@megamultishop.com</span>
+                <span className="min-w-0 break-all">support@megamultishop.com</span>
               </li>
               <li className="flex items-start gap-2">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />

@@ -30,9 +30,9 @@ export default function Cart() {
         Shopping Cart ({totalItems} items)
       </h1>
 
-      <div className="grid lg:grid-cols-3 gap-6">
+      <div className="grid md:grid-cols-3 gap-6">
         {/* Items */}
-        <div className="lg:col-span-2 space-y-3">
+        <div className="md:col-span-2 space-y-3">
           {items.map(({ product, quantity, selectedSize, selectedImage }) => (
             <div key={`${product.id}-${selectedSize || ''}-${selectedImage || ''}`} className="bg-card rounded-lg border border-border p-4 flex gap-4">
               <Link to={`/product/${product.slug}`} className="w-20 h-20 bg-muted rounded flex-shrink-0 overflow-hidden flex items-center justify-center text-xs text-muted-foreground text-center p-1">

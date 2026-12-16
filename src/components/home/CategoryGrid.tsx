@@ -113,7 +113,7 @@ export default function CategoryGrid() {
           for a seamless loop). Desktop: wrapped grid, single set. */}
       <div
         ref={stripRef}
-        className="-mx-4 flex gap-5 overflow-x-auto px-4 pb-2 scrollbar-hide sm:mx-0 sm:grid sm:grid-cols-5 sm:gap-x-4 sm:gap-y-8 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-7"
+        className="-mx-4 flex gap-5 overflow-x-auto px-4 pb-2 scrollbar-hide sm:mx-0 sm:grid sm:grid-cols-5 sm:gap-x-4 sm:gap-y-8 sm:overflow-visible sm:px-0 sm:pb-0 md:grid-cols-6 lg:grid-cols-7"
       >
         {[0, 1].map((pass) =>
           categories.map((cat, idx) => {
@@ -130,7 +130,7 @@ export default function CategoryGrid() {
                   pass === 1 ? "sm:hidden" : ""
                 }`}
               >
-              <span className="relative block h-[4.5rem] w-[4.5rem] overflow-hidden rounded-full bg-orange-50 ring-1 ring-orange-100 transition-all duration-300 group-hover:ring-2 group-hover:ring-primary/50 sm:h-24 sm:w-24 lg:h-28 lg:w-28">
+              <span className="relative block h-[4.5rem] w-[4.5rem] overflow-hidden rounded-full bg-orange-50 ring-1 ring-orange-100 transition-all duration-300 group-hover:ring-2 group-hover:ring-primary/50 sm:h-24 sm:w-24 md:h-[6.5rem] md:w-[6.5rem] lg:h-28 lg:w-28">
                 {img ? (
                   <img
                     src={thumbUrl(img, 200)}

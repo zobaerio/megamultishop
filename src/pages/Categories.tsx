@@ -70,7 +70,7 @@ function GroupSection({
         </Link>
       </div>
 
-      <div className="mt-3 grid grid-cols-4 gap-2 sm:mt-4 sm:grid-cols-6 sm:gap-3 lg:grid-cols-8">
+      <div className="mt-3 grid grid-cols-4 gap-2 sm:mt-4 sm:grid-cols-6 sm:gap-3 md:grid-cols-7 lg:grid-cols-8">
         {subs.map((sub) => {
           const count = countFor(sub.slug, sub.productCount);
           const img = imageFor(sub.slug);

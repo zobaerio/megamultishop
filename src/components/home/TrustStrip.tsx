@@ -12,7 +12,7 @@ const ITEMS = [
 export default function TrustStrip() {
   return (
     <section className="border-b border-orange-100 bg-[#fffaf3]">
-      <div className="container grid grid-cols-2 gap-x-4 gap-y-4 py-6 lg:grid-cols-4 lg:py-7">
+      <div className="container grid grid-cols-2 gap-x-4 gap-y-4 py-6 md:grid-cols-4 lg:py-7">
         {ITEMS.map((item) => (
           <div key={item.label} className="flex items-center justify-center gap-2.5 text-center lg:justify-start lg:text-left">
             <item.icon className="h-5 w-5 shrink-0 text-primary" strokeWidth={1.8} />
