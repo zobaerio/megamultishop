@@ -22,7 +22,8 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { useAuth } from "@/context/AuthContext";
-import { DROPSHIPPING_MODEL_URL, RESELLER_ICON_URL } from "@/lib/brandAssets";
+import { RESELLER_ICON_URL } from "@/lib/brandAssets";
+import { DropshippingDiagramWide } from "@/components/reseller/DropshippingDiagram";
 import CampaignBanner from "@/components/CampaignBanner";
 
 /**
@@ -214,38 +215,13 @@ export default function ResellerProgram() {
           কিভাবে কাজ করে?
         </h2>
         <p className="mx-auto mt-2 max-w-xl text-center text-sm text-muted-foreground">
-          ড্রপশিপিং মডেলে স্টক আপনার কাছে থাকে না — ছবির ১-২-৩ ধাপেই পুরো
-          ব্যবসাটা চলে।
+          ড্রপশিপিং মডেলে স্টক আপনার কাছে থাকে না — নিচের ছবিতেই পুরো
+          ব্যবসাটা বোঝা যাবে।
         </p>
-        <div className="mt-7 grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-          <figure className="mx-auto w-full max-w-sm overflow-hidden rounded-3xl border border-emerald-100 bg-[#e9f9f1] shadow-card lg:sticky lg:top-24 lg:max-w-none">
-            <img
-              src={DROPSHIPPING_MODEL_URL}
-              alt="ড্রপশিপিং মডেল: কাস্টমার অর্ডার করেন, আপনার শপ বিক্রি করে, গুদাম থেকে ডেলিভারি যায়"
-              width={640}
-              height={640}
-              loading="lazy"
-              decoding="async"
-              className="h-auto w-full object-contain"
-            />
-            <figcaption className="space-y-1.5 bg-white/80 px-5 py-4 text-sm leading-relaxed text-muted-foreground">
-              <p>
-                <span className="font-bold text-emerald-600">১.</span>{" "}
-                কাস্টমার আপনার শপ থেকে অর্ডার করেন।
-              </p>
-              <p>
-                <span className="font-bold text-emerald-600">২.</span>{" "}
-                আপনার শপে স্টক রাখতে হয় না — আপনি শুধু বিক্রি করেন, লাভটা
-                আপনার।
-              </p>
-              <p>
-                <span className="font-bold text-emerald-600">৩.</span>{" "}
-                প্যাকেজিং ও ডেলিভারি আমাদের গুদাম থেকে সরাসরি কাস্টমারের
-                কাছে যায়।
-              </p>
-            </figcaption>
-          </figure>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="mx-auto mt-7 max-w-4xl">
+          <DropshippingDiagramWide />
+        </div>
+        <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4">
           {steps.map((s) => (
             <div
               key={s.title}
@@ -262,7 +238,6 @@ export default function ResellerProgram() {
               </p>
             </div>
           ))}
-          </div>
         </div>
       </section>
 

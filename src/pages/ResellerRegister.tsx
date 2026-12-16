@@ -12,6 +12,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import BackButton from "@/components/ui/BackButton";
+import { DropshippingDiagramSquare } from "@/components/reseller/DropshippingDiagram";
 
 const benefits = [
   { icon: "💰", title: "জিরো ইনভেস্টমেন্ট", desc: "কোন পূঁজি লাগবে না, সম্পূর্ণ ফ্রি তে শুরু করুন" },
@@ -370,6 +371,9 @@ export default function ResellerRegister() {
         <h2 className="text-lg sm:text-2xl font-display font-bold text-foreground text-center mb-6">
           📋 কিভাবে কাজ করে?
         </h2>
+        <div className="mx-auto mb-6 max-w-md">
+          <DropshippingDiagramSquare />
+        </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 max-w-3xl mx-auto">
           {[
             { step: "১", text: "ফ্রি তে রেজিস্ট্রেশন করুন" },
