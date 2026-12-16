@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { useLocation, Link } from "react-router-dom";
-import { X, Send, Bot, Sparkles, FileDown, FileText, Share2, Copy, Link2, Mic, MicOff, Volume2, VolumeX, Square, ShoppingBag, ChevronDown, Minus, MoreVertical, Tag, Package, Gift, Headphones, LifeBuoy, LayoutGrid, Smile, Paperclip, User } from "lucide-react";
+import { X, Send, Bot, Sparkles, FileDown, FileText, Share2, Copy, Link2, Mic, MicOff, Volume2, VolumeX, Square, ShoppingBag, ChevronDown, MoreVertical, Tag, Package, Gift, Headphones, LifeBuoy, LayoutGrid, Smile, Paperclip, User } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -1319,7 +1319,6 @@ export default function ChatBot() {
                   </div>
                 )}
               </div>
-              <button onClick={handleToggleOpen} className="p-1.5 rounded-full hover:bg-white/15" aria-label="Minimize"><Minus size={18} /></button>
               <button onClick={handleToggleOpen} className="p-1.5 rounded-full hover:bg-white/15" aria-label="Close"><X size={18} /></button>
             </div>
           </div>
