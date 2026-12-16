@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { Suspense, useState } from "react";
+import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
 import { FileDown, FileText, Loader2, Link2 } from "lucide-react";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import ShareLinkDialog from "@/components/share/ShareLinkDialog";
+const ShareLinkDialog = lazy(() => import("@/components/share/ShareLinkDialog"));
 
 interface Stats {
   totalOrders: number;
@@ -268,14 +269,14 @@ export default function ExportReport({ stats, topProducts, salesDetails, rangeLa
         </button>
       </div>
       {shareBlob && (
-        <ShareLinkDialog
+        <Suspense fallback={null}><ShareLinkDialog
           open
           onClose={() => setShareBlob(null)}
           blob={shareBlob.blob}
           filename={shareBlob.filename}
           mimeType={shareBlob.mimeType}
           title="Reseller Performance Report"
-        />
+        /></Suspense>
       )}
     </div>
   );

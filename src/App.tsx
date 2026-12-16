@@ -59,7 +59,29 @@ const CancellationPolicy = lazy(() => import("./pages/CancellationPolicy"));
 const FAQ = lazy(() => import("./pages/FAQ"));
 const Disclaimer = lazy(() => import("./pages/Disclaimer"));
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { staleTime: 60 * 1000, refetchOnWindowFocus: false, retry: 1 } },
+});
+
+/** Prefetch the main navigation chunks once the browser is idle so
+ *  tapping প্রোডাক্ট / shop / account feels instant. */
+function IdleRoutePrefetch() {
+  useEffect(() => {
+    const prefetch = () => {
+      import("./pages/Products").catch(() => {});
+      import("./pages/Categories").catch(() => {});
+      import("./pages/ProductDetail").catch(() => {});
+      import("./pages/MyAccount").catch(() => {});
+    };
+    const ric = (window as any).requestIdleCallback as
+      | ((cb: () => void, opts?: { timeout: number }) => number)
+      | undefined;
+    if (ric) { const id = ric(prefetch, { timeout: 4000 }); return () => (window as any).cancelIdleCallback?.(id); }
+    const t = window.setTimeout(prefetch, 3000);
+    return () => window.clearTimeout(t);
+  }, []);
+  return null;
+}
 
 /** Chat widget (168 KB + jsPDF chain) loads after idle/first
  *  interaction so it never competes with first paint/LCP. */
@@ -73,7 +95,7 @@ function DeferredChatBot() {
     return () => { window.clearTimeout(t); window.removeEventListener("pointerdown", go); window.removeEventListener("keydown", go); };
   }, []);
   if (!ready) return null;
-  return (<DeferredChatBot />);
+  return (<Suspense fallback={null}><ChatBot /></Suspense>);
 }
 
 function PageLoader({ fullScreen = false }: { fullScreen?: boolean }) {
@@ -112,7 +134,8 @@ const App = () => (
             <InstallPrompt />
             <UpdateBanner />
             <OfflineIndicator />
-            <Suspense fallback={null}><ChatBot /></Suspense>
+            <DeferredChatBot />
+            <IdleRoutePrefetch />
             <Routes>
 
               <Route

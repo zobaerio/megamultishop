@@ -22,7 +22,7 @@ export function thumbUrl(url: string | null | undefined, width = 400, square = t
   }
   // Only proxy the hosts we know serve product/category photos.
   const host = parsed.hostname;
-  const isShopBase = host === "shopbasebd.com" || host.endsWith(".shopbasebd.com");
+  const isShopBase = host === "shopbasebd.com" || host.endsWith(".shopbasebd.com") || host === "api.dropifyresellerbd.com";
   const isSupabaseStorage = host.endsWith(".supabase.co") && parsed.pathname.includes("/storage/v1/object/public/");
   if (!isShopBase && !isSupabaseStorage) return url;
   const target = `ssl:${host}${parsed.pathname}${parsed.search}`;

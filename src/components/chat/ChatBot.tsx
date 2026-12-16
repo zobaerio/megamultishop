@@ -28,7 +28,9 @@ import {
   hasOrderIntent,
   type VoiceProduct,
 } from "./voiceOrder";
-import ShareLinkDialog from "@/components/share/ShareLinkDialog";
+import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
+import { Suspense } from "react";
+const ShareLinkDialog = lazy(() => import("@/components/share/ShareLinkDialog"));
 import { toast } from "sonner";
 
 type Msg = { role: "user" | "assistant"; content: string };
@@ -1682,14 +1684,14 @@ export default function ChatBot() {
         </div>
       )}
       {shareBlob && (
-        <ShareLinkDialog
+        <Suspense fallback={null}><ShareLinkDialog
           open
           onClose={() => setShareBlob(null)}
           blob={shareBlob.blob}
           filename={shareBlob.filename}
           mimeType={shareBlob.mimeType}
           title={shareBlob.title}
-        />
+        /></Suspense>
       )}
     </>
   );

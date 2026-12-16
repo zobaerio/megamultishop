@@ -17,11 +17,11 @@
  *
  * Bump SW_VERSION when this file changes so old caches are dropped.
  */
-const SW_VERSION = "mms-sw-v55";
+const SW_VERSION = "mms-sw-v56";
 const STATIC_CACHE = `${SW_VERSION}-static`;
 const PAGE_CACHE = `${SW_VERSION}-pages`;
 const IMAGE_CACHE = `${SW_VERSION}-images`;
-const IMAGE_CACHE_LIMIT = 80;
+const IMAGE_CACHE_LIMIT = 240;
 
 const PRECACHE_URLS = [
   "/",
@@ -82,6 +82,23 @@ self.addEventListener("fetch", (event) => {
     url.pathname.startsWith("/functions/v1/") ||
     url.pathname.startsWith("/storage/v1/")
   ) {
+    return;
+  }
+
+  // Web fonts: cache-first (Google Fonts files are immutable).
+  if (request.destination === "font" || url.hostname === "fonts.gstatic.com") {
+    event.respondWith(
+      (async () => {
+        const cache = await caches.open(STATIC_CACHE);
+        const cached = await cache.match(request);
+        if (cached) return cached;
+        const response = await fetch(request);
+        if (response && (response.ok || response.type === "opaque")) {
+          cache.put(request, response.clone()).catch(() => {});
+        }
+        return response;
+      })()
+    );
     return;
   }
 

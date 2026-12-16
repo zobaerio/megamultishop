@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { useHomepageData } from "@/hooks/useProducts";
 import { PRODUCT_COUNT_LABEL } from "@/lib/siteStats";
+import { thumbUrl } from "@/lib/imageThumb";
 
 /**
  * Premium airy hero (2026-12-12 redesign): one message, one pill CTA,
@@ -96,7 +97,7 @@ export default function HeroBanner() {
               <div className="relative h-52 w-[58%] overflow-hidden rounded-b-[1.75rem] rounded-t-[9rem] bg-orange-100 shadow-[0_24px_48px_-16px_hsl(20_20%_10%/0.25)] sm:h-[17rem] lg:h-[26rem]">
                 {photos[0] ? (
                   <img
-                    src={photos[0]}
+                    src={thumbUrl(photos[0], 640, false)}
                     alt="Mega Multi Shop কালেকশন"
                     loading="eager"
                     fetchPriority="high"
@@ -113,9 +114,9 @@ export default function HeroBanner() {
                 <div className="relative h-28 overflow-hidden rounded-[1.75rem] bg-rose-100 shadow-[0_18px_36px_-14px_hsl(20_20%_10%/0.25)] sm:h-36 lg:h-52">
                   {photos[1] ? (
                     <img
-                      src={photos[1]}
+                      src={thumbUrl(photos[1], 400, false)}
                       alt=""
-                      loading="eager"
+                      loading="lazy"
                       decoding="async"
                       onError={() => markFailed(photos[1])}
                       className="h-full w-full object-cover"
@@ -127,9 +128,9 @@ export default function HeroBanner() {
                 <div className="relative h-20 overflow-hidden rounded-[1.75rem] bg-amber-100 shadow-[0_18px_36px_-14px_hsl(20_20%_10%/0.25)] sm:h-28 lg:h-40">
                   {photos[2] ? (
                     <img
-                      src={photos[2]}
+                      src={thumbUrl(photos[2], 400, false)}
                       alt=""
-                      loading="eager"
+                      loading="lazy"
                       decoding="async"
                       onError={() => markFailed(photos[2])}
                       className="h-full w-full object-cover"

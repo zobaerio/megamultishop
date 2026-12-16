@@ -5,7 +5,7 @@ const BASE =
 
 export const LOGO_HEADER_URL = `${BASE}/logo/logo-header.png`;
 /** Wide horizontal wordmark (owner-supplied 2026-12-15) — header/footer/splash. */
-export const LOGO_WIDE_URL = `${BASE}/logo/logo-wide.webp`;
+export const LOGO_WIDE_URL = `https://images.weserv.nl/?url=${encodeURIComponent(`ssl:qjcixsiuhxtagrccwjkg.supabase.co/storage/v1/object/public/site-assets/logo/logo-wide.webp`)}&w=520&output=webp&q=82`;
 export const LOGO_192_URL = `${BASE}/logo/logo-192.png`;
 export const LOGO_512_URL = `${BASE}/logo/logo-512.png`;
-export const RESELLER_ICON_URL = `${BASE}/reseller/reseller-icon.webp`;
+export const RESELLER_ICON_URL = `https://images.weserv.nl/?url=${encodeURIComponent(`ssl:qjcixsiuhxtagrccwjkg.supabase.co/storage/v1/object/public/site-assets/reseller/reseller-icon.webp`)}&w=192&output=webp&q=80`;
