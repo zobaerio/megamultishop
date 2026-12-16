@@ -179,8 +179,8 @@ export default function Header() {
             <img
               src={LOGO_WIDE_URL}
               alt="MegaMultiShop"
-              width={610}
-              height={144}
+              width={1240}
+              height={232}
               fetchPriority="high"
               className="h-[30px] w-auto object-contain sm:h-9 lg:h-[42px]"
             />

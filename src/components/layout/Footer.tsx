@@ -74,8 +74,8 @@ export default function Footer() {
                 <img
                   src={LOGO_WIDE_URL}
                   alt="MegaMultiShop"
-                  width={610}
-                  height={144}
+                  width={1240}
+                  height={232}
                   loading="lazy"
                   className="h-10 w-auto object-contain"
                 />
