@@ -1298,12 +1298,12 @@ export default function ChatBot() {
           {/* Header */}
           <div className="relative bg-gradient-to-r from-[#ff7a18] via-[#ff5722] to-[#f43f1e] text-white px-4 pt-3 pb-5 rounded-b-[26px] shadow-md">
             <div className="flex items-center gap-1.5">
-              <div className="w-10 h-10 rounded-xl bg-white/15 ring-1 ring-white/40 flex items-center justify-center shrink-0"><span className="relative"><ShoppingBag size={24} /><span className="absolute inset-0 flex items-center justify-center text-[11px] font-black pt-1">M</span></span></div>
+              <div className="w-9 h-9 rounded-xl bg-white/15 ring-1 ring-white/40 flex items-center justify-center shrink-0"><span className="relative"><ShoppingBag size={24} /><span className="absolute inset-0 flex items-center justify-center text-[11px] font-black pt-1">M</span></span></div>
               <div className="flex-1 min-w-0">
-                <p className="font-extrabold text-[15px] leading-tight whitespace-nowrap">MegaMultiShop</p>
+                <p className="font-extrabold text-[14px] leading-tight whitespace-nowrap">MegaMultiShop</p>
                 <p className="text-[10px] opacity-90 leading-tight whitespace-nowrap">{resellerMode ? `${profile?.full_name || "Reseller"} • রিসেলার সহকারী` : "Shop Smart, Live Better"}</p>
               </div>
-              <span className="flex items-center gap-1.5 text-xs font-semibold"><span className="w-2.5 h-2.5 rounded-full bg-green-400 ring-2 ring-white/50 animate-pulse" />Online</span>
+              <span className="flex items-center gap-1 text-[11px] font-semibold shrink-0"><span className="w-2.5 h-2.5 rounded-full bg-green-400 ring-2 ring-white/50 animate-pulse" />Online</span>
               <div className="relative">
                 <button onClick={() => setMenuOpen(!menuOpen)} className="p-1.5 rounded-full hover:bg-white/15" aria-label="Menu"><MoreVertical size={18} /></button>
                 {menuOpen && (
