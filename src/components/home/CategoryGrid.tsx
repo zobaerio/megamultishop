@@ -133,7 +133,7 @@ export default function CategoryGrid() {
               <span className="relative block h-[4.5rem] w-[4.5rem] overflow-hidden rounded-full bg-orange-50 ring-1 ring-orange-100 transition-all duration-300 group-hover:ring-2 group-hover:ring-primary/50 sm:h-24 sm:w-24 lg:h-28 lg:w-28">
                 {img ? (
                   <img
-                    src={thumbUrl(img, 300)}
+                    src={thumbUrl(img, 200)}
                     alt={cat.name}
                     loading="lazy"
                     decoding="async"

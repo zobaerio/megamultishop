@@ -87,7 +87,7 @@ function GroupSection({
               <span className="relative block aspect-square w-full overflow-hidden bg-white">
                 {img ? (
                   <img
-                    src={thumbUrl(img, 300)}
+                    src={thumbUrl(img, 240)}
                     alt={sub.name}
                     loading="lazy"
                     decoding="async"

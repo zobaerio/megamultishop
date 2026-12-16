@@ -100,7 +100,7 @@ export default function ProductCard({ product, isWishlisted, onToggleWishlist, c
               ref={(el) => {
                 if (el?.complete && el.naturalWidth > 0) setImgLoaded(true);
               }}
-              src={useOriginal ? cardImage : thumbUrl(cardImage, 400)}
+              src={useOriginal ? cardImage : thumbUrl(cardImage, 340)}
               alt={product.name}
               loading="lazy"
               decoding="async"

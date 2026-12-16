@@ -27,5 +27,5 @@ export function thumbUrl(url: string | null | undefined, width = 400, square = t
   if (!isShopBase && !isSupabaseStorage) return url;
   const target = `ssl:${host}${parsed.pathname}${parsed.search}`;
   const dims = square ? `&w=${width}&h=${width}&fit=cover` : `&w=${width}`;
-  return `https://images.weserv.nl/?url=${encodeURIComponent(target)}${dims}&output=webp&q=75`;
+  return `https://images.weserv.nl/?url=${encodeURIComponent(target)}${dims}&output=webp&q=70`;
 }
