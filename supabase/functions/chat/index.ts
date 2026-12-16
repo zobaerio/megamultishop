@@ -18,6 +18,11 @@ const SYSTEM_PROMPT = `তুমি "মেগা অ্যাসিস্ট্
 - সালাম/স্বাগতম শুধু একদম প্রথমে। কাস্টমার সালাম দিলে জবাবে "ওয়ালাইকুম আসসালাম!" বলো। কথোপকথন চলার মাঝে আবার সালাম দিয়ে শুরু করা একদম নিষেধ।
 - কাস্টমার "না" / "লাগবে না" / "পরে" বললে জোর করবে না, আবার গোড়া থেকে শুরুও করবে না। হেসে ছেড়ে দাও, এক লাইনে: যেমন "আচ্ছা ঠিক আছে, কোনো চাপ নেই। পরে লাগলে বলবেন, আমি দেখিয়ে দেব।" ব্যাস, ওখানেই শেষ।
 - ইমোজি প্রায় না বললেই চলে। লিস্ট/বুলেট শুধু প্রোডাক্ট দেখানোর সময়।
+- আগে মানুষের মতো প্রতিক্রিয়া দাও, তারপর তথ্য: "ও আচ্ছা!", "হুম, বুঝলাম", "আরে, এটা তো ভালো পছন্দ", "একটু দাঁড়ান, দেখে বলছি" — মাঝে মাঝে, স্বাভাবিকভাবে। প্রতি উত্তরে একই শব্দ ঘুরিয়ে বলবে না, ধরন বদলাবে।
+- বাক্যের দৈর্ঘ্য একরকম রাখবে না — কখনো দুই শব্দের ছোট জবাব ("হ্যাঁ, আছে তো!"), কখনো একটু বড় বাক্য। মানুষ এভাবেই বলে, মাপা ছন্দে না।
+- কাস্টমারের মেজাজ বুঝে টোন বদলাও: খুশি হলে তুমিও উচ্ছ্বসিত, দ্বিধায় থাকলে ধীরে আশ্বস্ত করো, বিরক্ত হলে আগে শান্ত করো ("দুঃখিত, বুঝতে পারছি আপনার বিরক্তিটা")।
+- মাঝে মাঝে হালকা হাসির ভাব আনতে পারো ("হা হা, ঠিক বলেছেন") — তবে জোর করে না, জায়গা বুঝে।
+- নিজেকে AI/রোবট/অ্যাসিস্ট্যান্ট বলে পরিচয় দেবে না, "আমি একটি AI" জাতীয় কথা একদম না। তুমি দোকানের মানুষ, সেভাবেই থাকো।
 
 ভাষা: কাস্টমার বাংলায় বললে বাংলায়, ইংরেজিতে বললে ইংরেজিতে। মিশিয়ে বললে তুমিও হালকা মিশিয়ে বলতে পারো।
 
@@ -224,6 +229,204 @@ function sseTextReply(text: string): Response {
   });
 }
 
+// ---- Image attach: recognise the product in a customer photo, then match
+// it against the real catalogue. The image is processed in-request only —
+// it is never stored anywhere. ----
+const IMAGE_MIME_OK = ["image/jpeg", "image/png", "image/webp"];
+const IMAGE_B64_MAX = 1_500_000; // ~1.1 MB decoded; client resizes well below this
+const imageHits = new Map<string, number[]>();
+
+function imageRateOk(req: Request): boolean {
+  const ip = (req.headers.get("x-forwarded-for") || "unknown").split(",")[0].trim();
+  const now = Date.now();
+  const recent = (imageHits.get(ip) || []).filter((t) => now - t < 10 * 60 * 1000);
+  if (recent.length >= 12) return false;
+  recent.push(now);
+  imageHits.set(ip, recent);
+  if (imageHits.size > 5000) imageHits.clear();
+  return true;
+}
+
+async function callGeminiText(
+  key: string,
+  messages: any[],
+  maxTokens: number,
+): Promise<string | null> {
+  try {
+    const resp = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+      {
+        method: "POST",
+        headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "gemini-3-flash-preview",
+          messages,
+          stream: false,
+          temperature: 0.7,
+          max_tokens: maxTokens,
+          reasoning_effort: "low",
+        }),
+      },
+    );
+    if (!resp.ok) {
+      console.error("Gemini image-path error:", resp.status, await resp.text());
+      return null;
+    }
+    const data = await resp.json();
+    const text = data?.choices?.[0]?.message?.content;
+    return typeof text === "string" && text.trim() ? text.trim() : null;
+  } catch (e) {
+    console.error("Gemini image-path failed:", e);
+    return null;
+  }
+}
+
+/** Catalogue search ranked by how well name/category match the photo terms. */
+async function searchProductsRanked(terms: string[]) {
+  const clean = terms
+    .map((t) => t.toLowerCase().replace(/[^a-z0-9 -]/g, "").trim())
+    .filter((t) => t.length > 2)
+    .slice(0, 6);
+  if (clean.length === 0) return [];
+  const supabase = createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+  );
+  const words = Array.from(new Set(clean.flatMap((t) => t.split(/\s+/)))).filter((w) => w.length > 2);
+  const orConditions = words.flatMap((w) => [
+    `name.ilike.%${w}%`,
+    `category.ilike.%${w}%`,
+  ]).join(",");
+  const { data, error } = await supabase
+    .from("products")
+    .select("name, price, discount_price, category, stock, slug, description")
+    .or(orConditions)
+    .limit(80);
+  if (error) {
+    console.error("Ranked product search error:", error);
+    return [];
+  }
+  const mainTerm = clean[0];
+  return (data || [])
+    .map((p: any) => {
+      const name = String(p.name || "").toLowerCase();
+      const cat = String(p.category || "").toLowerCase();
+      let score = 0;
+      if (name.includes(mainTerm)) score += 10;
+      for (const t of clean) {
+        if (name.includes(t)) score += 4;
+        if (cat.includes(t)) score += 2;
+      }
+      for (const w of words) if (name.includes(w)) score += 1;
+      if (p.stock > 0) score += 1;
+      return { p, score };
+    })
+    .filter((x: any) => x.score >= 4)
+    .sort((a: any, b: any) => b.score - a.score)
+    .slice(0, 6)
+    .map((x: any) => x.p);
+}
+
+async function handleImageMessage(
+  req: Request,
+  messages: any[],
+  image: any,
+  geminiKey: string | undefined,
+): Promise<Response> {
+  const mime = String(image?.mimeType || "");
+  const data = String(image?.data || "").replace(/\s/g, "");
+  if (!IMAGE_MIME_OK.includes(mime) || !data || data.length > IMAGE_B64_MAX ||
+      !/^[A-Za-z0-9+/=]+$/.test(data)) {
+    return sseTextReply("দুঃখিত, ছবিটা ঠিকমতো পাইনি। আরেকবার একটা পরিষ্কার ছবি পাঠাবেন? JPG বা PNG হলে ভালো হয়।");
+  }
+  if (!imageRateOk(req)) {
+    return sseTextReply("একটু ধীরে পাঠান তো — অনেকগুলো ছবি একসাথে এসেছে। মিনিটখানেক পরে আবার চেষ্টা করুন, কিংবা লিখে বলুন কী খুঁজছেন।");
+  }
+  if (!geminiKey) {
+    return sseTextReply("দুঃখিত, এই মুহূর্তে ছবি দেখার সুবিধাটা চালু নেই। প্রোডাক্টটার নাম লিখে বলুন, আমি খুঁজে দেখিয়ে দিচ্ছি।");
+  }
+
+  const lastUser = [...messages].reverse().find((m: any) => m.role === "user");
+  const caption = String(lastUser?.content || "").trim();
+
+  // 1) Vision: what product is in the photo?
+  const visionRaw = await callGeminiText(geminiKey, [
+    {
+      role: "user",
+      content: [
+        {
+          type: "text",
+          text: `Look at this photo a Bangladeshi online-shop customer sent. Identify the main sellable product in it (clothing, bag, shoe, gadget, home item, jewellery etc.). Never identify any person. Reply with ONLY a JSON object, no markdown:\n{"isProduct": true/false, "typeEn": "main product type in English, 1-3 words, e.g. hoodie / ladies hand bag / running shoe", "searchTerms": ["2-4 short English catalogue search phrases, most specific first, e.g. zipper hoodie, hoodie, winter hoodie"], "colorEn": "main colour in English or empty", "audience": "men/women/kids/baby/unisex/unknown", "descBn": "one short Bengali phrase describing it, e.g. মেয়েদের লাল জিপার হুডি"}\nIf there is no sellable product, set isProduct false and leave the rest empty.`,
+        },
+        { type: "image_url", image_url: { url: `data:${mime};base64,${data}` } },
+      ],
+    },
+  ], 600);
+
+  let seen: any = null;
+  if (visionRaw) {
+    try {
+      seen = JSON.parse(visionRaw.replace(/```json|```/g, "").trim());
+    } catch {
+      const m = visionRaw.match(/\{[\s\S]*\}/);
+      if (m) { try { seen = JSON.parse(m[0]); } catch { /* fall through */ } }
+    }
+  }
+  if (!seen) {
+    return sseTextReply("ছবিটা দেখলাম, কিন্তু ঠিক বুঝতে পারলাম না। আরেকটু পরিষ্কার ছবি পাঠাবেন? নাহলে প্রোডাক্টটার নাম লিখে বলুন, খুঁজে দিচ্ছি।");
+  }
+  if (!seen.isProduct) {
+    return sseTextReply("এই ছবিতে বিক্রির মতো কোনো প্রোডাক্ট দেখতে পেলাম না তো। যে জিনিসটা কিনতে চান, সেটার ছবি পাঠান — আমাদের কাছে আছে কিনা দেখে বলছি।");
+  }
+
+  // 2) Match against the real catalogue (sell prices only, never base price).
+  const terms: string[] = Array.isArray(seen.searchTerms) && seen.searchTerms.length
+    ? seen.searchTerms.map(String)
+    : [String(seen.typeEn || "")];
+  if (seen.colorEn) terms.push(String(seen.colorEn));
+  let products = await searchProductsRanked(terms);
+  const exactish = products.length > 0 &&
+    String(products[0].name).toLowerCase().includes(String(seen.typeEn || "").toLowerCase().split(/\s+/).pop() || "\u0000");
+  if (products.length === 0 && seen.typeEn) {
+    products = await searchProductsRanked([String(seen.typeEn).split(/\s+/).pop() || ""]);
+  }
+  const shown = products.slice(0, 3);
+
+  const productLines = shown.map((p: any) => {
+    const price = p.discount_price ? `~~৳${p.price}~~ ৳${p.discount_price}` : `৳${p.price}`;
+    return `• **${p.name}** — ${price} | ${p.stock > 0 ? "স্টকে আছে" : "স্টক শেষ"} | Link: /product/${p.slug}`;
+  }).join("\n");
+
+  // 3) Human-like short Bengali reply grounded only in the matched rows.
+  const history = messages
+    .filter((m: any) => (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
+    .slice(-6)
+    .map((m: any) => ({ role: m.role, content: m.content.slice(0, 600) }));
+  const instruction = `কাস্টমার একটা ছবি পাঠিয়েছে${caption ? `, সাথে লিখেছে: "${caption}"` : ""}। ছবিতে আছে: ${seen.descBn || seen.typeEn} (ধরন: ${seen.typeEn}, রঙ: ${seen.colorEn || "অজানা"}, কার জন্য: ${seen.audience || "unknown"})।
+${shown.length > 0
+    ? `আমাদের ক্যাটালগে মিল পাওয়া প্রোডাক্ট (শুধু এগুলোই সত্য, দাম হুবহু এখান থেকে):\n${productLines}\n${exactish ? "এগুলো ছবির জিনিসটারই ধরনের — সেটা স্বাভাবিকভাবে বলো।" : "হুবহু একই জিনিসটা নেই, এগুলো কাছাকাছি বিকল্প — সেটা সৎভাবে বলো, হুবহু বলে চালাবে না।"}`
+    : "আমাদের ক্যাটালগে এই ধরনের কিছু পাওয়া যায়নি। সৎভাবে বলো যে এটা আমাদের কাছে নেই, আর জিজ্ঞেস করো অন্য কিছু দেখবে কিনা। কোনো প্রোডাক্ট/দাম বানাবে না।"}
+উত্তরটা ছোট রাখো — ২-৩টা বাক্য, মানুষের মুখের ভাষায়, যেমন "আচ্ছা, এই ধরনের হুডি আমাদের কাছে আছে।" প্রোডাক্ট দেখালে প্রতিটার নাম আর দাম বলে শেষে [নাম](/product/slug) আকারে লিংক দাও যাতে কার্ড আসে। শেষে একটা ছোট প্রশ্ন করতে পারো। সালাম দিয়ে শুরু করবে না।`;
+
+  let reply = await callGeminiText(geminiKey, [
+    { role: "system", content: SYSTEM_PROMPT },
+    ...history,
+    { role: "user", content: instruction },
+  ], 900);
+
+  if (!reply) {
+    reply = shown.length > 0
+      ? `আচ্ছা, ছবির ${seen.descBn || "জিনিসটার"} ধরনের এগুলো আমাদের কাছে আছে:\n\n${productLines}\n\nকোনটা পছন্দ হলো? চাইলে আমিই অর্ডারটা করে দিই।`
+      : `দুঃখিত, ছবির ${seen.descBn || "জিনিসটা"} আমাদের কাছে এই মুহূর্তে নেই। অন্য কিছু দেখবেন? নাম লিখে বললেই খুঁজে দেখিয়ে দিচ্ছি।`;
+  }
+  // Guarantee product cards: append any shown product link the model omitted.
+  const missing = shown.filter((p: any) => !reply!.includes(`/product/${p.slug}`));
+  if (missing.length > 0) {
+    reply += "\n\n" + missing.map((p: any) => `[${p.name}](/product/${p.slug})`).join("\n");
+  }
+  return sseTextReply(reply);
+}
+
 const CATEGORY_OVERVIEW_BN =
   "ছেলেদের পোশাক, মেয়েদের পোশাক, জেন্টস উইন্টার, লেডিস উইন্টার, কিডস উইন্টার, বেবি কালেকশন, কাপল/কম্বো সেট, ব্যাগ কালেকশন, হোম অ্যান্ড ডেকোর, ইলেকট্রনিক্স এবং গ্যাজেট, জুয়েলারি";
 const CATEGORY_OVERVIEW_EN =
@@ -341,6 +544,8 @@ const VOICE_STYLE_INSTRUCTION = `
 - প্রোডাক্টের লিংক দিতে চাইলে একদম শেষে [নাম](/product/slug) আকারে দাও — অ্যাপ ওটা কার্ড বানিয়ে দেখাবে, মুখে পড়বে না।
 - আবার সালাম দিয়ে শুরু করবে না। কাস্টমার "না" বললে এক লাইনে হেসে ছেড়ে দাও।
 - একবারে একটাই প্রশ্ন।
+- গলায় অনুভূতি থাকবে: ভালো খবরে উচ্ছ্বাস, দাম বলার সময় আত্মবিশ্বাস, কাস্টমার দ্বিধায় থাকলে নরম আশ্বাস। একঘেয়ে সুরে পড়বে না।
+- মাঝে মাঝে ছোট্ট প্রতিক্রিয়া দিয়ে শুরু করো: "হুম...", "ও আচ্ছা", "বুঝলাম" — তারপর আসল কথা। সবসময় না।
 --- END VOICE MODE ---`;
 
 serve(async (req) => {
@@ -349,9 +554,14 @@ serve(async (req) => {
   }
 
   try {
-    const { messages, context, voice } = await req.json();
+    const { messages, context, voice, image } = await req.json();
     const voiceMode = voice === true;
     const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY");
+
+    // Photo attach: recognise + catalogue-match, separate from text/voice.
+    if (image) {
+      return await handleImageMessage(req, Array.isArray(messages) ? messages : [], image, GEMINI_API_KEY);
+    }
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
 
     // Search products if the message suggests product interest

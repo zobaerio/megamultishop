@@ -33,7 +33,57 @@ import { Suspense } from "react";
 const ShareLinkDialog = lazy(() => import("@/components/share/ShareLinkDialog"));
 import { toast } from "sonner";
 
-type Msg = { role: "user" | "assistant"; content: string; ts?: number };
+type Msg = { role: "user" | "assistant"; content: string; ts?: number; image?: string };
+
+/**
+ * Prepare an attached photo for the chat function: shrink to max 1024px and
+ * re-encode as JPEG so the base64 payload stays well under ~1 MB. Returns
+ * the data URL (for the in-chat preview) plus raw base64 + mime to send.
+ * The photo is never uploaded to storage — it rides inside the chat request.
+ */
+async function prepareChatImage(file: File): Promise<{ preview: string; data: string; mimeType: string }> {
+  let bitmap: ImageBitmap | null = null;
+  let imgEl: HTMLImageElement | null = null;
+  let objectUrl = "";
+  try {
+    bitmap = await createImageBitmap(file);
+  } catch {
+    objectUrl = URL.createObjectURL(file);
+    imgEl = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const im = new Image();
+      im.onload = () => resolve(im);
+      im.onerror = () => reject(new Error("decode"));
+      im.src = objectUrl;
+    });
+  }
+  const src: CanvasImageSource = (bitmap || imgEl) as CanvasImageSource;
+  let w = bitmap ? bitmap.width : (imgEl as HTMLImageElement).naturalWidth;
+  let h = bitmap ? bitmap.height : (imgEl as HTMLImageElement).naturalHeight;
+  if (!w || !h) throw new Error("decode");
+  const scale = Math.min(1, 1024 / Math.max(w, h));
+  w = Math.max(1, Math.round(w * scale));
+  h = Math.max(1, Math.round(h * scale));
+  let quality = 0.82;
+  let dataUrl = "";
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("canvas");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(src, 0, 0, w, h);
+    dataUrl = canvas.toDataURL("image/jpeg", quality);
+    if (dataUrl.length < 900_000) break;
+    quality = Math.max(0.5, quality - 0.12);
+    w = Math.round(w * 0.8);
+    h = Math.round(h * 0.8);
+  }
+  bitmap?.close?.();
+  if (objectUrl) URL.revokeObjectURL(objectUrl);
+  return { preview: dataUrl, data: dataUrl.split(",")[1] || "", mimeType: "image/jpeg" };
+}
 
 const fmtTime = (ts?: number) => ts ? new Date(ts).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : "";
 
@@ -145,6 +195,9 @@ const RESELLER_PROMPTS = [
 export default function ChatBot() {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([]);
+  // Bumped on every chat/call close: in-flight replies from a closed
+  // session are discarded, so reopening always starts completely fresh.
+  const sessionGenRef = useRef(0);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -212,7 +265,7 @@ export default function ChatBot() {
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
-  }, [messages]);
+  }, [messages, cardProducts]);
 
   // Allow other pages to open the chatbot with an optional prefilled prompt
   useEffect(() => {
@@ -238,7 +291,8 @@ export default function ChatBot() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [messages]);
 
-  const streamChat = async (allMessages: Msg[]) => {
+  const streamChat = async (allMessages: Msg[], image?: { data: string; mimeType: string }) => {
+    const gen = sessionGenRef.current;
     const token = session?.access_token || import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
     const resp = await fetch(CHAT_URL, {
       method: "POST",
@@ -248,7 +302,10 @@ export default function ChatBot() {
         apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
       },
       body: JSON.stringify({
-        messages: allMessages,
+        // Preview data URLs stay in the UI; only text history goes out,
+        // plus the one attached photo (base64) for this request.
+        messages: allMessages.map(({ role, content }) => ({ role, content })),
+        image: image || undefined,
         context: resellerMode ? "reseller" : undefined,
         // Voice mode asks the chat function for short, spoken-style replies.
         voice: vmActiveRef.current ? true : undefined,
@@ -266,6 +323,7 @@ export default function ChatBot() {
     let assistantText = "";
 
     const updateAssistant = (text: string) => {
+      if (gen !== sessionGenRef.current) return; // session closed mid-reply
       setMessages((prev) => {
         const last = prev[prev.length - 1];
         if (last?.role === "assistant") {
@@ -311,10 +369,11 @@ export default function ChatBot() {
     setMessages(updated);
     setInput("");
     setIsLoading(true);
+    const gen = sessionGenRef.current;
     try {
       await streamChat(updated);
     } catch (e: any) {
-      setMessages((prev) => [
+      if (gen === sessionGenRef.current) setMessages((prev) => [
         ...prev,
         { role: "assistant", content: `⚠️ ${e.message || "Something went wrong. Please try again."}`, ts: Date.now() },
       ]);
@@ -322,7 +381,80 @@ export default function ChatBot() {
     setIsLoading(false);
   };
 
-  const clearChat = () => setMessages([]);
+  /** Attach button: validate, shrink, preview in chat, send for recognition. */
+  const sendImage = async (file: File) => {
+    if (isLoading) return;
+    if (!file.type.startsWith("image/")) {
+      toast.error("এটা তো ছবি মনে হচ্ছে না। প্রোডাক্টের একটা ছবি (JPG/PNG) পাঠান।");
+      return;
+    }
+    if (file.size > 15 * 1024 * 1024) {
+      toast.error("ছবিটা অনেক বড়। ১৫ MB-এর নিচের ছবি পাঠান, তাহলেই হবে।");
+      return;
+    }
+    let prepared: { preview: string; data: string; mimeType: string };
+    try {
+      prepared = await prepareChatImage(file);
+    } catch {
+      toast.error("ছবিটা খুলতে পারলাম না। অন্য একটা ছবি পাঠাবেন?");
+      return;
+    }
+    stopAllSpeech();
+    const caption = input.trim() || "এই প্রোডাক্টটা কি আপনাদের কাছে আছে?";
+    const userMsg: Msg = { role: "user", content: caption, ts: Date.now(), image: prepared.preview };
+    const updated = [...messages, userMsg];
+    setMessages(updated);
+    setInput("");
+    setIsLoading(true);
+    const gen = sessionGenRef.current;
+    try {
+      await streamChat(updated, { data: prepared.data, mimeType: prepared.mimeType });
+    } catch (e: any) {
+      if (gen === sessionGenRef.current) setMessages((prev) => [
+        ...prev,
+        { role: "assistant", content: "দুঃখিত, ছবিটা পাঠাতে গিয়ে সমস্যা হলো। আরেকবার চেষ্টা করবেন?", ts: Date.now() },
+      ]);
+    }
+    setIsLoading(false);
+  };
+
+  /**
+   * Owner rule: closing the chat or ending the call deletes the whole
+   * conversation. Reopening (or reloading) always starts fresh — no
+   * history is kept in state or localStorage between sessions.
+   */
+  const resetSession = () => {
+    sessionGenRef.current++;
+    setMessages([]);
+    setInput("");
+    setIsLoading(false);
+    setMenuOpen(false);
+    setEmojiOpen(false);
+    setCardProducts({});
+    setShareBlob(null);
+    setVmPrompt("");
+    setVmHeard("");
+    setVmTyped("");
+    setVmHint(null);
+    setOrderCard(null);
+    setOrderActive(false);
+    setOrderStepUi(null);
+    draftRef.current = freshDraft();
+    stepRef.current = null;
+    candidatesRef.current = [];
+    attemptsRef.current = {};
+    afterFixRef.current = false;
+    awaitingReplyRef.current = false;
+    finalBufferRef.current = "";
+    try {
+      // Defensive: drop any legacy chat-history keys (voice pref stays).
+      Object.keys(localStorage)
+        .filter((k) => /chat|assistant/i.test(k) && k !== "mms_assistant_voice")
+        .forEach((k) => localStorage.removeItem(k));
+    } catch { /* private mode */ }
+  };
+
+  const clearChat = () => resetSession();
 
   // ---- Voice output: neural TTS (Gemini) first, device voice as fallback ----
   /** Cancel ALL speech: pending TTS fetches, playing audio, device voice. */
@@ -732,6 +864,7 @@ export default function ChatBot() {
     stopMicStream();
     mutedRef.current = false; setMuted(false); setCallSec(0);
     stopAllSpeech();
+    resetSession();
     if (sayBye) speakNeural("ঠিক আছে, ধন্যবাদ!");
   };
 
@@ -1298,6 +1431,7 @@ export default function ChatBot() {
       stopListening();
       if (voiceMode) exitVoiceMode(false);
       stopAllSpeech();
+      resetSession(); // close = delete conversation; reopen starts fresh
     }
     setOpen(!open);
   };
@@ -1511,6 +1645,7 @@ export default function ChatBot() {
                         {m.role === "assistant" ? <span className="w-9 h-9 rounded-full bg-white shadow border flex items-center justify-center overflow-hidden shrink-0"><RobotMascot size={34}/></span>
                           : <span className="w-9 h-9 rounded-full bg-orange-200 text-orange-800 shadow flex items-center justify-center shrink-0"><User size={18}/></span>}
                         <div className={`max-w-[82%] rounded-3xl px-3.5 py-2.5 text-sm shadow-md ${m.role === "user" ? "bg-gradient-to-br from-[#ffb25e] to-[#ff8a3d] text-slate-900 rounded-br-md" : "bg-white text-slate-800 rounded-bl-md border border-slate-100"}`}>
+                          {m.image && <img src={m.image} alt="পাঠানো ছবি" className="w-44 max-w-full rounded-2xl mb-1.5 object-cover shadow" />}
                           {m.role === "assistant" ? <div className="prose prose-sm max-w-none [&>p]:m-0"><ReactMarkdown>{m.content}</ReactMarkdown></div> : m.content}
                         </div>
                       </div>
@@ -1565,8 +1700,8 @@ export default function ChatBot() {
                 <div className="flex-1 min-w-0 flex items-center gap-1 bg-white rounded-full shadow-md border border-slate-100 pl-2 pr-1 py-1">
                   <button type="button" onClick={() => setEmojiOpen(!emojiOpen)} className="p-1.5 text-indigo-600 shrink-0" aria-label="Emoji"><Smile size={21}/></button>
                   <input value={input} onChange={(e) => setInput(e.target.value)} placeholder={listening ? "🎤 শুনছি... বলুন" : resellerMode ? "আপনার প্রশ্ন লিখুন..." : "আপনার প্রশ্ন লিখুন..."} className="flex-1 min-w-0 text-sm bg-transparent focus:outline-none placeholder:text-slate-400" disabled={isLoading} />
-                  <input ref={attachRef} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) toast.info(`"${f.name}" — ছবি পাঠানোর সুবিধা শীঘ্রই আসছে, আপাতত লিখে বলুন`); e.target.value = ""; }} />
-                  <button type="button" onClick={() => attachRef.current?.click()} className="p-1.5 text-indigo-600 shrink-0" aria-label="Attach"><Paperclip size={19}/></button>
+                  <input ref={attachRef} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void sendImage(f); }} />
+                  <button type="button" onClick={() => attachRef.current?.click()} disabled={isLoading} title="প্রোডাক্টের ছবি পাঠান" className="p-1.5 text-indigo-600 shrink-0 disabled:opacity-40" aria-label="Attach"><Paperclip size={19}/></button>
                   {recognitionSupported && (
                     <button type="button" onClick={listening ? stopListening : startListening} disabled={isLoading} title="ভয়েসে বার্তা পাঠান" className={`p-1.5 rounded-full shrink-0 ${listening ? "bg-[#ff5722] text-white animate-pulse" : "text-indigo-600"}`}>{listening ? <MicOff size={19}/> : <Mic size={19}/>}</button>
                   )}
