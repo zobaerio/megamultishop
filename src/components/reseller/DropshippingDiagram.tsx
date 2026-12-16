@@ -66,7 +66,7 @@ function TruckIcon({ className = "h-10 w-16 sm:h-12 sm:w-20" }: { className?: st
 
 function TakaCoin() {
   return (
-    <span className="relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-[#263238] bg-white text-base font-extrabold text-[#FF5722] shadow sm:h-11 sm:w-11 sm:text-lg">
+    <span className="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-[#263238] bg-white text-base font-extrabold text-[#FF5722] shadow sm:h-11 sm:w-11 sm:text-lg">
       ৳
     </span>
   );
@@ -93,7 +93,7 @@ function Node({
   sub: string;
 }) {
   return (
-    <div className="flex w-[26%] shrink-0 flex-col items-center text-center sm:w-auto">
+    <div className="flex w-[24%] shrink-0 flex-col items-center text-center sm:w-auto">
       <div className="flex items-center justify-center rounded-3xl bg-[#FFF1E8] p-2 sm:p-4">
         {icon}
       </div>
@@ -116,7 +116,7 @@ export function DropshippingDiagramWide() {
         <div className="mt-8 flex-1 sm:mt-12"><FlowArrow /></div>
         <Node icon={<ShopIcon />} title="রিসেলার" sub="আপনার শপ — স্টক রাখতে হয় না" />
         <div className="mt-8 flex-1 sm:mt-12"><FlowArrow /></div>
-        <Node icon={<WarehouseIcon />} title="MegaMultiShop" sub="গুদাম (সাপ্লায়ার) থেকে প্যাকেজিং" />
+        <Node icon={<WarehouseIcon />} title="গুদাম" sub="MegaMultiShop (সাপ্লায়ার) প্যাকেজিং করে" />
       </div>
       <div className="mt-5 flex items-center gap-3 rounded-2xl border-2 border-dashed border-[#FF5722]/40 bg-white/80 px-4 py-3">
         <TruckIcon />
