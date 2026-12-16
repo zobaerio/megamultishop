@@ -1,4 +1,3 @@
-import jsPDF from "jspdf";
 import { toast } from "sonner";
 
 function download(blob: Blob, filename: string) {
@@ -43,7 +42,8 @@ export function exportRecordsCSV(records: ExportRecord[], filename: string, head
   toast.success("CSV ডাউনলোড হয়েছে");
 }
 
-export function exportRecordsPDF(records: ExportRecord[], filename: string, title = "Mega Multi Shop - AI Export") {
+export async function exportRecordsPDF(records: ExportRecord[], filename: string, title = "Mega Multi Shop - AI Export") {
+  const { default: jsPDF } = await import("jspdf");
   const doc = new jsPDF();
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
@@ -130,7 +130,8 @@ export function buildRecordsCSVBlob(records: ExportRecord[], filename: string, h
   return { blob, filename: filename.endsWith(".csv") ? filename : `${filename}.csv`, mimeType: "text/csv" };
 }
 
-export function buildRecordsPDFBlob(records: ExportRecord[], filename: string, title = "Mega Multi Shop - AI Export") {
+export async function buildRecordsPDFBlob(records: ExportRecord[], filename: string, title = "Mega Multi Shop - AI Export") {
+  const { default: jsPDF } = await import("jspdf");
   const doc = new jsPDF();
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();

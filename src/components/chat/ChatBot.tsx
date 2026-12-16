@@ -1209,22 +1209,22 @@ export default function ChatBot() {
     toast.success("কপি হয়েছে");
   };
 
-  const openShareLinkForChat = () => {
+  const openShareLinkForChat = async () => {
     if (!session) {
       toast.error("শেয়ার লিংক তৈরির জন্য লগইন প্রয়োজন");
       return;
     }
     const records = messages.map((m) => ({ role: m.role === "user" ? "User" : "AI Assistant", content: m.content }));
-    const built = buildRecordsPDFBlob(records, `chat-${Date.now()}`, "Mega Multi Shop - Chat Transcript");
+    const built = await buildRecordsPDFBlob(records, `chat-${Date.now()}`, "Mega Multi Shop - Chat Transcript");
     setShareBlob({ ...built, title: "Mega Chat Transcript" });
   };
 
-  const openShareLinkForMessage = (content: string) => {
+  const openShareLinkForMessage = async (content: string) => {
     if (!session) {
       toast.error("শেয়ার লিংক তৈরির জন্য লগইন প্রয়োজন");
       return;
     }
-    const built = buildRecordsPDFBlob([{ role: "AI Assistant", content }], `ai-insight-${Date.now()}`, "Mega Multi Shop - AI Insight");
+    const built = await buildRecordsPDFBlob([{ role: "AI Assistant", content }], `ai-insight-${Date.now()}`, "Mega Multi Shop - AI Insight");
     setShareBlob({ ...built, title: "AI Insight" });
   };
 

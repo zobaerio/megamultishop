@@ -68,6 +68,8 @@ const queryClient = new QueryClient({
 function IdleRoutePrefetch() {
   useEffect(() => {
     const prefetch = () => {
+      const conn = (navigator as any).connection;
+      if (conn && (conn.saveData || /2g|3g/.test(conn.effectiveType || ""))) return;
       import("./pages/Products").catch(() => {});
       import("./pages/Categories").catch(() => {});
       import("./pages/ProductDetail").catch(() => {});
@@ -89,7 +91,7 @@ function DeferredChatBot() {
   const [ready, setReady] = useState(false);
   useEffect(() => {
     const go = () => setReady(true);
-    const t = window.setTimeout(go, 2500);
+    const t = window.setTimeout(go, 6000);
     window.addEventListener("pointerdown", go, { once: true, passive: true });
     window.addEventListener("keydown", go, { once: true });
     return () => { window.clearTimeout(t); window.removeEventListener("pointerdown", go); window.removeEventListener("keydown", go); };
