@@ -17,7 +17,7 @@
  *
  * Bump SW_VERSION when this file changes so old caches are dropped.
  */
-const SW_VERSION = "mms-sw-v56";
+const SW_VERSION = "mms-sw-v57";
 const STATIC_CACHE = `${SW_VERSION}-static`;
 const PAGE_CACHE = `${SW_VERSION}-pages`;
 const IMAGE_CACHE = `${SW_VERSION}-images`;
@@ -31,6 +31,9 @@ const PRECACHE_URLS = [
   "/app-icon-192.png",
   "/app-icon-512.png",
   "/favicon.ico",
+  "/favicon-48.png",
+  "/favicon-96.png",
+  "/apple-touch-icon.png",
 ];
 
 self.addEventListener("install", (event) => {

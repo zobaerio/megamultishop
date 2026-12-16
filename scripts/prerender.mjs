@@ -41,7 +41,7 @@ const ROUTES = [
     path: "/",
     title: "Mega Multi Shop - Bangladesh's Premier Online Marketplace",
     description:
-      "Shop thousands of products at best prices in Bangladesh. Electronics, Fashion, Beauty & more with fast delivery and Cash on Delivery.",
+      "Shop thousands of products at best prices in Bangladesh. Electronics, Fashion, Beauty & more with fast delivery and Cash on Delivery. Hotline: 01623-334842.",
     body:
       h1("Mega Multi Shop — বাংলাদেশের অনলাইন শপিং মার্কেটপ্লেস") +
       p(
@@ -56,7 +56,7 @@ const ROUTES = [
     path: "/products",
     title: fullTitle("All Products — Shop online in Bangladesh"),
     description:
-      "Shop thousands of products at best prices in Bangladesh. Electronics, Fashion, Beauty & more with fast delivery and Cash on Delivery.",
+      "Shop thousands of products at best prices in Bangladesh. Electronics, Fashion, Beauty & more with fast delivery and Cash on Delivery. Hotline: 01623-334842.",
     body:
       h1("All Products") +
       p(
