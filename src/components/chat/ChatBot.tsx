@@ -172,6 +172,7 @@ function cleanTextForSpeech(text: string): string {
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/chat`;
 const TTS_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/tts`;
+const TRANSCRIBE_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/transcribe`;
 
 /** Session cache of neural-TTS audio, keyed by the exact cleaned sentence. */
 const ttsAudioCache = new Map<string, Blob>();
@@ -228,6 +229,8 @@ export default function ChatBot() {
   const [vmState, setVmState] = useState<VmState>("idle");
   const [vmPrompt, setVmPrompt] = useState("");
   const [vmHeard, setVmHeard] = useState("");
+  const [vmInterim, setVmInterim] = useState(""); // live words as he speaks
+  const [vmHearing, setVmHearing] = useState(false); // recognition actually capturing speech
   const [vmHint, setVmHint] = useState<string | null>(null);
   const [vmTyped, setVmTyped] = useState("");
   const [orderActive, setOrderActive] = useState(false);
@@ -247,6 +250,10 @@ export default function ChatBot() {
   const vmPhaseRef = useRef<VmState>("idle");
   const vmRecRef = useRef<any>(null);
   const vmErrorsRef = useRef(0);
+  const vmWatchdogRef = useRef<any>(null);
+  const vmRestartRef = useRef(0);
+  const vmFallbackRef = useRef(false); // MediaRecorder+Gemini STT fallback
+  const vmRecorderRef = useRef<any>(null);
   const vmSpeakTokenRef = useRef(0);
   const awaitingReplyRef = useRef(false);
   const handleVmFinalRef = useRef<(text: string) => void>(() => {});
@@ -790,70 +797,194 @@ export default function ChatBot() {
     setTimeout(done, Math.min(45000, Math.max(3000, 2000 + clean.length * 140)));
   };
 
-  /** Continuous listening: silence (900ms) after speech ends the turn. */
+  /** Fallback STT: record with MediaRecorder, transcribe via Gemini edge.
+   *  Used only if Web Speech repeatedly fails to capture anything. */
+  const vmListenFallback = async () => {
+    if (!vmActiveRef.current || mutedRef.current) return;
+    setPhase("listening");
+    let stream: MediaStream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    } catch {
+      setPhase("paused");
+      setVmHint("🎤 মাইক্রোফোনের অনুমতি দরকার — ব্রাউজারের সেটিংসে এই সাইটের মাইক চালু করে আবার চেষ্টা করুন।");
+      return;
+    }
+    if (!vmActiveRef.current || mutedRef.current) { stream.getTracks().forEach((t) => t.stop()); return; }
+    const mime = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"].find((m) => (window as any).MediaRecorder?.isTypeSupported?.(m)) || "";
+    const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+    vmRecorderRef.current = rec;
+    const chunks: Blob[] = [];
+    rec.ondataavailable = (e: any) => { if (e.data?.size) chunks.push(e.data); };
+    // VAD: stop after 1.3s silence following speech, or 15s max.
+    const Ctx = (window as any).AudioContext || (window as any).webkitAudioContext;
+    const ctx = Ctx ? new Ctx() : null;
+    let spoke = false; let silentSince = Date.now(); const t0 = Date.now();
+    let vadTimer: any = null;
+    if (ctx) {
+      const analyser = ctx.createAnalyser(); analyser.fftSize = 512;
+      ctx.createMediaStreamSource(stream).connect(analyser);
+      const data = new Uint8Array(analyser.fftSize);
+      vadTimer = setInterval(() => {
+        analyser.getByteTimeDomainData(data);
+        let sum = 0; for (let i = 0; i < data.length; i++) { const v = (data[i] - 128) / 128; sum += v * v; }
+        const rms = Math.sqrt(sum / data.length);
+        setMicLevel(Math.min(1, rms * 3));
+        if (rms > 0.045) { spoke = true; silentSince = Date.now(); setVmHearing(true); }
+        if ((spoke && Date.now() - silentSince > 1300) || Date.now() - t0 > 15000) {
+          clearInterval(vadTimer);
+          try { rec.stop(); } catch { /* ignore */ }
+        }
+      }, 90);
+    } else {
+      vadTimer = setTimeout(() => { try { rec.stop(); } catch { /* ignore */ } }, 8000);
+    }
+    rec.onstop = async () => {
+      clearInterval(vadTimer);
+      stream.getTracks().forEach((t) => t.stop());
+      ctx?.close().catch(() => {});
+      setVmHearing(false); setMicLevel(0);
+      if (!vmActiveRef.current || mutedRef.current) return;
+      if (!spoke || !chunks.length) { vmListenFallback(); return; }
+      setPhase("thinking");
+      try {
+        const blob = new Blob(chunks, { type: rec.mimeType || "audio/webm" });
+        const buf = new Uint8Array(await blob.arrayBuffer());
+        let bin = ""; for (let i = 0; i < buf.length; i += 8192) bin += String.fromCharCode(...buf.subarray(i, i + 8192));
+        const resp = await fetch(TRANSCRIBE_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}` },
+          body: JSON.stringify({ audio: btoa(bin), mimeType: (rec.mimeType || "audio/webm").split(";")[0] }),
+        });
+        const j = await resp.json().catch(() => ({}));
+        const text = String(j?.text || "").trim();
+        if (text) { setVmHeard(text); handleVmFinalRef.current(text); return; }
+      } catch { /* fall through to retry */ }
+      if (vmActiveRef.current && !mutedRef.current) vmListenFallback();
+    };
+    try { rec.start(250); } catch { stream.getTracks().forEach((t) => t.stop()); }
+  };
+
+  /**
+   * Listening — Android-Chrome-proof:
+   * - NO getUserMedia stream held while recognition runs (holding the mic
+   *   silently starves SpeechRecognition on Android: green mic dot shows,
+   *   but no words ever arrive — the exact bug the owner hit).
+   * - continuous=false single-shot + restart loop (continuous=true is
+   *   broken on Android Chrome: session hangs with no results).
+   * - Watchdog: if recognition never starts capturing, abort + restart;
+   *   after repeated failures switch to MediaRecorder+Gemini fallback.
+   * - Interim words shown live so the user sees he is being heard.
+   */
   const vmListen = () => {
     if (!vmActiveRef.current || mutedRef.current) return;
+    if (vmFallbackRef.current) { void vmListenFallback(); return; }
     const Ctor = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (!Ctor) return;
+    if (!Ctor) { vmFallbackRef.current = true; void vmListenFallback(); return; }
     vmStopRecognition();
+    stopMicStream(); // release any VAD stream BEFORE recognition grabs the mic
     finalBufferRef.current = "";
+    setVmInterim("");
     const rec = new Ctor();
     rec.lang = "bn-BD";
     rec.interimResults = true;
-    rec.continuous = true;
+    rec.continuous = false;
+    rec.maxAlternatives = 1;
+    let gotResult = false;
+    let started = false;
     const dispatch = () => {
       const text = finalBufferRef.current.trim();
       if (!text) return;
       finalBufferRef.current = "";
       vmErrorsRef.current = 0;
+      vmRestartRef.current = 0;
       setVmHeard(text);
+      setVmInterim("");
+      setVmHearing(false);
       vmSpeakTokenRef.current++;
       stopAllSpeech();
       vmStopRecognition();
       handleVmFinalRef.current(text);
     };
+    const restart = (delay: number) => {
+      clearTimeout(vmWatchdogRef.current);
+      setTimeout(() => {
+        if (vmActiveRef.current && vmPhaseRef.current === "listening" && !mutedRef.current) vmListen();
+      }, delay);
+    };
+    const failOver = () => {
+      vmFallbackRef.current = true;
+      setVmHint(null);
+      void vmListenFallback();
+    };
+    rec.onstart = () => { started = true; };
+    rec.onaudiostart = () => { started = true; vmRestartRef.current = 0; };
+    rec.onspeechstart = () => setVmHearing(true);
+    rec.onspeechend = () => setVmHearing(false);
     rec.onresult = (event: any) => {
+      gotResult = true;
+      vmErrorsRef.current = 0;
       let interim = "";
       for (let i = event.resultIndex; i < event.results.length; i++) {
         const res = event.results[i];
         if (res.isFinal) finalBufferRef.current += res[0].transcript + " ";
         else interim += res[0].transcript;
       }
-      setVmHeard((finalBufferRef.current + interim).trim());
+      setVmHearing(true);
+      setVmInterim((finalBufferRef.current + interim).trim());
       clearTimeout(silenceTimerRef.current);
-      // End-of-speech: dispatch after a short silence.
-      silenceTimerRef.current = setTimeout(dispatch, interim ? 1400 : 900);
+      silenceTimerRef.current = setTimeout(dispatch, interim ? 1200 : 600);
     };
     rec.onerror = (event: any) => {
       if (vmRecRef.current === rec) vmRecRef.current = null;
-      if (!vmActiveRef.current || event.error === "aborted" || event.error === "no-speech") return;
+      setVmHearing(false);
+      if (!vmActiveRef.current || event.error === "aborted") return;
       if (event.error === "not-allowed" || event.error === "service-not-allowed") {
-        vmErrorsRef.current = 99;
         setPhase("paused");
         setVmHint("🎤 মাইক্রোফোনের অনুমতি দরকার — ব্রাউজারের সেটিংসে এই সাইটের মাইক চালু করে আবার চেষ্টা করুন।");
         return;
       }
+      if (event.error === "language-not-supported") { failOver(); return; }
+      // no-speech / audio-capture / network: count, restart with backoff,
+      // then fall back to recording+Gemini transcription.
       vmErrorsRef.current += 1;
-      if (vmErrorsRef.current >= 3) {
-        setPhase("paused");
-        setVmHint("🎤 শুনতে সমস্যা হচ্ছে — 'আবার চেষ্টা' চাপ দিয়ে বলুন, বা নিচে লিখে দিন।");
-      }
+      if (vmErrorsRef.current >= 4) { vmErrorsRef.current = 0; failOver(); }
     };
     rec.onend = () => {
       if (vmRecRef.current === rec) vmRecRef.current = null;
+      setVmHearing(false);
       if (!vmActiveRef.current || mutedRef.current) return;
       if (vmPhaseRef.current !== "listening") return;
       if (finalBufferRef.current.trim()) { dispatch(); return; }
-      if (vmErrorsRef.current >= 3) { setPhase("paused"); return; }
-      setTimeout(() => { if (vmActiveRef.current && vmPhaseRef.current === "listening" && !mutedRef.current) vmListen(); }, 250);
+      if (vmFallbackRef.current) return;
+      restart(gotResult ? 200 : Math.min(1200, 300 + vmErrorsRef.current * 250));
     };
     vmRecRef.current = rec;
     setPhase("listening");
-    try { rec.start(); } catch { /* already started */ }
+    // Watchdog: recognition that never starts (Android hang) gets recycled;
+    // three dead starts in a row -> fallback path.
+    clearTimeout(vmWatchdogRef.current);
+    vmWatchdogRef.current = setTimeout(() => {
+      if (!vmActiveRef.current || vmPhaseRef.current !== "listening" || mutedRef.current) return;
+      if (started || gotResult) return;
+      vmRestartRef.current += 1;
+      try { rec.abort(); } catch { /* ignore */ }
+      if (vmRestartRef.current >= 3) { vmRestartRef.current = 0; failOver(); }
+      else restart(400);
+    }, 5000);
+    // Small delay so a just-released mic stream / finished TTS fully frees
+    // the audio route before recognition starts (Android quirk).
+    setTimeout(() => {
+      if (!vmActiveRef.current || vmRecRef.current !== rec || mutedRef.current) return;
+      try { rec.start(); } catch { restart(500); }
+    }, 350);
   };
 
   const exitVoiceMode = (sayBye: boolean) => {
     vmActiveRef.current = false;
+    clearTimeout(vmWatchdogRef.current);
+    try { vmRecorderRef.current?.stop(); } catch { /* ignore */ }
+    setVmInterim(""); setVmHearing(false);
     vmStopRecognition();
     vmSpeakTokenRef.current++;
     setStep(null);
@@ -873,9 +1004,12 @@ export default function ChatBot() {
     vmActiveRef.current = true;
     setCallSec(0);
     mutedRef.current = false; setMuted(false);
-    const micOk = await ensureMicStream();
-    if (!micOk) return;
+    // Do NOT hold a getUserMedia stream: it starves SpeechRecognition on
+    // Android. Recognition requests mic permission itself.
     vmErrorsRef.current = 0;
+    vmRestartRef.current = 0;
+    vmFallbackRef.current = false;
+    setVmInterim("");
     setVmHeard("");
     setVmHint(null);
     setOrderCard(null);
@@ -1552,7 +1686,7 @@ export default function ChatBot() {
                 </div>
                 <div className="flex items-center justify-center gap-4 py-4">
                   <div className="flex items-center gap-1">{waveBars.slice(0,5).map((h,i)=>(<span key={i} className="w-1 rounded-full bg-sky-300" style={{height:h, animation: vmState==="listening"?`mms-wave .8s ease-in-out ${i*0.08}s infinite`:undefined}}/>))}</div>
-                  <button onClick={() => { if (vmState === "paused" && !muted) { vmErrorsRef.current = 0; setVmHint(null); void ensureMicStream().then((ok) => ok && vmListen()); } else toggleMute(); }}
+                  <button onClick={() => { if (vmState === "paused" && !muted) { vmErrorsRef.current = 0; vmFallbackRef.current = false; setVmHint(null); vmListen(); } else if (vmState === "speaking" && !muted) { vmSpeakTokenRef.current++; stopAllSpeech(); vmListen(); } else toggleMute(); }}
                     className="w-[74px] h-[74px] rounded-full bg-gradient-to-br from-sky-400 to-blue-700 ring-4 ring-sky-300/60 flex items-center justify-center"
                     style={{ animation: vmState === "listening" ? "mms-glow 1.6s ease-in-out infinite" : undefined }} aria-label="Microphone">
                     {muted ? <MicOff size={34}/> : vmState === "speaking" ? <Volume2 size={34}/> : vmState === "thinking" ? <Bot size={34}/> : vmState === "paused" ? <MicOff size={34}/> : <Mic size={34}/>}
@@ -1564,7 +1698,13 @@ export default function ChatBot() {
                   <button onClick={() => exitVoiceMode(true)} className="px-4 py-2 rounded-full bg-red-600 text-white text-sm font-bold flex items-center gap-1.5 shadow"><PhoneOff size={16}/> কল শেষ</button>
                 </div>
                 {vmPrompt && <p className="text-sm bg-white text-slate-800 rounded-2xl rounded-bl-md px-3 py-2 mb-2 shadow">{vmPrompt}</p>}
-                {vmHeard && <p className="text-sm bg-orange-100 text-slate-800 rounded-2xl rounded-br-md px-3 py-2 mb-2 ml-auto w-fit max-w-[92%] shadow">আপনি: {vmHeard}</p>}
+                {vmState === "listening" && (
+                  <div className={`rounded-2xl px-3 py-2.5 mb-2 shadow ring-1 ${vmHearing ? "bg-green-400/25 ring-green-300/60" : "bg-white/10 ring-white/25"}`}>
+                    <p className="text-[11px] font-extrabold tracking-wide text-sky-100 flex items-center gap-1.5"><span className={`w-2 h-2 rounded-full ${vmHearing ? "bg-green-300" : "bg-sky-300"} animate-pulse`}/>{vmHearing ? "শুনতে পাচ্ছি…" : "মাইক চালু আছে — বলুন"}</p>
+                    <p className="text-base font-bold leading-snug min-h-[24px]">{vmInterim || <span className="text-sky-200/70 font-semibold">আপনার কথা এখানে লেখা উঠবে…</span>}</p>
+                  </div>
+                )}
+                {vmHeard && vmState !== "listening" && <p className="text-sm bg-orange-100 text-slate-800 rounded-2xl rounded-br-md px-3 py-2 mb-2 ml-auto w-fit max-w-[92%] shadow">আপনি: {vmHeard}</p>}
                 {vmHint && <p className="text-xs bg-red-500/20 ring-1 ring-red-300/40 rounded-xl px-3 py-1.5 text-center mb-2">{vmHint}</p>}
               </div>
 
