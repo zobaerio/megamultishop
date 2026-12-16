@@ -24,7 +24,7 @@ The shop has 13 category groups with 107 subcategories:
 
 ## Delivery
 
-- Delivery charge: ৳100 inside Dhaka, ৳150 outside Dhaka.
+- Delivery charge: ৳70 Dhaka city, ৳100 sub-Dhaka, ৳120 outside Dhaka.
 - Delivery time: 2–5 working days.
 
 ## Payment
