@@ -21,7 +21,7 @@ const TTS_MODELS = ["gemini-2.5-flash-preview-tts", "gemini-2.5-pro-preview-tts"
 // Warm, friendly female voices, in preference order.
 const TTS_VOICES = ["Aoede", "Kore", "Leda"];
 const STYLE_PREFIX =
-  "বন্ধুসুলভ ও পেশাদার ভঙ্গিতে, স্বাভাবিক বাংলায় বলুন: ";
+  "তুমি একজন হাসিখুশি বাংলাদেশি কাস্টমার-কেয়ার মেয়ে, ফোনে কাস্টমারের সাথে কথা বলছ। বই পড়ার মতো করে নয় — ঠিক মানুষ যেভাবে কথা বলে সেভাবে বলো: স্বাভাবিক গতি, বাক্যের মাঝে ছোট ছোট বিরতি, দাম আর ভালো দিকটায় হালকা জোর, গলায় হাসি আর আন্তরিকতা। এবার বলো: ";
 const MAX_CHARS = 500;
 
 /** Decode base64 into bytes (chunked so long audio cannot overflow the stack). */

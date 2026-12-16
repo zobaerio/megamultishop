@@ -653,14 +653,19 @@ export default function ChatBot() {
     setOrderCard(null);
     if (resellerMode) {
       // Reseller dashboard assistant keeps its original greeting/behaviour.
-      vmSpeak("আসসালামু আলাইকুম! আমি মেগা অ্যাসিস্ট্যান্ট। কী সাহায্য করতে পারি? বলুন।", () =>
+      vmSpeak("আসসালামু আলাইকুম! বলুন, কী জানতে চান?", () =>
         vmListen()
       );
       return;
     }
-    // Customer mode: the salesman speaks FIRST, then starts listening.
+    // Customer mode: greet only the first time — re-entering voice mode
+    // mid-conversation must not restart with a fresh greeting.
+    if (messages.length > 0) {
+      vmSpeak("বলুন, শুনছি।", () => vmListen());
+      return;
+    }
     const greeting =
-      "আসসালামু আলাইকুম! মেগা মাল্টিশপে আপনাকে স্বাগতম। আমি আপনার সেলস অ্যাসিস্ট্যান্ট — বলুন, আজ কী খুঁজছেন?";
+      "আসসালামু আলাইকুম! আমি মেগা অ্যাসিস্ট্যান্ট। বলুন তো, আজ কী খুঁজছেন?";
     setMessages((prev) => [...prev, { role: "assistant", content: greeting }]);
     vmSpeak(greeting, () => vmListen());
   };
@@ -1548,7 +1553,7 @@ export default function ChatBot() {
                     </>
                   ) : (
                     <>
-                      আসসালামু আলাইকুম! 👋 মেগা মাল্টিশপে স্বাগতম — আমি Mega Assistant, আপনার সেলস সহকারী।<br />
+                      আসসালামু আলাইকুম! আমি মেগা অ্যাসিস্ট্যান্ট — বলুন তো, আজ কী খুঁজছেন?<br />
                       <span className="text-xs">বলুন, আজ কী খুঁজছেন? পছন্দের পণ্য খুঁজে দেব, দাম জানাব — এমনকি 🎤 ভয়েসে কথা বলেও অর্ডার করতে পারবেন!</span>
                     </>
                   )}
