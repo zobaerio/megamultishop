@@ -337,7 +337,7 @@ export default function Header() {
               </Link>
               {user && (isReseller || isAdmin) ? (
                 <Link to="/reseller" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#ff7a2f] via-[#ff4b12] to-[#f32d45] px-3 py-2.5 text-sm font-bold text-white shadow-md shadow-orange-500/30">
-                  <img src={RESELLER_ICON_URL} alt="" className="h-6 w-6 rounded-md bg-white object-contain" />
+                  <img src={RESELLER_ICON_URL} alt="" className="h-6 w-6 object-contain" />
                   রিসেলার ড্যাশবোর্ড
                 </Link>
               ) : (

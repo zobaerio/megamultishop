@@ -40,7 +40,7 @@ export default function ResellerEntryCard({ className = "mb-4" }: { className?: 
         className={`mms-rise flex items-center gap-3 rounded-2xl bg-gradient-to-r from-[#ff7a2f] via-[#ff4b12] to-[#f32d45] p-4 text-white shadow-lg shadow-orange-500/30 transition hover:brightness-110 ${className}`}
         style={{ animationDelay: "90ms" }}
       >
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white shadow-md">
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center ">
           <img src={RESELLER_ICON_URL} alt="" className="h-11 w-11 object-contain" loading="lazy" />
         </span>
         <span className="min-w-0 flex-1">
@@ -61,7 +61,7 @@ export default function ResellerEntryCard({ className = "mb-4" }: { className?: 
         className={`mms-rise flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-900 shadow-sm transition hover:bg-amber-100/70 ${className}`}
         style={{ animationDelay: "90ms" }}
       >
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white shadow-sm">
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center ">
           <img src={RESELLER_ICON_URL} alt="" className="h-11 w-11 object-contain" loading="lazy" />
         </span>
         <span className="min-w-0 flex-1">

@@ -341,7 +341,7 @@ export default function ResellerDashboard() {
         <img
           src={RESELLER_ICON_URL}
           alt="Mega Multi Shop Reseller"
-          className="h-11 w-11 shrink-0 rounded-2xl bg-white object-contain p-0.5 shadow-lg shadow-orange-900/40 ring-1 ring-white/30"
+          className="h-11 w-11 shrink-0 object-contain drop-shadow-lg"
         />
         <div className="min-w-0">
           <p className="truncate font-display text-sm font-bold">{shop?.shop_name || "Reseller Dashboard"}</p>
