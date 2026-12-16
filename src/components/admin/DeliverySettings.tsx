@@ -23,7 +23,7 @@ export default function DeliverySettings() {
   const [districts, setDistricts] = useState<DeliveryDistrict[]>([]);
   const [loadFailed, setLoadFailed] = useState(false);
   const [districtQuery, setDistrictQuery] = useState("");
-  const [newZone, setNewZone] = useState({ name: "", nameEn: "", charge: "150", etaMin: "3", etaMax: "5", cityKey: "outside-dhaka" });
+  const [newZone, setNewZone] = useState({ name: "", nameEn: "", charge: "120", etaMin: "3", etaMax: "5", cityKey: "outside-dhaka" });
   const [adding, setAdding] = useState(false);
 
   const load = async () => {
@@ -86,7 +86,7 @@ export default function DeliverySettings() {
     });
     setAdding(false);
     if (error) return toast.error(error.message);
-    setNewZone({ name: "", nameEn: "", charge: "150", etaMin: "3", etaMax: "5", cityKey: "outside-dhaka" });
+    setNewZone({ name: "", nameEn: "", charge: "120", etaMin: "3", etaMax: "5", cityKey: "outside-dhaka" });
     toast.success("নতুন জোন যোগ হয়েছে");
     load();
   };
