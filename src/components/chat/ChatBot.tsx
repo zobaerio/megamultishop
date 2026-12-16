@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { useLocation, Link } from "react-router-dom";
-import { X, Send, Bot, Sparkles, FileDown, FileText, Share2, Copy, Link2, Mic, MicOff, Volume2, VolumeX, Square, ShoppingBag, ChevronDown, MoreVertical, Tag, Package, Gift, Headphones, LifeBuoy, LayoutGrid, Smile, Paperclip, User } from "lucide-react";
+import { X, Send, Bot, PhoneOff, Sparkles, FileDown, FileText, Share2, Copy, Link2, Mic, MicOff, Volume2, VolumeX, Square, ShoppingBag, ChevronDown, MoreVertical, Tag, Package, Gift, Headphones, LifeBuoy, LayoutGrid, Smile, Paperclip, User } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -180,6 +180,16 @@ export default function ChatBot() {
   const [orderActive, setOrderActive] = useState(false);
   const [orderStepUi, setOrderStepUi] = useState<OrderStep | null>(null);
   const [orderCard, setOrderCard] = useState<{ trackingId: string; total: number } | null>(null);
+  const [callSec, setCallSec] = useState(0);
+  const [muted, setMuted] = useState(false);
+  const [micLevel, setMicLevel] = useState(0);
+  const mutedRef = useRef(false);
+  const micStreamRef = useRef<MediaStream | null>(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const vadRafRef = useRef(0);
+  const speakStartRef = useRef(0);
+  const silenceTimerRef = useRef<any>(null);
+  const finalBufferRef = useRef("");
   const vmActiveRef = useRef(false);
   const vmPhaseRef = useRef<VmState>("idle");
   const vmRecRef = useRef<any>(null);
@@ -573,6 +583,57 @@ export default function ChatBot() {
     vmRecRef.current = null;
   };
 
+  /** Mic stream with echo cancellation — powers live level + barge-in. */
+  const ensureMicStream = async (): Promise<boolean> => {
+    if (micStreamRef.current) return true;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+      micStreamRef.current = stream;
+      const Ctx = (window as any).AudioContext || (window as any).webkitAudioContext;
+      if (Ctx) {
+        const ctx = new Ctx(); audioCtxRef.current = ctx;
+        const src = ctx.createMediaStreamSource(stream);
+        const analyser = ctx.createAnalyser(); analyser.fftSize = 512;
+        src.connect(analyser);
+        const data = new Uint8Array(analyser.fftSize);
+        let loudFrames = 0; let lastLevel = 0;
+        const loop = () => {
+          if (!vmActiveRef.current) return;
+          analyser.getByteTimeDomainData(data);
+          let sum = 0; for (let i = 0; i < data.length; i++) { const v = (data[i] - 128) / 128; sum += v * v; }
+          const rms = Math.sqrt(sum / data.length);
+          if (Math.abs(rms - lastLevel) > 0.04) { lastLevel = rms; setMicLevel(Math.min(1, rms * 3)); }
+          // Barge-in: user speaks over the assistant -> stop TTS, listen.
+          if (vmPhaseRef.current === "speaking" && !mutedRef.current && Date.now() - speakStartRef.current > 700 && rms > 0.16) {
+            if (++loudFrames >= 3) {
+              loudFrames = 0;
+              vmSpeakTokenRef.current++;
+              stopAllSpeech();
+              setVmPrompt("");
+              vmListen();
+            }
+          } else loudFrames = 0;
+          vadRafRef.current = requestAnimationFrame(loop);
+        };
+        vadRafRef.current = requestAnimationFrame(loop);
+      }
+      return true;
+    } catch {
+      setPhase("paused");
+      setVmHint("🎤 মাইক্রোফোনের অনুমতি দরকার — ব্রাউজারের সেটিংসে এই সাইটের মাইক চালু করে আবার চেষ্টা করুন।");
+      return false;
+    }
+  };
+
+  const stopMicStream = () => {
+    cancelAnimationFrame(vadRafRef.current);
+    micStreamRef.current?.getTracks().forEach((t) => t.stop());
+    micStreamRef.current = null;
+    audioCtxRef.current?.close().catch(() => {});
+    audioCtxRef.current = null;
+    setMicLevel(0);
+  };
+
   /** Speak inside voice mode (TTS forced on); `next` runs when speech ends. */
   const vmSpeak = (text: string, next?: () => void) => {
     setVmPrompt(text);
@@ -581,7 +642,8 @@ export default function ChatBot() {
       next?.();
       return;
     }
-    vmStopRecognition(); // never listen while speaking — the mic would hear the speaker
+    vmStopRecognition(); // recognition pauses; VAD stays live for barge-in
+    speakStartRef.current = Date.now();
     const token = ++vmSpeakTokenRef.current;
     setPhase("speaking");
     stopAllSpeech();
@@ -596,72 +658,66 @@ export default function ChatBot() {
     setTimeout(done, Math.min(45000, Math.max(3000, 2000 + clean.length * 140)));
   };
 
-  /** One listening turn; the final transcript goes to handleVmFinalRef. */
+  /** Continuous listening: silence (900ms) after speech ends the turn. */
   const vmListen = () => {
-    if (!vmActiveRef.current) return;
+    if (!vmActiveRef.current || mutedRef.current) return;
     const Ctor = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!Ctor) return;
     vmStopRecognition();
+    finalBufferRef.current = "";
     const rec = new Ctor();
     rec.lang = "bn-BD";
     rec.interimResults = true;
-    rec.continuous = false;
-    let gotFinal = false;
+    rec.continuous = true;
+    const dispatch = () => {
+      const text = finalBufferRef.current.trim();
+      if (!text) return;
+      finalBufferRef.current = "";
+      vmErrorsRef.current = 0;
+      setVmHeard(text);
+      vmSpeakTokenRef.current++;
+      stopAllSpeech();
+      vmStopRecognition();
+      handleVmFinalRef.current(text);
+    };
     rec.onresult = (event: any) => {
       let interim = "";
-      let finalText = "";
       for (let i = event.resultIndex; i < event.results.length; i++) {
         const res = event.results[i];
-        if (res.isFinal) finalText += res[0].transcript;
+        if (res.isFinal) finalBufferRef.current += res[0].transcript + " ";
         else interim += res[0].transcript;
       }
-      if (interim) setVmHeard(interim);
-      if (finalText.trim()) {
-        gotFinal = true;
-        vmErrorsRef.current = 0;
-        setVmHeard(finalText.trim());
-        // Invalidate any pending speak→listen chain; the answer handler drives next.
-        vmSpeakTokenRef.current++;
-        stopAllSpeech();
-        vmRecRef.current = null;
-        handleVmFinalRef.current(finalText.trim());
-      }
+      setVmHeard((finalBufferRef.current + interim).trim());
+      clearTimeout(silenceTimerRef.current);
+      // End-of-speech: dispatch after a short silence.
+      silenceTimerRef.current = setTimeout(dispatch, interim ? 1400 : 900);
     };
     rec.onerror = (event: any) => {
       if (vmRecRef.current === rec) vmRecRef.current = null;
-      if (!vmActiveRef.current || event.error === "aborted") return;
+      if (!vmActiveRef.current || event.error === "aborted" || event.error === "no-speech") return;
       if (event.error === "not-allowed" || event.error === "service-not-allowed") {
         vmErrorsRef.current = 99;
         setPhase("paused");
-        setVmHint("🎤 মাইক্রোফোনের অনুমতি দরকার — ব্রাউজারে মাইক চালু করে আবার চেষ্টা করুন।");
+        setVmHint("🎤 মাইক্রোফোনের অনুমতি দরকার — ব্রাউজারের সেটিংসে এই সাইটের মাইক চালু করে আবার চেষ্টা করুন।");
         return;
       }
       vmErrorsRef.current += 1;
-      if (vmErrorsRef.current >= 2) {
+      if (vmErrorsRef.current >= 3) {
         setPhase("paused");
         setVmHint("🎤 শুনতে সমস্যা হচ্ছে — 'আবার চেষ্টা' চাপ দিয়ে বলুন, বা নিচে লিখে দিন।");
       }
     };
     rec.onend = () => {
       if (vmRecRef.current === rec) vmRecRef.current = null;
-      if (!vmActiveRef.current || gotFinal) return;
+      if (!vmActiveRef.current || mutedRef.current) return;
       if (vmPhaseRef.current !== "listening") return;
-      if (vmErrorsRef.current >= 2) {
-        setPhase("paused");
-        return;
-      }
-      // Silent end (pause in speech) — keep the hands-free loop going.
-      setTimeout(() => {
-        if (vmActiveRef.current && vmPhaseRef.current === "listening") vmListen();
-      }, 250);
+      if (finalBufferRef.current.trim()) { dispatch(); return; }
+      if (vmErrorsRef.current >= 3) { setPhase("paused"); return; }
+      setTimeout(() => { if (vmActiveRef.current && vmPhaseRef.current === "listening" && !mutedRef.current) vmListen(); }, 250);
     };
     vmRecRef.current = rec;
     setPhase("listening");
-    try {
-      rec.start();
-    } catch {
-      /* already started */
-    }
+    try { rec.start(); } catch { /* already started */ }
   };
 
   const exitVoiceMode = (sayBye: boolean) => {
@@ -673,13 +729,19 @@ export default function ChatBot() {
     setPhase("idle");
     setVoiceMode(false);
     setVmHint(null);
+    stopMicStream();
+    mutedRef.current = false; setMuted(false); setCallSec(0);
     stopAllSpeech();
     if (sayBye) speakNeural("ঠিক আছে, ধন্যবাদ!");
   };
 
-  const enterVoiceMode = () => {
+  const enterVoiceMode = async () => {
     setVoiceMode(true);
     vmActiveRef.current = true;
+    setCallSec(0);
+    mutedRef.current = false; setMuted(false);
+    const micOk = await ensureMicStream();
+    if (!micOk) return;
     vmErrorsRef.current = 0;
     setVmHeard("");
     setVmHint(null);
@@ -701,6 +763,19 @@ export default function ChatBot() {
       "আসসালামু আলাইকুম! আমি মেগা অ্যাসিস্ট্যান্ট। বলুন তো, আজ কী খুঁজছেন?";
     setMessages((prev) => [...prev, { role: "assistant", content: greeting, ts: Date.now() }]);
     vmSpeak(greeting, () => vmListen());
+  };
+
+  useEffect(() => {
+    if (!voiceMode) return;
+    const t = setInterval(() => setCallSec((v) => v + 1), 1000);
+    return () => clearInterval(t);
+  }, [voiceMode]);
+
+  const toggleMute = () => {
+    const next = !mutedRef.current;
+    mutedRef.current = next; setMuted(next);
+    if (next) { vmStopRecognition(); setVmHint("🔇 মিউট করা আছে — কথা বলতে মিউট খুলুন।"); }
+    else { setVmHint(null); if (vmPhaseRef.current !== "speaking") vmListen(); }
   };
 
   /** Typed answers / tappable chips feed the exact same pipeline as speech. */
@@ -1327,27 +1402,32 @@ export default function ChatBot() {
             /* ── Voice mode: floating blue panel ── */
             <div className="flex-1 overflow-y-auto p-3">
               <div className="relative rounded-[26px] bg-gradient-to-b from-[#2563eb] via-[#1d4ed8] to-[#172554] text-white p-4 shadow-[0_18px_44px_rgba(37,99,235,.45)] overflow-hidden">
+                <span className="absolute top-3 left-3 flex items-center gap-1.5 bg-red-600 text-white text-[11px] font-extrabold px-2.5 py-1 rounded-full shadow"><span className="w-2 h-2 rounded-full bg-white animate-pulse"/>LIVE {String(Math.floor(callSec/60)).padStart(2,"0")}:{String(callSec%60).padStart(2,"0")}</span>
                 <button onClick={() => exitVoiceMode(true)} className="absolute top-3 right-3 w-8 h-8 rounded-full ring-1 ring-white/50 flex items-center justify-center hover:bg-white/15" aria-label="Close voice"><X size={16}/></button>
                 <div className="flex items-start gap-3">
                   <RobotMascot size={86} />
                   <div className="flex-1 space-y-2 pt-1 min-w-0">
                     <div className="bg-blue-500/50 ring-1 ring-white/25 rounded-2xl px-3 py-2 flex items-center gap-1 h-11 overflow-hidden">
-                      {waveBars.map((h, i) => (<span key={i} className="w-1 rounded-full bg-sky-200 origin-center" style={{ height: h, animation: vmState === "listening" || vmState === "speaking" ? `mms-wave .9s ease-in-out ${i * 0.07}s infinite` : undefined }} />))}
+                      {waveBars.map((h, i) => (<span key={i} className="w-1 rounded-full bg-sky-200 origin-center" style={{ height: vmState === "listening" ? Math.max(4, h * (0.35 + micLevel)) : h, animation: vmState === "speaking" ? `mms-wave .9s ease-in-out ${i * 0.07}s infinite` : undefined, transition: "height .08s" }} />))}
                     </div>
                     <div className="bg-[#0b1e4b]/80 ring-1 ring-white/20 rounded-2xl px-3 py-2">
-                      <p className="font-extrabold text-lg leading-snug">{vmState === "listening" ? "শুনছি... বলুন" : vmState === "speaking" ? "বলছি..." : vmState === "thinking" ? "ভাবছি..." : vmState === "paused" ? "থেমে আছে" : "ভয়েস মোড"}</p>
-                      <p className="text-xs text-sky-200">{vmState === "listening" ? "আপনার কথা শুনছি..." : "Mega Assistant আপনার সাথে আছে"}</p>
+                      <p className="font-extrabold text-lg leading-snug">{muted ? "মিউট করা আছে" : vmState === "listening" ? "শুনছি... বলুন" : vmState === "speaking" ? "বলছি..." : vmState === "thinking" ? "ভাবছি..." : vmState === "paused" ? "থেমে আছে" : "ভয়েস মোড"}</p>
+                      <p className="text-xs text-sky-200">{muted ? "মাইক বন্ধ — মিউট বাটনে চাপ দিন" : vmState === "listening" ? "আপনার কথা শুনছি... থামলেই উত্তর দেব" : vmState === "speaking" ? "মাঝখানে বললেই থেমে শুনব" : "Mega Assistant আপনার সাথে আছে"}</p>
                     </div>
                   </div>
                 </div>
                 <div className="flex items-center justify-center gap-4 py-4">
                   <div className="flex items-center gap-1">{waveBars.slice(0,5).map((h,i)=>(<span key={i} className="w-1 rounded-full bg-sky-300" style={{height:h, animation: vmState==="listening"?`mms-wave .8s ease-in-out ${i*0.08}s infinite`:undefined}}/>))}</div>
-                  <button onClick={() => { if (vmState === "paused") { vmErrorsRef.current = 0; setVmHint(null); vmListen(); } }}
+                  <button onClick={() => { if (vmState === "paused" && !muted) { vmErrorsRef.current = 0; setVmHint(null); void ensureMicStream().then((ok) => ok && vmListen()); } else toggleMute(); }}
                     className="w-[74px] h-[74px] rounded-full bg-gradient-to-br from-sky-400 to-blue-700 ring-4 ring-sky-300/60 flex items-center justify-center"
                     style={{ animation: vmState === "listening" ? "mms-glow 1.6s ease-in-out infinite" : undefined }} aria-label="Microphone">
-                    {vmState === "speaking" ? <Volume2 size={34}/> : vmState === "thinking" ? <Bot size={34}/> : vmState === "paused" ? <MicOff size={34}/> : <Mic size={34}/>}
+                    {muted ? <MicOff size={34}/> : vmState === "speaking" ? <Volume2 size={34}/> : vmState === "thinking" ? <Bot size={34}/> : vmState === "paused" ? <MicOff size={34}/> : <Mic size={34}/>}
                   </button>
                   <div className="flex items-center gap-1">{waveBars.slice(5,10).map((h,i)=>(<span key={i} className="w-1 rounded-full bg-sky-300" style={{height:h, animation: vmState==="listening"?`mms-wave .8s ease-in-out ${i*0.08}s infinite`:undefined}}/>))}</div>
+                </div>
+                <div className="flex items-center justify-center gap-3 pb-3">
+                  <button onClick={toggleMute} className={`px-4 py-2 rounded-full text-sm font-bold flex items-center gap-1.5 shadow ${muted ? "bg-red-500 text-white" : "bg-white/15 ring-1 ring-white/40 text-white"}`}>{muted ? <MicOff size={16}/> : <Mic size={16}/>} {muted ? "মিউট খুলুন" : "মিউট"}</button>
+                  <button onClick={() => exitVoiceMode(true)} className="px-4 py-2 rounded-full bg-red-600 text-white text-sm font-bold flex items-center gap-1.5 shadow"><PhoneOff size={16}/> কল শেষ</button>
                 </div>
                 {vmPrompt && <p className="text-sm bg-white text-slate-800 rounded-2xl rounded-bl-md px-3 py-2 mb-2 shadow">{vmPrompt}</p>}
                 {vmHeard && <p className="text-sm bg-orange-100 text-slate-800 rounded-2xl rounded-br-md px-3 py-2 mb-2 ml-auto w-fit max-w-[92%] shadow">আপনি: {vmHeard}</p>}
@@ -1410,7 +1490,7 @@ export default function ChatBot() {
                       ))}
                     </div>
                     {recognitionSupported && (
-                      <button onClick={enterVoiceMode} className="w-full py-2.5 rounded-full bg-gradient-to-r from-blue-600 to-sky-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md hover:opacity-95"><Mic size={17}/> ভয়েসে কথা বলুন</button>
+                      <button onClick={enterVoiceMode} className="w-full py-2.5 rounded-full bg-gradient-to-r from-blue-600 to-sky-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md hover:opacity-95"><Mic size={17}/> লাইভ ভয়েস কল</button>
                     )}
                   </div>
                 )}
@@ -1418,7 +1498,7 @@ export default function ChatBot() {
                   <div className="space-y-3">
                     <div className="flex items-end gap-1"><RobotMascot size={76}/><div className="flex-1 bg-white rounded-3xl rounded-bl-md px-4 py-3 shadow-md"><p className="text-sm text-slate-800">👋 আপনার রিসেলার ড্যাশবোর্ড সহকারী!<br/><span className="text-xs text-slate-500">অর্ডার, কমিশন, ইনসাইট সম্পর্কে জিজ্ঞাসা করুন</span></p></div></div>
                     <div className="flex flex-wrap gap-2 justify-center">{quickPrompts.map((q)=>(<button key={q.label} onClick={() => send(q.msg)} className="text-xs px-3 py-1.5 rounded-full bg-white border shadow-sm hover:bg-orange-50">{q.label}</button>))}</div>
-                    {recognitionSupported && <button onClick={enterVoiceMode} className="w-full py-2.5 rounded-full bg-gradient-to-r from-blue-600 to-sky-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md"><Mic size={17}/> ভয়েসে কথা বলুন</button>}
+                    {recognitionSupported && <button onClick={enterVoiceMode} className="w-full py-2.5 rounded-full bg-gradient-to-r from-blue-600 to-sky-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md"><Mic size={17}/> লাইভ ভয়েস কল</button>}
                   </div>
                 )}
 
