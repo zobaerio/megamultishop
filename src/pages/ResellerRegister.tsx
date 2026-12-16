@@ -162,10 +162,20 @@ export default function ResellerRegister() {
 
   if (!user) {
     return (
-      <div className="container py-16 text-center">
+      <div className="container py-10 sm:py-16 text-center">
         <h1 className="text-2xl font-display font-bold mb-4">রিসেলার হিসেবে যোগ দিন</h1>
         <p className="text-muted-foreground mb-4">রিসেলার হতে প্রথমে লগইন করুন।</p>
         <Link to="/login" className="text-primary hover:underline">লগইন করুন</Link>
+        <div className="mx-auto mt-8 max-w-md text-left">
+          <DropshippingDiagramSquare />
+        </div>
+        <p className="mt-4 text-sm text-muted-foreground">
+          বিস্তারিত জানতে{" "}
+          <Link to="/reseller-program" className="font-semibold text-primary hover:underline">
+            রিসেলার প্রোগ্রাম
+          </Link>{" "}
+          পেজ দেখুন।
+        </p>
       </div>
     );
   }
