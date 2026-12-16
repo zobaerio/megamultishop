@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { useLocation, Link } from "react-router-dom";
-import { MessageCircle, X, Send, Bot, Sparkles, FileDown, FileText, Share2, Copy, Link2, Mic, MicOff, Volume2, VolumeX, Square, ShoppingBag } from "lucide-react";
+import { X, Send, Bot, Sparkles, FileDown, FileText, Share2, Copy, Link2, Mic, MicOff, Volume2, VolumeX, Square, ShoppingBag, ChevronDown, Minus, MoreVertical, Tag, Package, Gift, Headphones, LifeBuoy, LayoutGrid, Smile, Paperclip, User } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -33,7 +33,26 @@ import { Suspense } from "react";
 const ShareLinkDialog = lazy(() => import("@/components/share/ShareLinkDialog"));
 import { toast } from "sonner";
 
-type Msg = { role: "user" | "assistant"; content: string };
+type Msg = { role: "user" | "assistant"; content: string; ts?: number };
+
+const fmtTime = (ts?: number) => ts ? new Date(ts).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : "";
+
+/** Cute original robot mascot with orange headphones (inline SVG, no asset download). */
+function RobotMascot({ size = 40 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true" className="shrink-0 drop-shadow">
+      <defs><linearGradient id="rm-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#ffffff"/><stop offset="100%" stopColor="#dbeafe"/></linearGradient><linearGradient id="rm-face" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#1e3a8a"/><stop offset="100%" stopColor="#0b1226"/></linearGradient></defs>
+      <path d="M22 42a28 28 0 0 1 56 0" fill="none" stroke="#f97316" strokeWidth="6" strokeLinecap="round"/>
+      <rect x="12" y="40" width="14" height="22" rx="7" fill="#f97316"/><rect x="74" y="40" width="14" height="22" rx="7" fill="#f97316"/>
+      <rect x="20" y="24" width="60" height="48" rx="22" fill="url(#rm-body)" stroke="#bfdbfe"/>
+      <rect x="27" y="31" width="46" height="34" rx="16" fill="url(#rm-face)"/>
+      <path d="M36 47q4-6 8 0" stroke="#38bdf8" strokeWidth="3.5" fill="none" strokeLinecap="round"/><path d="M56 47q4-6 8 0" stroke="#38bdf8" strokeWidth="3.5" fill="none" strokeLinecap="round"/>
+      <path d="M43 56q7 6 14 0" stroke="#38bdf8" strokeWidth="3.5" fill="none" strokeLinecap="round"/>
+      <ellipse cx="50" cy="86" rx="20" ry="12" fill="url(#rm-body)" stroke="#bfdbfe"/>
+      <text x="50" y="91" textAnchor="middle" fontSize="13" fontWeight="800" fill="#f97316">M</text>
+    </svg>
+  );
+}
 
 // ---- Voice mode (hands-free conversation + voice-guided ordering) ----
 type VmState = "idle" | "listening" | "thinking" | "speaking" | "paused";
@@ -129,6 +148,10 @@ export default function ChatBot() {
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [emojiOpen, setEmojiOpen] = useState(false);
+  const [cardProducts, setCardProducts] = useState<Record<string, VoiceProduct>>({});
+  const attachRef = useRef<HTMLInputElement>(null);
   const [shareBlob, setShareBlob] = useState<{ blob: Blob; filename: string; mimeType: string; title: string } | null>(null);
   // Voice state
   const [voiceOn, setVoiceOn] = useState<boolean>(() => {
@@ -195,6 +218,16 @@ export default function ChatBot() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [messages, isLoading, resellerMode, session]);
 
+  // Real product cards inside chat: resolve /product/<slug> links in replies.
+  useEffect(() => {
+    const slugs = new Set<string>();
+    messages.forEach((m) => { if (m.role === "assistant") { const re = /\/product\/([a-zA-Z0-9-]+)/g; let x; while ((x = re.exec(m.content))) slugs.add(x[1]); } });
+    slugs.forEach((slug) => {
+      if (!cardProducts[slug]) fetchProductBySlug(slug).then((p) => { if (p) setCardProducts((prev) => ({ ...prev, [slug]: p })); });
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [messages]);
+
   const streamChat = async (allMessages: Msg[]) => {
     const token = session?.access_token || import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
     const resp = await fetch(CHAT_URL, {
@@ -228,7 +261,7 @@ export default function ChatBot() {
         if (last?.role === "assistant") {
           return prev.map((m, i) => (i === prev.length - 1 ? { ...m, content: text } : m));
         }
-        return [...prev, { role: "assistant", content: text }];
+        return [...prev, { role: "assistant", content: text, ts: Date.now() }];
       });
     };
 
@@ -263,7 +296,7 @@ export default function ChatBot() {
   const send = async (text: string) => {
     if (!text.trim() || isLoading) return;
     stopAllSpeech();
-    const userMsg: Msg = { role: "user", content: text.trim() };
+    const userMsg: Msg = { role: "user", content: text.trim(), ts: Date.now() };
     const updated = [...messages, userMsg];
     setMessages(updated);
     setInput("");
@@ -273,7 +306,7 @@ export default function ChatBot() {
     } catch (e: any) {
       setMessages((prev) => [
         ...prev,
-        { role: "assistant", content: `⚠️ ${e.message || "Something went wrong. Please try again."}` },
+        { role: "assistant", content: `⚠️ ${e.message || "Something went wrong. Please try again."}`, ts: Date.now() },
       ]);
     }
     setIsLoading(false);
@@ -666,7 +699,7 @@ export default function ChatBot() {
     }
     const greeting =
       "আসসালামু আলাইকুম! আমি মেগা অ্যাসিস্ট্যান্ট। বলুন তো, আজ কী খুঁজছেন?";
-    setMessages((prev) => [...prev, { role: "assistant", content: greeting }]);
+    setMessages((prev) => [...prev, { role: "assistant", content: greeting, ts: Date.now() }]);
     vmSpeak(greeting, () => vmListen());
   };
 
@@ -1236,467 +1269,237 @@ export default function ChatBot() {
   // Storefront assistant must not float over the admin workspace.
   if (location.pathname.startsWith("/admin")) return null;
 
+  const slugsIn = (content: string) => Array.from(new Set(Array.from(content.matchAll(/\/product\/([a-zA-Z0-9-]+)/g)).map((x) => x[1]))).slice(0, 3);
+  const quickCards = [
+    { icon: <ShoppingBag size={26} className="text-[#ff5722]" />, label: "প্রোডাক্ট দেখুন", msg: "আপনাদের প্রোডাক্টগুলো দেখান" },
+    { icon: <Tag size={26} className="text-sky-500" />, label: "অফার & ডিসকাউন্ট", msg: "আজকের অফার আর ডিসকাউন্টগুলো বলুন" },
+    { icon: <Package size={26} className="text-orange-500" />, label: "অর্ডার ট্র্যাক করুন", msg: "আমার অর্ডার ট্র্যাক করতে চাই" },
+  ];
+  const bottomChips = [
+    { icon: <Gift size={18} className="text-indigo-500" />, label: "অফার", msg: "আজকের অফারগুলো বলুন" },
+    { icon: <Headphones size={18} className="text-sky-500" />, label: "সার্ভিস", msg: "আপনাদের সার্ভিস সম্পর্কে বলুন" },
+    { icon: <LifeBuoy size={18} className="text-emerald-500" />, label: "সাপোর্ট", msg: "আমার সাহায্য দরকার" },
+    { icon: <LayoutGrid size={18} className="text-indigo-500" />, label: "আরও অপশন", msg: "আর কী কী করতে পারবেন?" },
+  ];
+  const waveBars = [10, 18, 26, 14, 30, 20, 12, 24, 16, 28, 14, 20];
+
   return (
     <>
+      <style>{`@keyframes mms-wave{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}} @keyframes mms-glow{0%,100%{box-shadow:0 0 0 0 rgba(56,189,248,.55),0 0 24px rgba(56,189,248,.8)}50%{box-shadow:0 0 0 10px rgba(56,189,248,0),0 0 36px rgba(56,189,248,1)}}`}</style>
       {/* Floating button */}
-      <button
-        onClick={handleToggleOpen}
-        className="fixed bottom-20 right-5 z-50 w-11 h-11 rounded-full bg-gradient-primary text-primary-foreground shadow-xl flex items-center justify-center hover:scale-105 transition-transform"
-        aria-label="Chat"
-      >
-        {open ? <X size={20} /> : <MessageCircle size={20} />}
-        {resellerMode && !open && (
-          <span className="absolute -top-1 -right-1 bg-accent text-accent-foreground text-[10px] font-bold rounded-full px-1.5 py-0.5 flex items-center gap-0.5">
-            <Sparkles size={10} /> AI
-          </span>
-        )}
+      <button onClick={handleToggleOpen} aria-label="Chat"
+        className="fixed bottom-20 right-4 z-50 w-14 h-14 rounded-full bg-gradient-to-br from-[#ff7a18] to-[#f43f1e] shadow-[0_10px_28px_rgba(255,87,34,.45)] flex items-center justify-center hover:scale-105 transition-transform ring-4 ring-white/70">
+        {open ? <X size={24} className="text-white" /> : <RobotMascot size={44} />}
+        {resellerMode && !open && (<span className="absolute -top-1 -right-1 bg-accent text-accent-foreground text-[10px] font-bold rounded-full px-1.5 py-0.5 flex items-center gap-0.5"><Sparkles size={10} /> AI</span>)}
       </button>
 
-      {/* Chat window */}
       {open && (
-        <div className="fixed bottom-40 right-5 z-50 w-[380px] max-w-[calc(100vw-2rem)] h-[540px] max-h-[75vh] bg-card border border-border rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-bottom-4">
+        <div className="fixed bottom-[9.5rem] right-2 sm:right-5 z-50 w-[392px] max-w-[calc(100vw-1rem)] h-[600px] max-h-[78vh] rounded-[28px] shadow-[0_24px_60px_rgba(30,58,138,.28)] flex flex-col overflow-hidden animate-in slide-in-from-bottom-4 border border-white/60 bg-gradient-to-b from-[#fff7ed] via-[#eef4ff] to-[#e8efff]">
           {/* Header */}
-          <div className="bg-gradient-primary text-primary-foreground px-4 py-3 flex items-center gap-2">
-            <Bot size={20} />
-            <div className="flex-1">
-              <p className="font-bold text-sm flex items-center gap-1.5">
-                Mega Assistant
-                {resellerMode && (
-                  <span className="text-[10px] bg-white/20 px-1.5 py-0.5 rounded-full flex items-center gap-1">
-                    <Sparkles size={10} /> Reseller Mode
-                  </span>
-                )}
-              </p>
-              <p className="text-xs opacity-80">
-                {resellerMode
-                  ? `${profile?.full_name || "Reseller"} • আপনার ডেটা সম্পর্কে জিজ্ঞাসা করুন`
-                  : "Bengali & English Support"}
-              </p>
-            </div>
-            {speechSupported && (
-              <button
-                onClick={toggleVoice}
-                title={voiceOn ? "ভয়েস উত্তর বন্ধ করুন" : "ভয়েস উত্তর চালু করুন"}
-                className="p-1.5 rounded hover:bg-white/10 opacity-80 hover:opacity-100"
-              >
-                {voiceOn ? <Volume2 size={16} /> : <VolumeX size={16} />}
-              </button>
-            )}
-            {messages.length > 0 && (
-              <div className="flex items-center gap-1">
-                <button
-                  onClick={() => exportChat("csv")}
-                  title="CSV এক্সপোর্ট"
-                  className="p-1.5 rounded hover:bg-white/10 opacity-80 hover:opacity-100"
-                >
-                  <FileText size={14} />
-                </button>
-                <button
-                  onClick={() => exportChat("pdf")}
-                  title="PDF এক্সপোর্ট"
-                  className="p-1.5 rounded hover:bg-white/10 opacity-80 hover:opacity-100"
-                >
-                  <FileDown size={14} />
-                </button>
-                <button
-                  onClick={shareAllChat}
-                  title="শেয়ার"
-                  className="p-1.5 rounded hover:bg-white/10 opacity-80 hover:opacity-100"
-                >
-                  <Share2 size={14} />
-                </button>
-                <button
-                  onClick={openShareLinkForChat}
-                  title="শেয়ার লিংক (মেয়াদ/পাসওয়ার্ড)"
-                  className="p-1.5 rounded hover:bg-white/10 opacity-80 hover:opacity-100"
-                >
-                  <Link2 size={14} />
-                </button>
-                <button
-                  onClick={clearChat}
-                  className="text-xs opacity-70 hover:opacity-100 px-2 py-1 rounded hover:bg-white/10"
-                >
-                  Clear
-                </button>
+          <div className="relative bg-gradient-to-r from-[#ff7a18] via-[#ff5722] to-[#f43f1e] text-white px-4 pt-3 pb-5 rounded-b-[26px] shadow-md">
+            <div className="flex items-center gap-2.5">
+              <div className="w-10 h-10 rounded-xl bg-white/15 ring-1 ring-white/40 flex items-center justify-center shrink-0"><span className="relative"><ShoppingBag size={24} /><span className="absolute inset-0 flex items-center justify-center text-[11px] font-black pt-1">M</span></span></div>
+              <div className="flex-1 min-w-0">
+                <p className="font-extrabold text-[17px] leading-tight truncate">MegaMultiShop</p>
+                <p className="text-[11px] opacity-90 leading-tight">{resellerMode ? `${profile?.full_name || "Reseller"} • রিসেলার সহকারী` : "Shop Smart, Live Better"}</p>
               </div>
-            )}
+              <span className="flex items-center gap-1.5 text-xs font-semibold"><span className="w-2.5 h-2.5 rounded-full bg-green-400 ring-2 ring-white/50 animate-pulse" />Online</span>
+              <div className="relative">
+                <button onClick={() => setMenuOpen(!menuOpen)} className="p-1.5 rounded-full hover:bg-white/15" aria-label="Menu"><MoreVertical size={18} /></button>
+                {menuOpen && (
+                  <div className="absolute right-0 top-9 w-52 bg-white text-slate-800 rounded-2xl shadow-2xl border p-1.5 z-20 text-sm">
+                    {speechSupported && <button className="w-full text-left px-3 py-2 rounded-xl hover:bg-orange-50 flex gap-2 items-center" onClick={() => { toggleVoice(); setMenuOpen(false); }}>{voiceOn ? <Volume2 size={15}/> : <VolumeX size={15}/>} ভয়েস উত্তর {voiceOn ? "বন্ধ" : "চালু"} করুন</button>}
+                    {messages.length > 0 && <>
+                      <button className="w-full text-left px-3 py-2 rounded-xl hover:bg-orange-50 flex gap-2 items-center" onClick={() => { exportChat("csv"); setMenuOpen(false); }}><FileText size={15}/> CSV এক্সপোর্ট</button>
+                      <button className="w-full text-left px-3 py-2 rounded-xl hover:bg-orange-50 flex gap-2 items-center" onClick={() => { exportChat("pdf"); setMenuOpen(false); }}><FileDown size={15}/> PDF এক্সপোর্ট</button>
+                      <button className="w-full text-left px-3 py-2 rounded-xl hover:bg-orange-50 flex gap-2 items-center" onClick={() => { shareAllChat(); setMenuOpen(false); }}><Share2 size={15}/> শেয়ার</button>
+                      <button className="w-full text-left px-3 py-2 rounded-xl hover:bg-orange-50 flex gap-2 items-center" onClick={() => { openShareLinkForChat(); setMenuOpen(false); }}><Link2 size={15}/> শেয়ার লিংক</button>
+                      <button className="w-full text-left px-3 py-2 rounded-xl hover:bg-red-50 text-red-600 flex gap-2 items-center" onClick={() => { clearChat(); setMenuOpen(false); }}><X size={15}/> চ্যাট মুছুন (Clear)</button>
+                    </>}
+                  </div>
+                )}
+              </div>
+              <button onClick={handleToggleOpen} className="p-1.5 rounded-full hover:bg-white/15" aria-label="Minimize"><Minus size={18} /></button>
+              <button onClick={handleToggleOpen} className="p-1.5 rounded-full hover:bg-white/15" aria-label="Close"><X size={18} /></button>
+            </div>
           </div>
 
-          {/* Voice mode entry */}
-          {recognitionSupported && !voiceMode && (
-            <button
-              onClick={enterVoiceMode}
-              className="mx-3 mt-3 py-2.5 rounded-xl bg-[#ff5722] text-white font-bold text-sm flex items-center justify-center gap-2 hover:opacity-90 transition-opacity"
-            >
-              <Mic size={17} /> 🎤 ভয়েসে কথা বলুন
-            </button>
-          )}
-
           {voiceMode ? (
-            /* ── Voice mode panel ── */
-            <div className="flex-1 overflow-y-auto p-4 flex flex-col items-center gap-3">
-              <div
-                className={`w-20 h-20 rounded-full flex items-center justify-center text-white shrink-0 transition-all ${
-                  vmState === "listening"
-                    ? "bg-[#ff5722] animate-pulse scale-105"
-                    : vmState === "speaking"
-                      ? "bg-primary"
-                      : vmState === "thinking"
-                        ? "bg-amber-500"
-                        : "bg-muted-foreground"
-                }`}
-              >
-                {vmState === "speaking" ? (
-                  <Volume2 size={34} />
-                ) : vmState === "thinking" ? (
-                  <Bot size={34} />
-                ) : vmState === "listening" ? (
-                  <Mic size={34} />
-                ) : (
-                  <MicOff size={34} />
-                )}
+            /* ── Voice mode: floating blue panel ── */
+            <div className="flex-1 overflow-y-auto p-3">
+              <div className="relative rounded-[26px] bg-gradient-to-b from-[#2563eb] via-[#1d4ed8] to-[#172554] text-white p-4 shadow-[0_18px_44px_rgba(37,99,235,.45)] overflow-hidden">
+                <button onClick={() => exitVoiceMode(true)} className="absolute top-3 right-3 w-8 h-8 rounded-full ring-1 ring-white/50 flex items-center justify-center hover:bg-white/15" aria-label="Close voice"><X size={16}/></button>
+                <div className="flex items-start gap-3">
+                  <RobotMascot size={86} />
+                  <div className="flex-1 space-y-2 pt-1 min-w-0">
+                    <div className="bg-blue-500/50 ring-1 ring-white/25 rounded-2xl px-3 py-2 flex items-center gap-1 h-11 overflow-hidden">
+                      {waveBars.map((h, i) => (<span key={i} className="w-1 rounded-full bg-sky-200 origin-center" style={{ height: h, animation: vmState === "listening" || vmState === "speaking" ? `mms-wave .9s ease-in-out ${i * 0.07}s infinite` : undefined }} />))}
+                    </div>
+                    <div className="bg-[#0b1e4b]/80 ring-1 ring-white/20 rounded-2xl px-3 py-2">
+                      <p className="font-extrabold text-lg leading-snug">{vmState === "listening" ? "শুনছি... বলুন" : vmState === "speaking" ? "বলছি..." : vmState === "thinking" ? "ভাবছি..." : vmState === "paused" ? "থেমে আছে" : "ভয়েস মোড"}</p>
+                      <p className="text-xs text-sky-200">{vmState === "listening" ? "আপনার কথা শুনছি..." : "Mega Assistant আপনার সাথে আছে"}</p>
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center justify-center gap-4 py-4">
+                  <div className="flex items-center gap-1">{waveBars.slice(0,5).map((h,i)=>(<span key={i} className="w-1 rounded-full bg-sky-300" style={{height:h, animation: vmState==="listening"?`mms-wave .8s ease-in-out ${i*0.08}s infinite`:undefined}}/>))}</div>
+                  <button onClick={() => { if (vmState === "paused") { vmErrorsRef.current = 0; setVmHint(null); vmListen(); } }}
+                    className="w-[74px] h-[74px] rounded-full bg-gradient-to-br from-sky-400 to-blue-700 ring-4 ring-sky-300/60 flex items-center justify-center"
+                    style={{ animation: vmState === "listening" ? "mms-glow 1.6s ease-in-out infinite" : undefined }} aria-label="Microphone">
+                    {vmState === "speaking" ? <Volume2 size={34}/> : vmState === "thinking" ? <Bot size={34}/> : vmState === "paused" ? <MicOff size={34}/> : <Mic size={34}/>}
+                  </button>
+                  <div className="flex items-center gap-1">{waveBars.slice(5,10).map((h,i)=>(<span key={i} className="w-1 rounded-full bg-sky-300" style={{height:h, animation: vmState==="listening"?`mms-wave .8s ease-in-out ${i*0.08}s infinite`:undefined}}/>))}</div>
+                </div>
+                {vmPrompt && <p className="text-sm bg-white text-slate-800 rounded-2xl rounded-bl-md px-3 py-2 mb-2 shadow">{vmPrompt}</p>}
+                {vmHeard && <p className="text-sm bg-orange-100 text-slate-800 rounded-2xl rounded-br-md px-3 py-2 mb-2 ml-auto w-fit max-w-[92%] shadow">আপনি: {vmHeard}</p>}
+                {vmHint && <p className="text-xs bg-red-500/20 ring-1 ring-red-300/40 rounded-xl px-3 py-1.5 text-center mb-2">{vmHint}</p>}
               </div>
-              <p className="font-bold text-sm text-foreground">
-                {vmState === "listening"
-                  ? "শুনছি… বলুন"
-                  : vmState === "speaking"
-                    ? "বলছি…"
-                    : vmState === "thinking"
-                      ? "ভাবছি…"
-                      : vmState === "paused"
-                        ? "থেমে আছে"
-                        : "ভয়েস মোড"}
-              </p>
-              {vmPrompt && (
-                <p className="text-sm text-center bg-muted text-foreground rounded-2xl rounded-bl-md px-3 py-2 max-w-[92%]">
-                  🤖 {vmPrompt}
-                </p>
-              )}
-              {vmHeard && (
-                <p className="text-sm text-center bg-primary/10 text-foreground rounded-2xl rounded-br-md px-3 py-2 max-w-[92%]">
-                  🧑 আপনি: {vmHeard}
-                </p>
-              )}
-              {vmHint && (
-                <p className="text-xs text-destructive bg-destructive/10 rounded-lg px-3 py-1.5 text-center">
-                  {vmHint}
-                </p>
-              )}
 
               {orderActive && draftRef.current.product && (
-                <div className="w-full text-xs bg-muted/60 text-foreground rounded-xl px-3 py-2 space-y-0.5">
-                  <p className="font-bold flex items-center gap-1">
-                    <ShoppingBag size={12} /> আপনার অর্ডার
-                  </p>
-                  <p>
-                    📦 {draftRef.current.product.name}
-                    {draftRef.current.size ? ` — সাইজ ${draftRef.current.size}` : ""} × {draftRef.current.qty}
-                  </p>
+                <div className="mt-3 text-xs bg-white text-slate-800 rounded-2xl px-3 py-2.5 space-y-0.5 shadow">
+                  <p className="font-bold flex items-center gap-1"><ShoppingBag size={12}/> আপনার অর্ডার</p>
+                  <p>📦 {draftRef.current.product.name}{draftRef.current.size ? ` — সাইজ ${draftRef.current.size}` : ""} × {draftRef.current.qty}</p>
                   {draftRef.current.name && <p>👤 {draftRef.current.name}</p>}
                   {draftRef.current.phone && <p>📞 {draftRef.current.phone}</p>}
                   {draftRef.current.address && <p>📍 {draftRef.current.address}</p>}
                 </div>
               )}
-
-              {orderStepUi === "size" && draftRef.current.product && (
-                <div className="flex flex-wrap gap-2 justify-center">
-                  {draftRef.current.product.sizes.map((s) => (
-                    <button
-                      key={s}
-                      onClick={() => submitVmText(s)}
-                      className="px-3 py-1.5 rounded-full border border-[#ff5722] text-[#ff5722] text-sm font-bold"
-                    >
-                      {s}
-                    </button>
-                  ))}
-                </div>
-              )}
-              {orderStepUi === "district_zone" && (
-                <div className="flex gap-2">
-                  <button
-                    onClick={() => submitVmText("ঢাকার ভিতরে")}
-                    className="px-3 py-1.5 rounded-full border border-[#ff5722] text-[#ff5722] text-sm font-bold"
-                  >
-                    ঢাকার ভিতরে
-                  </button>
-                  <button
-                    onClick={() => submitVmText("ঢাকার বাইরে")}
-                    className="px-3 py-1.5 rounded-full border border-[#ff5722] text-[#ff5722] text-sm font-bold"
-                  >
-                    ঢাকার বাইরে
-                  </button>
-                </div>
-              )}
-              {orderStepUi === "payment" && (
-                <div className="flex flex-wrap gap-2 justify-center">
-                  {["ক্যাশ অন ডেলিভারি", "বিকাশ", "নগদ"].map((label) => (
-                    <button
-                      key={label}
-                      onClick={() => submitVmText(label)}
-                      className="px-3 py-1.5 rounded-full border border-[#ff5722] text-[#ff5722] text-sm font-bold"
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-              )}
-              {(orderStepUi === "confirm" ||
-                orderStepUi === "product_confirm" ||
-                orderStepUi === "phone_confirm" ||
-                orderStepUi === "retry") && (
-                <div className="flex gap-2">
-                  <button
-                    onClick={() => submitVmText("হ্যাঁ")}
-                    className="px-4 py-1.5 rounded-full bg-[#ff5722] text-white text-sm font-bold"
-                  >
-                    হ্যাঁ
-                  </button>
-                  <button
-                    onClick={() => submitVmText("না")}
-                    className="px-4 py-1.5 rounded-full border border-border text-sm font-bold"
-                  >
-                    না
-                  </button>
-                  {orderStepUi === "confirm" && (
-                    <button
-                      onClick={() => submitVmText("বাতিল")}
-                      className="px-4 py-1.5 rounded-full border border-destructive text-destructive text-sm font-bold"
-                    >
-                      বাতিল
-                    </button>
-                  )}
-                </div>
-              )}
-
+              <div className="flex flex-wrap gap-2 justify-center mt-3">
+                {orderStepUi === "size" && draftRef.current.product?.sizes.map((s) => (<button key={s} onClick={() => submitVmText(s)} className="px-3 py-1.5 rounded-full bg-white border border-[#ff5722] text-[#ff5722] text-sm font-bold shadow-sm">{s}</button>))}
+                {orderStepUi === "district_zone" && <><button onClick={() => submitVmText("ঢাকার ভিতরে")} className="px-3 py-1.5 rounded-full bg-white border border-[#ff5722] text-[#ff5722] text-sm font-bold">ঢাকার ভিতরে</button><button onClick={() => submitVmText("ঢাকার বাইরে")} className="px-3 py-1.5 rounded-full bg-white border border-[#ff5722] text-[#ff5722] text-sm font-bold">ঢাকার বাইরে</button></>}
+                {orderStepUi === "payment" && ["ক্যাশ অন ডেলিভারি","বিকাশ","নগদ"].map((l)=>(<button key={l} onClick={() => submitVmText(l)} className="px-3 py-1.5 rounded-full bg-white border border-[#ff5722] text-[#ff5722] text-sm font-bold">{l}</button>))}
+                {(orderStepUi === "confirm" || orderStepUi === "product_confirm" || orderStepUi === "phone_confirm" || orderStepUi === "retry") && <>
+                  <button onClick={() => submitVmText("হ্যাঁ")} className="px-5 py-1.5 rounded-full bg-[#ff5722] text-white text-sm font-bold shadow">হ্যাঁ</button>
+                  <button onClick={() => submitVmText("না")} className="px-5 py-1.5 rounded-full bg-white border text-sm font-bold">না</button>
+                  {orderStepUi === "confirm" && <button onClick={() => submitVmText("বাতিল")} className="px-4 py-1.5 rounded-full bg-white border border-red-400 text-red-600 text-sm font-bold">বাতিল</button>}
+                </>}
+              </div>
               {orderCard && (
-                <div className="w-full rounded-xl border border-green-500/40 bg-green-500/10 px-3 py-3 text-center space-y-1">
-                  <p className="font-bold text-sm text-foreground">✅ অর্ডার সফল হয়েছে!</p>
-                  <p className="text-sm text-foreground">
-                    ট্র্যাকিং আইডি: <strong>{orderCard.trackingId}</strong>
-                  </p>
-                  <p className="text-sm text-foreground">মোট: ৳{orderCard.total}</p>
-                  <Link
-                    to={`/track-order?tid=${orderCard.trackingId}`}
-                    className="inline-block mt-1 text-sm font-bold text-[#ff5722] underline"
-                  >
-                    অর্ডার ট্র্যাক করুন
-                  </Link>
+                <div className="mt-3 rounded-2xl border border-green-300 bg-green-50 px-3 py-3 text-center space-y-1 shadow-sm">
+                  <p className="font-bold text-sm">✅ অর্ডার সফল হয়েছে!</p>
+                  <p className="text-sm">ট্র্যাকিং আইডি: <strong>{orderCard.trackingId}</strong></p>
+                  <p className="text-sm">মোট: ৳{orderCard.total}</p>
+                  <Link to={`/track-order?tid=${orderCard.trackingId}`} className="inline-block mt-1 text-sm font-bold text-[#ff5722] underline">অর্ডার ট্র্যাক করুন</Link>
                 </div>
               )}
-
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  submitVmText(vmTyped);
-                }}
-                className="w-full flex gap-2 mt-auto"
-              >
-                <input
-                  value={vmTyped}
-                  onChange={(e) => setVmTyped(e.target.value)}
-                  placeholder="অথবা এখানে লিখে দিন…"
-                  className="flex-1 px-3 py-2 text-sm rounded-lg border border-input bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-                />
-                <button
-                  type="submit"
-                  disabled={!vmTyped.trim()}
-                  className="p-2 rounded-lg bg-primary text-primary-foreground disabled:opacity-50"
-                >
-                  <Send size={18} />
-                </button>
+              <form onSubmit={(e) => { e.preventDefault(); submitVmText(vmTyped); }} className="flex gap-2 mt-3">
+                <input value={vmTyped} onChange={(e) => setVmTyped(e.target.value)} placeholder="অথবা এখানে লিখে দিন…" className="flex-1 min-w-0 px-4 py-2.5 text-sm rounded-full border bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-sky-400" />
+                <button type="submit" disabled={!vmTyped.trim()} className="w-11 h-11 rounded-full bg-gradient-to-br from-[#ff7a18] to-[#f43f1e] text-white flex items-center justify-center disabled:opacity-50 shadow"><Send size={18}/></button>
               </form>
-
-              <div className="flex gap-2 w-full">
-                {!orderActive && !orderCard && (
-                  <button
-                    onClick={() => {
-                      vmStopRecognition();
-                      stopAllSpeech();
-                      void startOrderFlow("");
-                    }}
-                    className="flex-1 py-2.5 rounded-lg bg-[#ff5722] text-white font-bold text-sm flex items-center justify-center gap-1.5"
-                  >
-                    <ShoppingBag size={16} /> ভয়েসে অর্ডার করুন
-                  </button>
-                )}
-                {vmState === "paused" && (
-                  <button
-                    onClick={() => {
-                      vmErrorsRef.current = 0;
-                      setVmHint(null);
-                      vmListen();
-                    }}
-                    className="flex-1 py-2.5 rounded-lg bg-primary text-primary-foreground font-bold text-sm"
-                  >
-                    আবার চেষ্টা করুন
-                  </button>
-                )}
-                <button
-                  onClick={() => exitVoiceMode(true)}
-                  className="flex-1 py-2.5 rounded-lg bg-destructive text-destructive-foreground font-bold text-sm flex items-center justify-center gap-1.5"
-                >
-                  <Square size={15} /> বন্ধ করুন
-                </button>
+              <div className="flex gap-2 mt-3">
+                {!orderActive && !orderCard && <button onClick={() => { vmStopRecognition(); stopAllSpeech(); void startOrderFlow(""); }} className="flex-1 py-2.5 rounded-full bg-[#ff5722] text-white font-bold text-sm flex items-center justify-center gap-1.5 shadow"><ShoppingBag size={16}/> ভয়েসে অর্ডার করুন</button>}
+                {vmState === "paused" && <button onClick={() => { vmErrorsRef.current = 0; setVmHint(null); vmListen(); }} className="flex-1 py-2.5 rounded-full bg-blue-600 text-white font-bold text-sm shadow">আবার চেষ্টা করুন</button>}
+                <button onClick={() => exitVoiceMode(true)} className="flex-1 py-2.5 rounded-full bg-red-500 text-white font-bold text-sm flex items-center justify-center gap-1.5 shadow"><Square size={15}/> বন্ধ করুন</button>
               </div>
             </div>
           ) : (
             <>
-              {/* Messages */}
-              <div ref={scrollRef} className="flex-1 overflow-y-auto p-3 space-y-3">
-            {messages.length === 0 && (
-              <div className="space-y-3">
-                <p className="text-sm text-muted-foreground text-center mt-4">
-                  {resellerMode ? (
-                    <>
-                      👋 আপনার রেসেলার ড্যাশবোর্ড সহকারী!<br />
-                      <span className="text-xs">অর্ডার, কমিশন, ইনসাইট সম্পর্কে জিজ্ঞাসা করুন</span>
-                    </>
-                  ) : (
-                    <>
-                      আসসালামু আলাইকুম! আমি মেগা অ্যাসিস্ট্যান্ট — বলুন তো, আজ কী খুঁজছেন?<br />
-                      <span className="text-xs">বলুন, আজ কী খুঁজছেন? পছন্দের পণ্য খুঁজে দেব, দাম জানাব — এমনকি 🎤 ভয়েসে কথা বলেও অর্ডার করতে পারবেন!</span>
-                    </>
-                  )}
-                </p>
-                <div className="flex flex-wrap gap-2 justify-center">
-                  {quickPrompts.map((q) => (
-                    <button
-                      key={q.label}
-                      onClick={() => send(q.msg)}
-                      className="text-xs px-3 py-1.5 rounded-full border border-border bg-background hover:bg-accent hover:text-accent-foreground transition-colors"
-                    >
-                      {q.label}
+              <div ref={scrollRef} className="flex-1 overflow-y-auto px-3 py-3 space-y-3">
+                {messages.length === 0 && !resellerMode && (
+                  <div className="space-y-3">
+                    <div className="flex items-end gap-1">
+                      <RobotMascot size={92} />
+                      <div className="flex-1 bg-white rounded-3xl rounded-bl-md px-4 py-3 shadow-md border border-orange-100">
+                        <p className="text-[15px] leading-snug text-slate-800"><strong>Hello! আমি Mega Assistant</strong> 👋<br/>আপনার জন্য এখানে আছি।<br/>কি জানতে চান?</p>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-3 gap-2">
+                      {quickCards.map((c) => (
+                        <button key={c.label} onClick={() => send(c.msg)} className="bg-white rounded-2xl py-3 px-1 shadow-md border border-slate-100 flex flex-col items-center gap-1.5 hover:scale-[1.03] transition-transform">
+                          {c.icon}<span className="text-[11px] font-bold text-slate-700 leading-tight text-center">{c.label}</span>
+                        </button>
+                      ))}
+                    </div>
+                    {recognitionSupported && (
+                      <button onClick={enterVoiceMode} className="w-full py-2.5 rounded-full bg-gradient-to-r from-blue-600 to-sky-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md hover:opacity-95"><Mic size={17}/> ভয়েসে কথা বলুন</button>
+                    )}
+                  </div>
+                )}
+                {messages.length === 0 && resellerMode && (
+                  <div className="space-y-3">
+                    <div className="flex items-end gap-1"><RobotMascot size={76}/><div className="flex-1 bg-white rounded-3xl rounded-bl-md px-4 py-3 shadow-md"><p className="text-sm text-slate-800">👋 আপনার রিসেলার ড্যাশবোর্ড সহকারী!<br/><span className="text-xs text-slate-500">অর্ডার, কমিশন, ইনসাইট সম্পর্কে জিজ্ঞাসা করুন</span></p></div></div>
+                    <div className="flex flex-wrap gap-2 justify-center">{quickPrompts.map((q)=>(<button key={q.label} onClick={() => send(q.msg)} className="text-xs px-3 py-1.5 rounded-full bg-white border shadow-sm hover:bg-orange-50">{q.label}</button>))}</div>
+                    {recognitionSupported && <button onClick={enterVoiceMode} className="w-full py-2.5 rounded-full bg-gradient-to-r from-blue-600 to-sky-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md"><Mic size={17}/> ভয়েসে কথা বলুন</button>}
+                  </div>
+                )}
+
+                {messages.map((m, i) => {
+                  const slugs = m.role === "assistant" ? slugsIn(m.content) : [];
+                  const cards = slugs.map((sl) => cardProducts[sl]).filter(Boolean) as VoiceProduct[];
+                  return (
+                    <div key={i} className={`flex flex-col ${m.role === "user" ? "items-end" : "items-start"}`}>
+                      <div className={`flex items-end gap-1.5 max-w-full ${m.role === "user" ? "flex-row-reverse" : ""}`}>
+                        {m.role === "assistant" ? <span className="w-9 h-9 rounded-full bg-white shadow border flex items-center justify-center overflow-hidden shrink-0"><RobotMascot size={34}/></span>
+                          : <span className="w-9 h-9 rounded-full bg-orange-200 text-orange-800 shadow flex items-center justify-center shrink-0"><User size={18}/></span>}
+                        <div className={`max-w-[82%] rounded-3xl px-3.5 py-2.5 text-sm shadow-md ${m.role === "user" ? "bg-gradient-to-br from-[#ffb25e] to-[#ff8a3d] text-slate-900 rounded-br-md" : "bg-white text-slate-800 rounded-bl-md border border-slate-100"}`}>
+                          {m.role === "assistant" ? <div className="prose prose-sm max-w-none [&>p]:m-0"><ReactMarkdown>{m.content}</ReactMarkdown></div> : m.content}
+                        </div>
+                      </div>
+                      {m.ts && <span className={`text-[10px] text-slate-400 mt-0.5 ${m.role === "user" ? "mr-11" : "ml-11"}`}>{fmtTime(m.ts)}</span>}
+                      {cards.length > 0 && (
+                        <div className="ml-10 mt-2 w-[calc(100%-2.5rem)]">
+                          <div className="grid grid-cols-3 gap-2">
+                            {cards.map((p) => (
+                              <div key={p.id} className="bg-white rounded-2xl shadow-md border border-slate-100 p-1.5 flex flex-col items-center">
+                                {p.images?.[0] ? <img src={p.images[0]} alt={p.name} loading="lazy" className="w-full h-16 object-cover rounded-xl" /> : <span className="w-full h-16 rounded-xl bg-orange-50 flex items-center justify-center"><ShoppingBag className="text-orange-400"/></span>}
+                                <p className="text-[10px] font-semibold text-slate-600 line-clamp-2 text-center mt-1 leading-tight">{p.name}</p>
+                                <p className="font-extrabold text-[13px] text-slate-800">৳{unitSellPrice(p, 1).toLocaleString("en-IN")}</p>
+                                <Link to={`/product/${p.slug}`} className="mt-1 w-full text-center text-[11px] font-bold text-white bg-gradient-to-r from-[#ff7a18] to-[#f43f1e] rounded-full py-1 shadow">বিস্তারিত</Link>
+                              </div>
+                            ))}
+                          </div>
+                          <Link to="/products" className="mt-2 flex items-center justify-center gap-1 bg-white rounded-full py-2 text-sm font-bold text-slate-700 shadow-md border border-slate-100">আরও দেখুন <ChevronDown size={15} className="-rotate-90"/></Link>
+                        </div>
+                      )}
+                      {m.role === "assistant" && m.content && !isLoading && (
+                        <div className="flex gap-1 mt-1 ml-11 opacity-60">
+                          <button onClick={() => copyMessage(m.content)} title="কপি" className="p-1 rounded-full hover:bg-white"><Copy size={11}/></button>
+                          <button onClick={() => exportRecordsPDF([{ role: "AI Assistant", content: m.content }], `ai-insight-${Date.now()}`, "Mega Multi Shop - AI Insight")} title="PDF" className="p-1 rounded-full hover:bg-white"><FileDown size={11}/></button>
+                          <button onClick={() => shareText(m.content, "AI Insight")} title="শেয়ার" className="p-1 rounded-full hover:bg-white"><Share2 size={11}/></button>
+                          <button onClick={() => openShareLinkForMessage(m.content)} title="শেয়ার লিংক" className="p-1 rounded-full hover:bg-white"><Link2 size={11}/></button>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+                {isLoading && messages[messages.length - 1]?.role === "user" && (
+                  <div className="flex items-end gap-1.5"><span className="w-9 h-9 rounded-full bg-white shadow border flex items-center justify-center overflow-hidden"><RobotMascot size={34}/></span><div className="bg-white rounded-3xl rounded-bl-md px-4 py-2.5 text-sm shadow-md"><span className="animate-pulse">●●●</span></div></div>
+                )}
+              </div>
+
+              {!resellerMode && (
+                <div className="px-3 pb-1.5 grid grid-cols-4 gap-2">
+                  {bottomChips.map((c) => (
+                    <button key={c.label} onClick={() => send(c.msg)} className="bg-white rounded-2xl py-2 shadow-md border border-slate-100 flex flex-col items-center gap-0.5 hover:scale-[1.03] transition-transform">
+                      {c.icon}<span className="text-[10px] font-bold text-slate-700 leading-tight">{c.label}</span>
                     </button>
                   ))}
                 </div>
-              </div>
-            )}
-
-            {messages.map((m, i) => (
-              <div key={i} className={`flex flex-col ${m.role === "user" ? "items-end" : "items-start"}`}>
-                <div
-                  className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm ${
-                    m.role === "user"
-                      ? "bg-primary text-primary-foreground rounded-br-md"
-                      : "bg-muted text-foreground rounded-bl-md"
-                  }`}
-                >
-                  {m.role === "assistant" ? (
-                    <div className="prose prose-sm dark:prose-invert max-w-none [&>p]:m-0">
-                      <ReactMarkdown>{m.content}</ReactMarkdown>
-                    </div>
-                  ) : (
-                    m.content
+              )}
+              {voiceHint && <div className="mx-3 mb-1.5 px-3 py-1.5 text-xs text-red-700 bg-red-50 ring-1 ring-red-200 rounded-xl">{voiceHint}</div>}
+              {emojiOpen && (
+                <div className="mx-3 mb-1.5 bg-white rounded-2xl shadow-md border p-2 flex gap-1 justify-between text-xl">
+                  {["😊","🙏","❤️","👍","🛒","🎁","🔥","😍"].map((e)=>(<button key={e} onClick={() => { setInput(input + e); setEmojiOpen(false); }} className="hover:scale-125 transition-transform">{e}</button>))}
+                </div>
+              )}
+              <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="px-3 pb-3 pt-1 flex items-center gap-2">
+                <div className="flex-1 min-w-0 flex items-center gap-1 bg-white rounded-full shadow-md border border-slate-100 pl-2 pr-1 py-1">
+                  <button type="button" onClick={() => setEmojiOpen(!emojiOpen)} className="p-1.5 text-indigo-600 shrink-0" aria-label="Emoji"><Smile size={21}/></button>
+                  <input value={input} onChange={(e) => setInput(e.target.value)} placeholder={listening ? "🎤 শুনছি... বলুন" : resellerMode ? "আপনার প্রশ্ন লিখুন..." : "আপনার প্রশ্ন লিখুন..."} className="flex-1 min-w-0 text-sm bg-transparent focus:outline-none placeholder:text-slate-400" disabled={isLoading} />
+                  <input ref={attachRef} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) toast.info(`"${f.name}" — ছবি পাঠানোর সুবিধা শীঘ্রই আসছে, আপাতত লিখে বলুন`); e.target.value = ""; }} />
+                  <button type="button" onClick={() => attachRef.current?.click()} className="p-1.5 text-indigo-600 shrink-0" aria-label="Attach"><Paperclip size={19}/></button>
+                  {recognitionSupported && (
+                    <button type="button" onClick={listening ? stopListening : startListening} disabled={isLoading} title="ভয়েসে বার্তা পাঠান" className={`p-1.5 rounded-full shrink-0 ${listening ? "bg-[#ff5722] text-white animate-pulse" : "text-indigo-600"}`}>{listening ? <MicOff size={19}/> : <Mic size={19}/>}</button>
                   )}
                 </div>
-                {m.role === "assistant" && m.content && !isLoading && (
-                  <div className="flex gap-1 mt-1 opacity-70">
-                    <button
-                      onClick={() => copyMessage(m.content)}
-                      title="কপি"
-                      className="p-1 rounded hover:bg-muted"
-                    >
-                      <Copy size={11} />
-                    </button>
-                    <button
-                      onClick={() =>
-                        exportRecordsPDF(
-                          [{ role: "AI Assistant", content: m.content }],
-                          `ai-insight-${Date.now()}`,
-                          "Mega Multi Shop - AI Insight"
-                        )
-                      }
-                      title="PDF এক্সপোর্ট"
-                      className="p-1 rounded hover:bg-muted"
-                    >
-                      <FileDown size={11} />
-                    </button>
-                    <button
-                      onClick={() => shareText(m.content, "AI Insight")}
-                      title="শেয়ার"
-                      className="p-1 rounded hover:bg-muted"
-                    >
-                      <Share2 size={11} />
-                    </button>
-                    <button
-                      onClick={() => openShareLinkForMessage(m.content)}
-                      title="শেয়ার লিংক"
-                      className="p-1 rounded hover:bg-muted"
-                    >
-                      <Link2 size={11} />
-                    </button>
-                  </div>
-                )}
-              </div>
-            ))}
-
-            {isLoading && messages[messages.length - 1]?.role === "user" && (
-              <div className="flex justify-start">
-                <div className="bg-muted rounded-2xl rounded-bl-md px-4 py-2 text-sm">
-                  <span className="animate-pulse">●●●</span>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Voice hint (mic errors) */}
-          {voiceHint && (
-            <div className="border-t border-border px-3 py-1.5 text-xs text-destructive bg-destructive/10">
-              {voiceHint}
-            </div>
-          )}
-
-          {/* Input */}
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              send(input);
-            }}
-            className="border-t border-border p-2 flex gap-2"
-          >
-            {recognitionSupported && (
-              <button
-                type="button"
-                onClick={listening ? stopListening : startListening}
-                disabled={isLoading}
-                title={listening ? "শোনা বন্ধ করুন" : "বলুন — ভয়েসে বার্তা পাঠান"}
-                className={`p-2 rounded-lg disabled:opacity-50 transition-all ${
-                  listening
-                    ? "bg-[#ff5722] text-white animate-pulse"
-                    : "bg-muted text-foreground hover:bg-accent"
-                }`}
-              >
-                {listening ? <MicOff size={18} /> : <Mic size={18} />}
-              </button>
-            )}
-            <input
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder={listening ? "🎤 শুনছি... বলুন" : resellerMode ? "আপনার অর্ডার/কমিশন সম্পর্কে জিজ্ঞাসা করুন..." : "Type a message... / বার্তা লিখুন..."}
-              className="flex-1 px-3 py-2 text-sm rounded-lg border border-input bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-              disabled={isLoading}
-            />
-            <button
-              type="submit"
-              disabled={isLoading || !input.trim()}
-              className="p-2 rounded-lg bg-primary text-primary-foreground disabled:opacity-50 hover:opacity-90 transition-opacity"
-            >
-              <Send size={18} />
-            </button>
-          </form>
+                <button type="submit" disabled={isLoading || !input.trim()} className="w-12 h-12 rounded-full bg-gradient-to-br from-[#ff7a18] to-[#f43f1e] text-white flex items-center justify-center disabled:opacity-50 shadow-[0_8px_20px_rgba(255,87,34,.45)] shrink-0" aria-label="Send"><Send size={20}/></button>
+              </form>
             </>
           )}
         </div>
       )}
       {shareBlob && (
-        <Suspense fallback={null}><ShareLinkDialog
-          open
-          onClose={() => setShareBlob(null)}
-          blob={shareBlob.blob}
-          filename={shareBlob.filename}
-          mimeType={shareBlob.mimeType}
-          title={shareBlob.title}
-        /></Suspense>
+        <Suspense fallback={null}><ShareLinkDialog open onClose={() => setShareBlob(null)} blob={shareBlob.blob} filename={shareBlob.filename} mimeType={shareBlob.mimeType} title={shareBlob.title} /></Suspense>
       )}
     </>
   );
