@@ -182,7 +182,7 @@ export default function Header() {
               width={1240}
               height={232}
               fetchPriority="high"
-              className="h-[30px] w-auto object-contain sm:h-9 lg:h-[42px]"
+              className="h-6 w-auto object-contain sm:h-9 lg:h-[42px]"
             />
           </Link>
 
