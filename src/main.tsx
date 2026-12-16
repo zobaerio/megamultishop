@@ -25,11 +25,8 @@ requestAnimationFrame(() => {
   requestAnimationFrame(() => {
     const splash = document.getElementById("app-splash");
     if (!splash) return;
-    // Real readiness: progress bar completes, then smooth fade.
-    // Pointer events off immediately — page is usable during the fade.
-    splash.classList.add("done");
     splash.style.opacity = "0";
     splash.style.pointerEvents = "none";
-    window.setTimeout(() => splash.remove(), 380);
+    window.setTimeout(() => splash.remove(), 180);
   });
 });
