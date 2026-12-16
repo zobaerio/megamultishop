@@ -19,16 +19,64 @@
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Poppins:wght@700;800&family=Noto+Sans+Bengali:wght@400;700&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@700;800&family=Noto+Sans+Bengali:wght@400;700&display=swap" /></noscript>
     <style>
-      /* Instant branded splash: first paint is never a blank white page,
-         even inside Facebook's in-app browser on slow 4G. Removed by
-         main.tsx as soon as React mounts. */
-      #app-splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(160deg,#fff7ed 0%,#ffedd5 55%,#ffe4e6 100%);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;transition:opacity .15s ease}
-      #app-splash .mark{width:min(260px,72vw);height:auto;object-fit:contain}
-      #app-splash .name{font-size:22px;font-weight:800;color:#1c1917;letter-spacing:-.02em}
-      #app-splash .name span{color:#ff5722}
-      #app-splash .spin{width:26px;height:26px;border-radius:50%;border:3px solid rgba(255,87,34,.25);border-top-color:#ff5722;animation:mms-spin .8s linear infinite}
-      #app-splash .msg{font-size:14px;color:#78716c}
-      @keyframes mms-spin{to{transform:rotate(360deg)}}
+      /* Premium cinematic loader (inline CSS/SVG only, zero extra requests).
+         Plays from first paint; main.tsx fades it out the moment React is
+         ready — fast load = short reveal, slow load = sequence continues
+         into a gentle float, never restarts, never blocks. */
+      #app-splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;transition:opacity .35s ease;overflow:hidden}
+      #app-splash::before,#app-splash::after{content:"";position:absolute;border-radius:50%;filter:blur(60px);opacity:.5;pointer-events:none}
+      #app-splash::before{width:55vmin;height:55vmin;background:radial-gradient(circle,rgba(255,87,34,.35),transparent 70%);top:-12vmin;right:-10vmin}
+      #app-splash::after{width:60vmin;height:60vmin;background:radial-gradient(circle,rgba(13,42,94,.28),transparent 70%);bottom:-16vmin;left:-12vmin}
+      .mms-stage{position:relative;width:min(340px,86vw);height:min(300px,62vw);perspective:900px}
+      .mms-shadow{position:absolute;left:50%;bottom:8%;width:46%;height:26px;transform:translateX(-50%);background:radial-gradient(ellipse,rgba(13,42,94,.35),transparent 70%);animation:mms-shadow 2.6s ease both}
+      .mms-box{position:absolute;left:50%;bottom:12%;width:128px;height:128px;margin-left:-64px;transform-style:preserve-3d;animation:mms-box 2.6s cubic-bezier(.22,1,.36,1) both}
+      .mms-box svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 18px 24px rgba(13,42,94,.28))}
+      .mms-flap-l{transform-origin:18px 44px;animation:mms-flapl 2.6s cubic-bezier(.22,1,.36,1) both}
+      .mms-flap-r{transform-origin:110px 44px;animation:mms-flapr 2.6s cubic-bezier(.22,1,.36,1) both}
+      .mms-glow{position:absolute;left:50%;bottom:34%;width:170px;height:170px;margin-left:-85px;border-radius:50%;background:radial-gradient(circle,rgba(255,140,40,.55),rgba(255,87,34,.12) 55%,transparent 72%);opacity:0;animation:mms-glow 2.6s ease both;pointer-events:none}
+      .mms-item{position:absolute;left:50%;bottom:38%;width:52px;height:52px;margin-left:-26px;border-radius:16px;background:#fff;box-shadow:0 10px 26px rgba(13,42,94,.18),inset 0 0 0 1px rgba(13,42,94,.07);display:flex;align-items:center;justify-content:center;opacity:0;will-change:transform,opacity}
+      .mms-item svg{width:28px;height:28px;stroke:#0d2a5e;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+      .mms-item b{position:absolute;inset:auto -4px -4px auto;width:14px;height:14px;border-radius:50%;background:#ff5722;box-shadow:0 3px 8px rgba(255,87,34,.5)}
+      .mms-i1{animation:mms-i1 2.6s cubic-bezier(.22,1,.36,1) both}.mms-i2{animation:mms-i2 2.6s cubic-bezier(.22,1,.36,1) both}
+      .mms-i3{animation:mms-i3 2.6s cubic-bezier(.22,1,.36,1) both}.mms-i4{animation:mms-i4 2.6s cubic-bezier(.22,1,.36,1) both}
+      .mms-i5{animation:mms-i5 2.6s cubic-bezier(.22,1,.36,1) both}
+      .mms-dot{position:absolute;left:50%;bottom:40%;width:6px;height:6px;border-radius:50%;background:#ff8c28;opacity:0}
+      .mms-d1{animation:mms-d1 2.6s ease both}.mms-d2{animation:mms-d2 2.6s ease both}.mms-d3{animation:mms-d3 2.6s ease both}.mms-d4{animation:mms-d4 2.6s ease both}
+      .mms-brand{position:relative;text-align:center;margin-top:2px;padding:0 20px}
+      .mms-logo-wrap{position:relative;display:inline-block;overflow:hidden;animation:mms-reveal 2.6s cubic-bezier(.22,1,.36,1) both}
+      .mms-logo{width:min(270px,74vw);height:auto;display:block}
+      .mms-sweep{position:absolute;top:0;bottom:0;width:45%;left:-60%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.85),transparent);animation:mms-sweep 2.6s ease both;pointer-events:none}
+      .mms-tag{margin-top:8px;font-size:15px;font-weight:700;color:#0d2a5e;letter-spacing:.01em;animation:mms-fadeup 2.6s ease both}
+      .mms-tag span{color:#ff5722}
+      .mms-msg{margin-top:6px;font-size:13px;color:#64748b;animation:mms-fadeup2 2.6s ease both}
+      .mms-bar{margin:18px auto 0;width:min(220px,58vw);height:5px;border-radius:99px;background:rgba(13,42,94,.12);overflow:hidden}
+      .mms-bar i{display:block;height:100%;width:42%;border-radius:99px;background:linear-gradient(90deg,#0d2a5e,#ff5722,#ff8c28);animation:mms-bar 1.15s ease-in-out infinite}
+      #app-splash.done .mms-bar i{animation:none;width:100%;transition:width .3s ease}
+      @keyframes mms-box{0%{transform:translateY(26px) rotateX(14deg) rotateY(-24deg) scale(.82);opacity:0}18%{opacity:1}42%{transform:translateY(0) rotateX(6deg) rotateY(10deg) scale(1)}58%{transform:translateY(-4px) rotateX(4deg) rotateY(-4deg) scale(1.02)}78%,100%{transform:translateY(6px) rotateX(8deg) rotateY(0) scale(.94)}}
+      @keyframes mms-shadow{0%{transform:translateX(-50%) scaleX(.6);opacity:.4}45%{transform:translateX(-50%) scaleX(1);opacity:1}100%{transform:translateX(-50%) scaleX(.9);opacity:.85}}
+      @keyframes mms-flapl{0%,40%{transform:rotate(0)}62%,100%{transform:rotate(-38deg)}}
+      @keyframes mms-flapr{0%,40%{transform:rotate(0)}62%,100%{transform:rotate(38deg)}}
+      @keyframes mms-glow{0%,42%{opacity:0;transform:scale(.5)}60%{opacity:1;transform:scale(1.15)}100%{opacity:.45;transform:scale(1)}}
+      @keyframes mms-i1{0%,46%{transform:translate(0,10px) scale(.4);opacity:0}66%{opacity:1}82%{transform:translate(-118px,-118px) rotate(-8deg) scale(1);opacity:1}100%{transform:translate(-112px,-104px) rotate(-6deg) scale(.96);opacity:.95}}
+      @keyframes mms-i2{0%,48%{transform:translate(0,10px) scale(.4);opacity:0}68%{opacity:1}84%{transform:translate(116px,-122px) rotate(8deg) scale(1);opacity:1}100%{transform:translate(110px,-108px) rotate(6deg) scale(.96);opacity:.95}}
+      @keyframes mms-i3{0%,50%{transform:translate(0,10px) scale(.4);opacity:0}70%{opacity:1}86%{transform:translate(-132px,-34px) rotate(-6deg) scale(1);opacity:1}100%{transform:translate(-126px,-24px) rotate(-4deg) scale(.96);opacity:.95}}
+      @keyframes mms-i4{0%,52%{transform:translate(0,10px) scale(.4);opacity:0}72%{opacity:1}88%{transform:translate(130px,-30px) rotate(6deg) scale(1);opacity:1}100%{transform:translate(124px,-20px) rotate(4deg) scale(.96);opacity:.95}}
+      @keyframes mms-i5{0%,54%{transform:translate(0,10px) scale(.4);opacity:0}74%{opacity:1}90%{transform:translate(0,-152px) scale(1.05);opacity:1}100%{transform:translate(0,-140px) scale(1);opacity:.95}}
+      @keyframes mms-d1{0%,48%{transform:translate(0,0);opacity:0}70%{opacity:.9}100%{transform:translate(-86px,-150px);opacity:0}}
+      @keyframes mms-d2{0%,50%{transform:translate(0,0);opacity:0}72%{opacity:.9}100%{transform:translate(92px,-158px);opacity:0}}
+      @keyframes mms-d3{0%,52%{transform:translate(0,0);opacity:0}74%{opacity:.8}100%{transform:translate(-150px,-76px);opacity:0}}
+      @keyframes mms-d4{0%,54%{transform:translate(0,0);opacity:0}76%{opacity:.8}100%{transform:translate(148px,-84px);opacity:0}}
+      @keyframes mms-reveal{0%,58%{opacity:0;transform:translateY(16px) scale(.94)}82%,100%{opacity:1;transform:translateY(0) scale(1)}}
+      @keyframes mms-sweep{0%,72%{left:-60%}96%,100%{left:115%}}
+      @keyframes mms-fadeup{0%,66%{opacity:0;transform:translateY(10px)}88%,100%{opacity:1;transform:translateY(0)}}
+      @keyframes mms-fadeup2{0%,72%{opacity:0;transform:translateY(8px)}94%,100%{opacity:1;transform:translateY(0)}}
+      @keyframes mms-bar{0%{transform:translateX(-110%)}100%{transform:translateX(280%)}}
+      @media (prefers-reduced-motion:reduce){
+        #app-splash *,#app-splash::before,#app-splash::after{animation:none!important;transition:none!important}
+        .mms-item,.mms-dot,.mms-glow{display:none}
+        .mms-box{transform:none;opacity:1}.mms-logo-wrap,.mms-tag,.mms-msg{opacity:1;transform:none}
+        .mms-bar i{width:100%}
+      }
     </style>
     <meta name="theme-color" content="#ff5722" />
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
@@ -94,10 +142,33 @@
   </head>
 
   <body>
-    <div id="app-splash" aria-hidden="true">
-      <img class="mark" src="https://images.weserv.nl/?url=ssl%3Aqjcixsiuhxtagrccwjkg.supabase.co%2Fstorage%2Fv1%2Fobject%2Fpublic%2Fsite-assets%2Flogo%2Flogo-wide.webp&w=520&output=webp&q=82" alt="MegaMultiShop" width="610" height="144" />
-      <div class="spin"></div>
-      <div class="msg">লোড হচ্ছে...</div>
+    <div id="app-splash" role="status" aria-label="MegaMultiShop loading">
+      <div class="mms-stage" aria-hidden="true">
+        <div class="mms-glow"></div>
+        <div class="mms-shadow"></div>
+        <div class="mms-box"><svg viewBox="0 0 128 128">
+          <defs>
+            <linearGradient id="mmsF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a1a"/><stop offset="1" stop-color="#f43f1e"/></linearGradient>
+            <linearGradient id="mmsS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#16407e"/><stop offset="1" stop-color="#0a2148"/></linearGradient>
+            <linearGradient id="mmsT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb25e"/><stop offset="1" stop-color="#ff7a1a"/></linearGradient>
+          </defs>
+          <polygon points="64,26 110,44 64,62 18,44" fill="#123a73"/>
+          <g class="mms-flap-l"><polygon points="18,44 64,62 64,44 36,32" fill="url(#mmsT)"/></g>
+          <g class="mms-flap-r"><polygon points="110,44 64,62 64,44 92,32" fill="#ff9440"/></g>
+          <polygon points="18,44 64,62 64,112 18,94" fill="url(#mmsF)"/>
+          <polygon points="110,44 64,62 64,112 110,94" fill="url(#mmsS)"/>
+          <polygon points="41,53 64,62 64,112 41,103" fill="rgba(255,255,255,.16)"/>
+          <path d="M64 74l4.2 8.6 9.5 1.4-6.9 6.7 1.6 9.4L64 95.7l-8.4 4.4 1.6-9.4-6.9-6.7 9.5-1.4L64 74Z" fill="#fff" opacity=".92"/>
+        </svg></div>
+        <div class="mms-item mms-i1"><svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="7" rx="2"/><rect x="17" y="14" width="4" height="7" rx="2"/><path d="M20 21a3 3 0 0 1-3 2h-3"/></svg><b></b></div><div class="mms-item mms-i2"><svg viewBox="0 0 24 24"><path d="M8 4 3 8l3 3 2-2v11h8V9l2 2 3-3-5-4a4 4 0 0 1-8 0Z"/></svg><b></b></div><div class="mms-item mms-i3"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 9v3l2 2M9 3.5 9.6 6M15 3.5 14.4 6M9 20.5l.6-2.5M15 20.5l-.6-2.5"/></svg><b></b></div><div class="mms-item mms-i4"><svg viewBox="0 0 24 24"><path d="M9 3h6l3 7H6L9 3Z"/><path d="M12 10v8M8 21h8M12 18v3"/></svg><b></b></div><div class="mms-item mms-i5"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8Z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/></svg><b></b></div>
+        <span class="mms-dot mms-d1"></span><span class="mms-dot mms-d2"></span><span class="mms-dot mms-d3"></span><span class="mms-dot mms-d4"></span>
+      </div>
+      <div class="mms-brand">
+        <span class="mms-logo-wrap"><img class="mms-logo" src="https://images.weserv.nl/?url=ssl%3Aqjcixsiuhxtagrccwjkg.supabase.co%2Fstorage%2Fv1%2Fobject%2Fpublic%2Fsite-assets%2Flogo%2Flogo-wide.webp&w=540&output=webp&q=82" alt="MegaMultiShop" width="610" height="144" /><span class="mms-sweep"></span></span>
+        <div class="mms-tag">Everything You Need, <span>All in One Place.</span></div>
+        <div class="mms-msg">Preparing Your Shopping Experience...</div>
+        <div class="mms-bar"><i></i></div>
+      </div>
     </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
