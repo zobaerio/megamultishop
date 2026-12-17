@@ -278,7 +278,7 @@ export default function ProductDetail() {
     { name: "Home", path: "/" },
     ...categoryTrail.map((c) => ({
       name: c.name,
-      path: `/products?category=${c.slug}`,
+      path: `/category/${c.slug}`,
     })),
     { name: product.name, path: `/product/${product.slug}` },
   ]);
@@ -307,7 +307,7 @@ export default function ProductDetail() {
         <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5">
           <Link to="/" className="shrink-0 hover:text-primary">Home</Link>
           <span aria-hidden>/</span>
-          <Link to={`/products?category=${product.category}`} className="min-w-0 truncate hover:text-primary">
+          <Link to={`/category/${product.category}`} className="min-w-0 truncate hover:text-primary">
             {categoryDisplayName(product.category) || product.category.replace(/-/g, " ")}
           </Link>
           <span aria-hidden>/</span>
@@ -830,7 +830,7 @@ export default function ProductDetail() {
         <section className="pb-20 lg:pb-0">
           <div className="mb-4 flex items-end justify-between gap-3">
             <h2 className="font-display text-lg font-extrabold text-foreground sm:text-xl">আরও দেখুন — Related Products</h2>
-            <Link to={`/products?category=${product.category}`} className="shrink-0 text-sm font-semibold text-primary hover:underline">
+            <Link to={`/category/${product.category}`} className="shrink-0 text-sm font-semibold text-primary hover:underline">
               সব দেখুন →
             </Link>
           </div>

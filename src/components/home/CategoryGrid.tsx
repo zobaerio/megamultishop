@@ -123,7 +123,7 @@ export default function CategoryGrid() {
               <Link
                 key={`${pass}-${cat.id}`}
                 ref={pass === 1 && idx === 0 ? dupStartRef : undefined}
-                to={`/products?category=${cat.slug}`}
+                to={`/category/${cat.slug}`}
                 aria-hidden={pass === 1 || undefined}
                 tabIndex={pass === 1 ? -1 : undefined}
                 className={`group flex w-[5.25rem] shrink-0 flex-col items-center text-center sm:w-auto ${

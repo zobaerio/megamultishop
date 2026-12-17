@@ -8,19 +8,19 @@ Website: https://megamultishop.vercel.app/
 
 The shop has 13 category groups with 107 subcategories:
 
-- জেন্টস উইন্টার (Gents Winter): https://megamultishop.vercel.app/products?category=gents-winter
-- লেডিস উইন্টার (Ladies Winter): https://megamultishop.vercel.app/products?category=ladies-winter
-- কিডস উইন্টার (Kids Winter): https://megamultishop.vercel.app/products?category=kids-winter
-- ছেলেদের পোশাক (Men's Clothing): https://megamultishop.vercel.app/products?category=mens-clothing
-- মেয়েদের পোশাক (Women's Clothing): https://megamultishop.vercel.app/products?category=womens-clothing
-- বেবি কালেকশন (Baby Collection): https://megamultishop.vercel.app/products?category=baby-collection
-- হোম অ্যান্ড ডেকোর (Home & Decor): https://megamultishop.vercel.app/products?category=home-decor
-- ইলেকট্রনিক্স এবং গ্যাজেট (Electronics & Gadgets): https://megamultishop.vercel.app/products?category=electronics-gadget
-- জুয়েলারি এন্ড এক্সেসরিজ (Jewellery & Accessories): https://megamultishop.vercel.app/products?category=jewellery-accessories
-- কাপল এন্ড কম্বো (Couple & Combo): https://megamultishop.vercel.app/products?category=couple-combo
-- সিজোনাল প্রোডাক্ট (Seasonal Products): https://megamultishop.vercel.app/products?category=seasonal-products
-- অন্যান্য ক্যাটেগরি (Other Categories): https://megamultishop.vercel.app/products?category=other-category
-- ব্যাগ কালেকশন (Bag Collection): https://megamultishop.vercel.app/products?category=bag-collection
+- জেন্টস উইন্টার (Gents Winter): https://megamultishop.vercel.app/category/gents-winter
+- লেডিস উইন্টার (Ladies Winter): https://megamultishop.vercel.app/category/ladies-winter
+- কিডস উইন্টার (Kids Winter): https://megamultishop.vercel.app/category/kids-winter
+- ছেলেদের পোশাক (Men's Clothing): https://megamultishop.vercel.app/category/mens-clothing
+- মেয়েদের পোশাক (Women's Clothing): https://megamultishop.vercel.app/category/womens-clothing
+- বেবি কালেকশন (Baby Collection): https://megamultishop.vercel.app/category/baby-collection
+- হোম অ্যান্ড ডেকোর (Home & Decor): https://megamultishop.vercel.app/category/home-decor
+- ইলেকট্রনিক্স এবং গ্যাজেট (Electronics & Gadgets): https://megamultishop.vercel.app/category/electronics-gadget
+- জুয়েলারি এন্ড এক্সেসরিজ (Jewellery & Accessories): https://megamultishop.vercel.app/category/jewellery-accessories
+- কাপল এন্ড কম্বো (Couple & Combo): https://megamultishop.vercel.app/category/couple-combo
+- সিজোনাল প্রোডাক্ট (Seasonal Products): https://megamultishop.vercel.app/category/seasonal-products
+- অন্যান্য ক্যাটেগরি (Other Categories): https://megamultishop.vercel.app/category/other-category
+- ব্যাগ কালেকশন (Bag Collection): https://megamultishop.vercel.app/category/bag-collection
 
 ## Delivery
 

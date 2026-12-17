@@ -22,7 +22,7 @@ export default function PromoBanners() {
       <div ref={revealRef} className="grid gap-4 sm:gap-5 md:grid-cols-2">
         {/* Winter collection */}
         <Link
-          to="/products?category=gents-winter"
+          to="/category/gents-winter"
           className="group relative flex min-h-[11rem] overflow-hidden rounded-[1.75rem] bg-[linear-gradient(120deg,#fff1e6,#ffe4e6)] sm:min-h-[13rem]"
         >
           <div className="relative z-10 flex max-w-[62%] flex-col justify-center p-6 sm:p-8">

@@ -121,7 +121,7 @@ async function main() {
   const categorySlugs = new Set(categorySlugsFromTree());
   for (const slug of [...categorySlugs].sort()) {
     entries.push(
-      urlEntry(`${SITE_URL}/products?category=${encodeURIComponent(slug)}`, {
+      urlEntry(`${SITE_URL}/category/${encodeURIComponent(slug)}`, {
         changefreq: "daily",
         priority: "0.8",
         lastmod: today,
@@ -147,9 +147,12 @@ async function main() {
     console.warn(`[sitemap] brands skipped: ${e.message}`);
   }
 
-  // Product pages.
+  // Product pages. Skip broken slugs (e.g. the legacy "-" row) and
+  // duplicates — a sitemap URL must be a real, crawlable page.
+  const seenSlugs = new Set();
   for (const p of products) {
-    if (!p.slug) continue;
+    if (!p.slug || !/^[a-z0-9][a-z0-9-]*$/i.test(p.slug) || seenSlugs.has(p.slug)) continue;
+    seenSlugs.add(p.slug);
     entries.push(
       urlEntry(`${SITE_URL}/product/${encodeURIComponent(p.slug)}`, {
         changefreq: "weekly",

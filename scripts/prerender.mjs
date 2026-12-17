@@ -13,7 +13,7 @@
  * All copy is copied from the page sources (src/pages/*.tsx) or from
  * verified shop facts — nothing is invented here.
  */
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -314,7 +314,7 @@ function buildShell(template, route) {
   return html;
 }
 
-function main() {
+async function main() {
   const template = readFileSync(join(DIST, "index.html"), "utf8");
   for (const route of ROUTES) {
     const html = buildShell(template, route);
@@ -327,6 +327,12 @@ function main() {
     console.log(`[prerender] ${route.path} -> ${out.replace(`${DIST}/`, "dist/")}`);
   }
   console.log(`[prerender] wrote ${ROUTES.length} shells`);
+
+  try {
+    await catalogueShells(template);
+  } catch (e) {
+    console.warn(`[prerender] WARNING catalogue shells skipped: ${e.message}`);
+  }
 
   // Update check marker: the running app polls /version.json (SW bypasses
   // it) and shows a refresh banner when the deployed main asset changes,
@@ -342,4 +348,261 @@ function main() {
   }
 }
 
-main();
+main().catch((e) => { console.error(e); process.exit(1); });
+
+/* ------------------------------------------------------------------ */
+/* Catalogue shells: every product + category page (2026-12-17).      */
+/*                                                                    */
+/* Search Console flagged "Alternate page with proper canonical":    */
+/* product pages served the homepage shell (canonical = /) until JS  */
+/* ran, so Google could treat 9,300+ products as homepage dupes.     */
+/* Now each /product/<slug> and /category/<slug> gets a static shell */
+/* with its own title/description/canonical/OG/JSON-LD + visible     */
+/* real content, generated from live catalogue data at build time.   */
+/* Shells use a slim head (same boot assets) to keep 9.4k files      */
+/* small. Fail-soft like the sitemap: a fetch error logs loudly and  */
+/* leaves the static shells in place rather than failing the deploy. */
+/* ------------------------------------------------------------------ */
+
+const VALID_SLUG = /^[a-z0-9][a-z0-9-]*$/i;
+const escAttr = (s) => esc(s).replace(/"/g, "&quot;");
+const bn = (n) => Number(n).toLocaleString("bn-BD");
+
+function readEnv() {
+  const env = { ...process.env };
+  const envFile = join(ROOT, ".env.production");
+  if (existsSync(envFile)) {
+    for (const line of readFileSync(envFile, "utf8").split("\n")) {
+      const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
+      if (m && !env[m[1]]) env[m[1]] = m[2].replace(/^["']|["']$/g, "");
+    }
+  }
+  return env;
+}
+
+async function fetchProducts(baseUrl, anonKey) {
+  const headers = { apikey: anonKey, Authorization: `Bearer ${anonKey}` };
+  const selects = [
+    "id,slug,name,price,discount_price,images,category,description,stock,brand",
+    "id,slug,name,price,discount_price,images,category,stock",
+  ];
+  for (const select of selects) {
+    const rows = [];
+    let ok = true;
+    for (let offset = 0; ; offset += 1000) {
+      const url =
+        `${baseUrl}/rest/v1/products?select=${encodeURIComponent(select)}` +
+        `&order=slug.asc&limit=1000&offset=${offset}`;
+      const res = await fetch(url, { headers });
+      if (!res.ok) { ok = false; break; }
+      const page = await res.json();
+      rows.push(...page);
+      if (page.length < 1000) break;
+    }
+    if (ok && rows.length) return rows;
+  }
+  throw new Error("products fetch failed");
+}
+
+/** Parse the static category tree (src/data/categories.ts). */
+function parseCategoryTree() {
+  const src = readFileSync(join(ROOT, "src/data/categories.ts"), "utf8");
+  const groups = [];
+  const groupRe = /^ {4}name: "([^"]+)",\n {4}slug: "([^"]+)"/gm;
+  let m;
+  while ((m = groupRe.exec(src))) {
+    groups.push({ name: m[1], slug: m[2], subs: [], at: m.index });
+  }
+  const subRe = /\{ id: "[^"]+", name: "([^"]+)", slug: "([^"]+)"/g;
+  while ((m = subRe.exec(src))) {
+    let owner = null;
+    for (const g of groups) if (g.at < m.index) owner = g;
+    if (owner) owner.subs.push({ name: m[1], slug: m[2] });
+  }
+  return groups;
+}
+
+/** Slim boot head extracted from the built template (same assets). */
+function slimParts(template) {
+  const grab = (re) => (template.match(re) || [""])[0];
+  const grabAll = (re) => (template.match(re) || []).join("");
+  return {
+    verification: grab(/<meta name="google-site-verification"[^>]*>/),
+    fonts:
+      grab(/<link rel="preload" as="style" href="https:\/\/fonts\.googleapis\.com[^>]*>/) +
+      grab(/<noscript><link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com[^>]*><\/noscript>/),
+    splashStyle: grab(/<style>[\s\S]*?<\/style>/),
+    assets:
+      grab(/<script type="module"[^>]*><\/script>/) +
+      grabAll(/<link rel="modulepreload"[^>]*>/g) +
+      grab(/<link rel="stylesheet" crossorigin href="\/assets\/[^"]*">/),
+    splash: grab(/<div id="app-splash"[\s\S]*?<\/div>\s*(?=<div id="root">)/),
+  };
+}
+
+function catalogueShell(parts, { title, description, canonical, image, type, jsonLd, body }) {
+  const desc = desc160(description);
+  const ogImage = image || `${SITE_URL}/og-image.jpg`;
+  const ld = jsonLd
+    .map((o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, "\\u003c")}</script>`)
+    .join("");
+  return `<!doctype html><html lang="bn"><head><meta charset="UTF-8" />${parts.verification}` +
+    `<meta name="viewport" content="width=device-width, initial-scale=1.0" />` +
+    `<title>${esc(title)}</title><meta name="description" content="${escAttr(desc)}" />` +
+    `<link rel="canonical" href="${escAttr(canonical)}" />` +
+    `<link rel="manifest" href="/manifest.webmanifest" />` +
+    `<link rel="preconnect" href="https://qjcixsiuhxtagrccwjkg.supabase.co" crossorigin />` +
+    `<link rel="preconnect" href="https://shopbasebd.com" />` +
+    `<link rel="preconnect" href="https://images.weserv.nl" />` +
+    parts.fonts + parts.splashStyle +
+    `<meta name="theme-color" content="#ff5722" />` +
+    `<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />` +
+    `<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />` +
+    `<meta property="og:type" content="${type}" /><meta property="og:locale" content="bn_BD" />` +
+    `<meta property="og:site_name" content="${SITE_NAME}" />` +
+    `<meta property="og:url" content="${escAttr(canonical)}" />` +
+    `<meta property="og:title" content="${escAttr(title)}" />` +
+    `<meta property="og:description" content="${escAttr(desc)}" />` +
+    `<meta property="og:image" content="${escAttr(ogImage)}" />` +
+    `<meta name="twitter:card" content="summary_large_image" />` +
+    `<meta name="twitter:title" content="${escAttr(title)}" />` +
+    `<meta name="twitter:description" content="${escAttr(desc)}" />` +
+    `<meta name="twitter:image" content="${escAttr(ogImage)}" />` +
+    ld + parts.assets +
+    `</head><body>${parts.splash}<div id="root"><main data-prerender-shell>${body}</main></div></body></html>`;
+}
+
+const DELIVERY_LINE =
+  "সারা বাংলাদেশে ক্যাশ অন ডেলিভারি — ডেলিভারি চার্জ ঢাকা সিটি ৳৭০, সাব ঢাকা ৳১০০, ঢাকার বাইরে ৳১২০; ডেলিভারি ২–৫ কর্মদিবস, রিটার্ন ৭ দিনের মধ্যে। Hotline: 01623-334842।";
+
+async function catalogueShells(template) {
+  const env = readEnv();
+  const baseUrl = env.VITE_SUPABASE_URL;
+  const anonKey = env.VITE_SUPABASE_PUBLISHABLE_KEY;
+  if (!baseUrl || !anonKey) throw new Error("Supabase env missing");
+  const products = await fetchProducts(baseUrl, anonKey);
+  const groups = parseCategoryTree();
+  const parts = slimParts(template);
+  if (!parts.assets.includes("/assets/index-")) throw new Error("boot assets not found in template");
+
+  const trailOf = new Map(); // slug -> [{name,slug}...]
+  for (const g of groups) {
+    trailOf.set(g.slug, [{ name: g.name, slug: g.slug }]);
+    for (const s of g.subs) {
+      trailOf.set(s.slug, [{ name: g.name, slug: g.slug }, { name: s.name, slug: s.slug }]);
+    }
+  }
+  const crumbs = (trail, leaf) => ({
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+      ...trail.map((c, i) => ({
+        "@type": "ListItem", position: i + 2, name: c.name,
+        item: `${SITE_URL}/category/${c.slug}`,
+      })),
+      ...(leaf ? [{ "@type": "ListItem", position: trail.length + 2, name: leaf.name, item: leaf.url }] : []),
+    ],
+  });
+
+  const byCategory = new Map();
+  const seen = new Set();
+  let productShells = 0, skipped = 0;
+  for (const prod of products) {
+    if (!prod.slug || !VALID_SLUG.test(prod.slug) || seen.has(prod.slug) || !prod.name) {
+      skipped++;
+      continue;
+    }
+    seen.add(prod.slug);
+    if (!byCategory.has(prod.category)) byCategory.set(prod.category, []);
+    byCategory.get(prod.category).push(prod);
+
+    const sell = prod.discount_price || prod.price;
+    const canonical = `${SITE_URL}/product/${prod.slug}`;
+    const trail = trailOf.get(prod.category) || [];
+    const catName = trail.length ? trail[trail.length - 1].name : String(prod.category || "").replace(/-/g, " ");
+    const description = (prod.description?.trim() ||
+      `${prod.name} — ৳${sell}. ${catName} at Mega Multi Shop. Fast delivery across Bangladesh with Cash on Delivery.`);
+    const images = (prod.images || []).filter(Boolean);
+    const jsonLd = [{
+      "@context": "https://schema.org",
+      "@type": "Product",
+      name: prod.name,
+      description: desc160(description),
+      image: images.slice(0, 3),
+      sku: String(prod.id || "").slice(0, 8).toUpperCase(),
+      category: catName,
+      ...(prod.brand?.trim() ? { brand: { "@type": "Brand", name: prod.brand.trim() } } : {}),
+      offers: {
+        "@type": "Offer",
+        url: canonical,
+        priceCurrency: "BDT",
+        price: sell,
+        availability: prod.stock > 0
+          ? "https://schema.org/InStock"
+          : "https://schema.org/OutOfStock",
+      },
+    }, crumbs(trail, { name: prod.name, url: canonical })];
+    const priceHtml = prod.discount_price && prod.price > prod.discount_price
+      ? `<p>দাম: <strong>৳${bn(sell)}</strong> <s>৳${bn(prod.price)}</s></p>`
+      : `<p>দাম: <strong>৳${bn(sell)}</strong></p>`;
+    const body =
+      h1(prod.name) +
+      (images[0] ? `<p><img src="${escAttr(images[0])}" alt="${escAttr(prod.name)}" width="600" /></p>` : "") +
+      priceHtml +
+      (trail.length
+        ? `<p>ক্যাটাগরি: ${trail.map((c) => `<a href="/category/${c.slug}">${esc(c.name)}</a>`).join(" › ")}</p>`
+        : "") +
+      (prod.description?.trim() ? p(prod.description.trim().slice(0, 240)) : "") +
+      p(DELIVERY_LINE) +
+      `<p><a href="/products">সব প্রোডাক্ট দেখুন</a> · <a href="/categories">সব ক্যাটাগরি</a></p>`;
+    const html = catalogueShell(parts, {
+      title: fullTitle(prod.name), description, canonical,
+      image: images[0], type: "product", jsonLd, body,
+    });
+    const out = join(DIST, "product", prod.slug, "index.html");
+    mkdirSync(dirname(out), { recursive: true });
+    writeFileSync(out, html, "utf8");
+    productShells++;
+  }
+
+  let categoryShells = 0;
+  const allCats = [];
+  for (const g of groups) {
+    allCats.push({ ...g, trail: [{ name: g.name, slug: g.slug }],
+      memberSlugs: [g.slug, ...g.subs.map((s) => s.slug)] });
+    for (const s of g.subs) {
+      allCats.push({ ...s, trail: [{ name: g.name, slug: g.slug }, { name: s.name, slug: s.slug }],
+        memberSlugs: [s.slug] });
+    }
+  }
+  for (const cat of allCats) {
+    const items = cat.memberSlugs.flatMap((slug) => byCategory.get(slug) || []);
+    const canonical = `${SITE_URL}/category/${cat.slug}`;
+    const title = fullTitle(`${cat.name} — Shop online`);
+    const description =
+      `Shop ${cat.name} online at best prices in Bangladesh. ${items.length} products with fast delivery and Cash on Delivery.`;
+    const image = items.find((i) => i.images?.[0])?.images[0];
+    const links = items.slice(0, 24)
+      .map((i) => `<li><a href="/product/${i.slug}">${esc(i.name)}</a> — ৳${bn(i.discount_price || i.price)}</li>`)
+      .join("");
+    const body =
+      h1(cat.name) +
+      p(`Mega Multi Shop-এ ${cat.name} ক্যাটাগরিতে ${bn(items.length)}টি প্রোডাক্ট রয়েছে।`) +
+      (links ? `<ul>${links}</ul>` : "") +
+      p(DELIVERY_LINE) +
+      `<p><a href="/categories">সব ক্যাটাগরি</a> · <a href="/products">সব প্রোডাক্ট</a></p>`;
+    const html = catalogueShell(parts, {
+      title, description, canonical, image, type: "website",
+      jsonLd: [crumbs(cat.trail.slice(0, -1), { name: cat.name, url: canonical })], body,
+    });
+    const out = join(DIST, "category", cat.slug, "index.html");
+    mkdirSync(dirname(out), { recursive: true });
+    writeFileSync(out, html, "utf8");
+    categoryShells++;
+  }
+  console.log(
+    `[prerender] catalogue shells: ${productShells} products, ${categoryShells} categories ` +
+    `(${groups.length} groups), skipped ${skipped} invalid/duplicate slugs`
+  );
+}

@@ -106,7 +106,7 @@ export default function CategoriesTab({ onOpenCategory }: CategoriesTabProps) {
       </button>
     ) : (
       <a
-        href={`/products?category=${encodeURIComponent(slug)}`}
+        href={`/category/${encodeURIComponent(slug)}`}
         target="_blank"
         rel="noreferrer"
         className={className}

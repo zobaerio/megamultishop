@@ -265,7 +265,7 @@ export default function Header() {
                   {categories.map((cat) => (
                     <Link
                       key={cat.id}
-                      to={`/products?category=${cat.slug}`}
+                      to={`/category/${cat.slug}`}
                       className="flex items-center gap-3 px-4 py-0.5 text-sm transition-colors hover:bg-muted"
                     >
                       <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-base">
@@ -283,7 +283,7 @@ export default function Header() {
             {categories.slice(0, 6).map((cat, i) => (
               <Link
                 key={cat.id}
-                to={`/products?category=${cat.slug}`}
+                to={`/category/${cat.slug}`}
                 className={`whitespace-nowrap px-2 py-0.5 text-sm text-muted-foreground transition-colors hover:text-primary xl:px-2.5 ${i >= 4 ? "hidden xl:block" : ""}`}
               >
                 {cat.name}
@@ -317,7 +317,7 @@ export default function Header() {
             {categories.map((cat) => (
               <Link
                 key={cat.id}
-                to={`/products?category=${cat.slug}`}
+                to={`/category/${cat.slug}`}
                 onClick={() => setMobileMenuOpen(false)}
                 className="flex items-center gap-3 px-4 py-2.5 text-sm transition-colors hover:bg-muted"
               >

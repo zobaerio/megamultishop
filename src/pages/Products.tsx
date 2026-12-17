@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams, Link, useNavigate } from "react-router-dom";
+import { useSearchParams, useParams, Link, useNavigate } from "react-router-dom";
 import { List, type RowComponentProps } from "react-window";
 import { X, PackageSearch, ArrowUpDown, SlidersHorizontal, ChevronLeft } from "lucide-react";
 import ProductCard from "@/components/product/ProductCard";
@@ -90,8 +90,11 @@ function ProductRow({ index, style, items, columns, cellWidth, compact, isWishli
 export default function Products() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+  const { slug: categorySlugParam } = useParams();
   const search = searchParams.get("search") || "";
-  const category = searchParams.get("category") || "";
+  // Canonical category URL is /category/:slug (prerendered shell);
+  // legacy /products?category= links keep working.
+  const category = categorySlugParam || searchParams.get("category") || "";
   const tag = searchParams.get("tag") || "";
   const view = searchParams.get("view") || "";
   const wishlist = useWishlist();
@@ -330,7 +333,7 @@ export default function Products() {
   const seoPath = search
     ? `/products?search=${encodeURIComponent(search)}`
     : category
-    ? `/products?category=${category}`
+    ? `/category/${category}`
     : "/products";
 
   // Step 14: BreadcrumbList schema for category listings
@@ -341,7 +344,7 @@ export default function Products() {
           { name: "Home", path: "/" },
           ...categoryTrail.map((c) => ({
             name: c.name,
-            path: `/products?category=${c.slug}`,
+            path: `/category/${c.slug}`,
           })),
         ])
       : undefined;
@@ -463,7 +466,7 @@ export default function Products() {
               onClick={() =>
                 window.history.length > 1
                   ? navigate(-1)
-                  : navigate(parentGroup ? `/products?category=${parentGroup.slug}` : "/")
+                  : navigate(parentGroup ? `/category/${parentGroup.slug}` : "/")
               }
               className="-ml-1 flex shrink-0 items-center gap-0.5 rounded-full py-1 pl-1 pr-2 font-semibold text-muted-foreground transition-colors hover:text-foreground"
             >
@@ -477,7 +480,7 @@ export default function Products() {
               {parentGroup && (
                 <>
                   <Link
-                    to={`/products?category=${parentGroup.slug}`}
+                    to={`/category/${parentGroup.slug}`}
                     className="truncate hover:text-primary"
                   >
                     {parentGroup.name}
@@ -514,7 +517,7 @@ export default function Products() {
                     {i === categoryTrail.length - 1 ? (
                       <span className="truncate font-semibold text-foreground">{c.name}</span>
                     ) : (
-                      <Link to={`/products?category=${c.slug}`} className="truncate hover:text-primary">
+                      <Link to={`/category/${c.slug}`} className="truncate hover:text-primary">
                         {c.name}
                       </Link>
                     )}
@@ -570,7 +573,7 @@ export default function Products() {
               return (
                 <Link
                   key={sub.id}
-                  to={`/products?category=${sub.slug}`}
+                  to={`/category/${sub.slug}`}
                   className="group relative block h-24 overflow-hidden rounded-2xl shadow-card transition-all duration-300 hover:-translate-y-0.5 hover:shadow-hover hover:ring-2 hover:ring-primary/50 sm:h-28"
                 >
                   {img ? (
@@ -639,7 +642,7 @@ export default function Products() {
                   <Collapsible>
                     <div className="space-y-1">
                       <Link
-                        to={`/products?category=${cat.slug}`}
+                        to={`/category/${cat.slug}`}
                         className={`block px-3 py-2 rounded text-sm transition-colors ${
                           category === cat.slug ? "bg-primary text-primary-foreground" : "hover:bg-muted"
                         }`}
@@ -659,7 +662,7 @@ export default function Products() {
                             {cat.subcategories.map((subcat) => (
                               <Link
                                 key={subcat.id}
-                                to={`/products?category=${subcat.slug}`}
+                                to={`/category/${subcat.slug}`}
                                 className={`block px-3 py-2 rounded text-xs transition-colors ${
                                   category === subcat.slug ? "bg-primary/80 text-primary-foreground" : "hover:bg-muted text-muted-foreground"
                                 }`}

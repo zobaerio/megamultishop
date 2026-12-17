@@ -77,7 +77,7 @@ function GroupSection({
     <section id={`cat-${group.slug}`} className="mb-7 scroll-mt-32 sm:mb-9">
       <div ref={headingRef}>
         <Link
-          to={`/products?category=${group.slug}`}
+          to={`/category/${group.slug}`}
           className="flex items-center justify-center gap-2.5 rounded-2xl border border-pink-300/90 bg-gradient-to-r from-pink-100 via-purple-50 to-sky-100 px-4 py-3 shadow-[0_2px_10px_rgba(219,39,119,0.08)] transition-shadow hover:shadow-md sm:py-3.5"
         >
           <SparkleRays flip />
@@ -95,7 +95,7 @@ function GroupSection({
           return (
             <Link
               key={sub.id}
-              to={`/products?category=${sub.slug}&view=compact`}
+              to={`/category/${sub.slug}?view=compact`}
               aria-label={`${sub.name} — ${bn(count)}টি প্রোডাক্ট`}
               className="group relative rounded-2xl bg-gradient-to-br from-pink-300/80 via-purple-200/70 to-sky-300/80 p-[1.5px] shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-hover active:scale-[0.98]"
             >
