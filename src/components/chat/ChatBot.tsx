@@ -28,6 +28,7 @@ import {
   hasOrderIntent,
   type VoiceProduct,
 } from "./voiceOrder";
+import { ASSISTANT_AVATAR_URL } from "./avatarAsset";
 import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
 import { Suspense } from "react";
 const ShareLinkDialog = lazy(() => import("@/components/share/ShareLinkDialog"));
@@ -101,6 +102,67 @@ function RobotMascot({ size = 40 }: { size?: number }) {
       <ellipse cx="50" cy="86" rx="20" ry="12" fill="url(#rm-body)" stroke="#bfdbfe"/>
       <text x="50" y="91" textAnchor="middle" fontSize="13" fontWeight="800" fill="#f97316">M</text>
     </svg>
+  );
+}
+
+/**
+ * Live talking avatar for the voice-call panel (owner-approved preview).
+ * Viseme-like mouth: height/width driven by smoothed TTS amplitude +
+ * spectral centroid (wide "ee" vs round "oo" vs open "aa"), jaw layer
+ * shifts subtly, listening = gentle nod, thinking = tilt, periodic blink.
+ * Mouth centre measured on the asset: x 51.6%, y 44.3%.
+ */
+type TalkShape = { h: number; w: number; level: number };
+const TALK_IDLE: TalkShape = { h: 0, w: 8.2, level: 0 };
+function LiveAvatar({ state, talk, muted }: { state: VmState; talk: TalkShape; muted: boolean }) {
+  const speaking = state === "speaking" && !muted;
+  return (
+    <div className="relative mx-auto w-[min(248px,74vw)] aspect-square">
+      <div className="absolute -inset-2 rounded-[34px] bg-gradient-to-br from-sky-300/50 via-white/20 to-orange-300/40 blur-md" aria-hidden="true" />
+      <div
+        className="relative w-full h-full rounded-[30px] overflow-hidden ring-2 ring-white/70 shadow-[0_16px_40px_rgba(2,20,70,.5)] bg-white"
+        style={{
+          animation: state === "listening" && !muted ? "mms-nod 1.9s ease-in-out infinite" : state === "thinking" ? "mms-think 2.6s ease-in-out infinite" : undefined,
+          transform: speaking ? `translateY(${(-talk.level * 2).toFixed(1)}px)` : undefined,
+          transition: "transform .1s linear",
+        }}
+      >
+        <img src={ASSISTANT_AVATAR_URL} alt="Mega Assistant" width={480} height={480} loading="lazy" decoding="async" className="w-full h-full object-cover select-none" draggable={false} />
+        {/* jaw layer: lower face shifts down a touch as the mouth opens */}
+        {speaking && (
+          <img src={ASSISTANT_AVATAR_URL} alt="" aria-hidden="true" draggable={false}
+            className="absolute inset-0 w-full h-full object-cover select-none pointer-events-none"
+            style={{
+              transform: `translateY(${(talk.h * 0.85).toFixed(2)}px)`,
+              transition: "transform .08s linear",
+              WebkitMaskImage: "radial-gradient(ellipse 34% 26% at 51.6% 52%, black 55%, transparent 78%)",
+              maskImage: "radial-gradient(ellipse 34% 26% at 51.6% 52%, black 55%, transparent 78%)",
+            }} />
+        )}
+        {/* blink eyelids (measured eye boxes) */}
+        <span aria-hidden="true" className="absolute rounded-full bg-[#e9bd97]" style={{ left: "38.7%", top: "31%", width: "7.4%", height: "3.2%", opacity: 0, animation: "mms-blink 4.6s ease-in-out infinite" }} />
+        <span aria-hidden="true" className="absolute rounded-full bg-[#e9bd97]" style={{ left: "53.4%", top: "30%", width: "7.6%", height: "3.2%", opacity: 0, animation: "mms-blink 4.6s ease-in-out infinite" }} />
+        {/* viseme mouth opening, feathered, inside the natural lips */}
+        {speaking && talk.h > 0.25 && (
+          <span aria-hidden="true" className="absolute rounded-[50%] pointer-events-none"
+            style={{
+              left: "51.6%", top: "44.6%", width: `${talk.w}%`, height: `${talk.h}%`,
+              transform: "translate(-50%,-50%)",
+              background: "radial-gradient(ellipse at 50% 36%, #5c2530 0%, #77323e 52%, rgba(146,68,78,.55) 82%, rgba(146,68,78,0) 100%)",
+              filter: "blur(.7px)", opacity: 0.94,
+              transition: "height .07s linear, width .07s linear",
+            }}>
+            {talk.h > 1.7 && <span className="absolute left-[26%] right-[26%] bottom-[6%] h-[34%] rounded-[50%] bg-[#a85a66]/70" style={{ filter: "blur(1px)" }} />}
+          </span>
+        )}
+        {state === "thinking" && (
+          <span className="absolute top-2.5 right-2.5 bg-white/90 text-slate-700 text-[11px] font-extrabold px-2 py-0.5 rounded-full shadow animate-pulse">ভাবছি…</span>
+        )}
+        <span className="absolute bottom-2.5 left-2.5 bg-[#0b1e4b]/75 backdrop-blur text-white text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1.5">
+          <span className={`w-2 h-2 rounded-full ${muted ? "bg-red-400" : "bg-green-400 animate-pulse"}`} />Mega Assistant
+        </span>
+      </div>
+    </div>
   );
 }
 
@@ -239,6 +301,8 @@ export default function ChatBot() {
   const [callSec, setCallSec] = useState(0);
   const [muted, setMuted] = useState(false);
   const [micLevel, setMicLevel] = useState(0);
+  const [talkShape, setTalkShape] = useState<TalkShape>(TALK_IDLE); // viseme mouth from TTS audio
+  const talkCtxRef = useRef<AudioContext | null>(null);
   const mutedRef = useRef(false);
   const micStreamRef = useRef<MediaStream | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
@@ -467,6 +531,7 @@ export default function ChatBot() {
   /** Cancel ALL speech: pending TTS fetches, playing audio, device voice. */
   const stopAllSpeech = () => {
     speechGenRef.current++;
+    setTalkShape(TALK_IDLE);
     if (speechSupported) window.speechSynthesis.cancel();
     if (audioRef.current) {
       try {
@@ -500,6 +565,16 @@ export default function ChatBot() {
     };
     utter.onend = done;
     utter.onerror = done;
+    // No analysable audio for device voice — simulate mouth movement.
+    const sim = setInterval(() => {
+      const env = 0.2 + Math.random() * 0.75; const wide = Math.random();
+      setTalkShape({ level: env, h: 0.4 + env * 2.5 * (1 - wide * 0.45), w: 8 + wide * 2.6 - env * 0.6 });
+    }, 115);
+    const clearSim = () => { clearInterval(sim); setTalkShape(TALK_IDLE); };
+    const prevDone = done;
+    utter.onend = () => { clearSim(); prevDone(); };
+    utter.onerror = () => { clearSim(); prevDone(); };
+    setTimeout(clearSim, Math.min(45000, Math.max(3000, 2000 + clean.length * 140)));
     window.speechSynthesis.speak(utter);
     // Safety net: some browsers never fire onend for cancelled/long utterances.
     setTimeout(done, Math.min(45000, Math.max(3000, 2000 + clean.length * 140)));
@@ -571,6 +646,47 @@ export default function ChatBot() {
       const url = URL.createObjectURL(blob);
       const audio = new Audio(url);
       audioRef.current = audio;
+      // Route through an analyser so the avatar mouth follows real amplitude.
+      try {
+        const Ctx = (window as any).AudioContext || (window as any).webkitAudioContext;
+        if (Ctx) {
+          const ctx: AudioContext = talkCtxRef.current || new Ctx();
+          talkCtxRef.current = ctx;
+          void ctx.resume();
+          const srcNode = ctx.createMediaElementSource(audio);
+          const analyser = ctx.createAnalyser(); analyser.fftSize = 512;
+          srcNode.connect(analyser); analyser.connect(ctx.destination);
+          const data = new Uint8Array(analyser.fftSize);
+          const freq = new Uint8Array(analyser.frequencyBinCount);
+          let env = 0; let wideS = 0.4; let lastT = 0;
+          const tick = () => {
+            if (audioRef.current !== audio) { setTalkShape(TALK_IDLE); return; }
+            const now = performance.now();
+            if (now - lastT > 40) {
+              lastT = now;
+              analyser.getByteTimeDomainData(data);
+              let sum = 0; for (let i = 0; i < data.length; i++) { const v = (data[i] - 128) / 128; sum += v * v; }
+              const lvl = Math.min(1, Math.sqrt(sum / data.length) * 3.6);
+              // smoothed envelope: fast attack, slower release = natural jaw
+              env += (lvl - env) * (lvl > env ? 0.55 : 0.28);
+              // spectral centroid -> wide (ee/fricative) vs round (oo) viseme
+              analyser.getByteFrequencyData(freq);
+              let num = 0, den = 0;
+              for (let i = 2; i < freq.length; i++) { num += i * freq[i]; den += freq[i]; }
+              const cent = den > 0 ? num / den / freq.length : 0.2;
+              const wide = Math.max(0, Math.min(1, (cent - 0.10) * 3.2));
+              wideS += (wide - wideS) * 0.35;
+              setTalkShape({
+                level: env,
+                h: env < 0.06 ? 0 : 0.35 + env * 2.55 * (1 - wideS * 0.45),
+                w: 8.1 + wideS * 2.6 - env * 0.7,
+              });
+            }
+            requestAnimationFrame(tick);
+          };
+          tick();
+        }
+      } catch { /* plain playback still works via element output fallback */ }
       const cleanup = () => {
         URL.revokeObjectURL(url);
         if (audioRef.current === audio) audioRef.current = null;
@@ -1628,7 +1744,7 @@ export default function ChatBot() {
 
   return (
     <>
-      <style>{`@keyframes mms-wave{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}} @keyframes mms-glow{0%,100%{box-shadow:0 0 0 0 rgba(56,189,248,.55),0 0 24px rgba(56,189,248,.8)}50%{box-shadow:0 0 0 10px rgba(56,189,248,0),0 0 36px rgba(56,189,248,1)}}`}</style>
+      <style>{`@keyframes mms-wave{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}} @keyframes mms-nod{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(3px) rotate(.6deg)}} @keyframes mms-think{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg) translateY(2px)}} @keyframes mms-blink{0%,92%,100%{opacity:0}95%,97%{opacity:.92}} @keyframes mms-glow{0%,100%{box-shadow:0 0 0 0 rgba(56,189,248,.55),0 0 24px rgba(56,189,248,.8)}50%{box-shadow:0 0 0 10px rgba(56,189,248,0),0 0 36px rgba(56,189,248,1)}}`}</style>
       {/* Floating button */}
       <button onClick={handleToggleOpen} aria-label="Chat"
         className="fixed bottom-20 right-4 z-50 w-14 h-14 rounded-full bg-gradient-to-br from-[#ff7a18] to-[#f43f1e] shadow-[0_10px_28px_rgba(255,87,34,.45)] flex items-center justify-center hover:scale-105 transition-transform ring-4 ring-white/70">
@@ -1670,15 +1786,15 @@ export default function ChatBot() {
             /* ── Voice mode: floating blue panel ── */
             <div className="flex-1 overflow-y-auto p-3">
               <div className="relative rounded-[26px] bg-gradient-to-b from-[#2563eb] via-[#1d4ed8] to-[#172554] text-white p-4 shadow-[0_18px_44px_rgba(37,99,235,.45)] overflow-hidden">
-                <span className="absolute top-3 left-3 flex items-center gap-1.5 bg-red-600 text-white text-[11px] font-extrabold px-2.5 py-1 rounded-full shadow"><span className="w-2 h-2 rounded-full bg-white animate-pulse"/>LIVE {String(Math.floor(callSec/60)).padStart(2,"0")}:{String(callSec%60).padStart(2,"0")}</span>
-                <button onClick={() => exitVoiceMode(true)} className="absolute top-3 right-3 w-8 h-8 rounded-full ring-1 ring-white/50 flex items-center justify-center hover:bg-white/15" aria-label="Close voice"><X size={16}/></button>
-                <div className="flex items-start gap-3">
-                  <RobotMascot size={86} />
-                  <div className="flex-1 space-y-2 pt-1 min-w-0">
-                    <div className="bg-blue-500/50 ring-1 ring-white/25 rounded-2xl px-3 py-2 flex items-center gap-1 h-11 overflow-hidden">
+                <span className="absolute top-3 left-3 z-10 flex items-center gap-1.5 bg-red-600 text-white text-[11px] font-extrabold px-2.5 py-1 rounded-full shadow"><span className="w-2 h-2 rounded-full bg-white animate-pulse"/>LIVE {String(Math.floor(callSec/60)).padStart(2,"0")}:{String(callSec%60).padStart(2,"0")}</span>
+                <button onClick={() => exitVoiceMode(true)} className="absolute top-3 right-3 z-10 w-8 h-8 rounded-full ring-1 ring-white/50 flex items-center justify-center hover:bg-white/15" aria-label="Close voice"><X size={16}/></button>
+                <div className="pt-7">
+                  <LiveAvatar state={vmState} talk={talkShape} muted={muted} />
+                  <div className="space-y-2 pt-3 min-w-0">
+                    <div className="bg-blue-500/50 ring-1 ring-white/25 rounded-2xl px-3 py-2 flex items-center justify-center gap-1 h-11 overflow-hidden">
                       {waveBars.map((h, i) => (<span key={i} className="w-1 rounded-full bg-sky-200 origin-center" style={{ height: vmState === "listening" ? Math.max(4, h * (0.35 + micLevel)) : h, animation: vmState === "speaking" ? `mms-wave .9s ease-in-out ${i * 0.07}s infinite` : undefined, transition: "height .08s" }} />))}
                     </div>
-                    <div className="bg-[#0b1e4b]/80 ring-1 ring-white/20 rounded-2xl px-3 py-2">
+                    <div className="bg-[#0b1e4b]/80 ring-1 ring-white/20 rounded-2xl px-3 py-2 text-center">
                       <p className="font-extrabold text-lg leading-snug">{muted ? "মিউট করা আছে" : vmState === "listening" ? "শুনছি... বলুন" : vmState === "speaking" ? "বলছি..." : vmState === "thinking" ? "ভাবছি..." : vmState === "paused" ? "থেমে আছে" : "ভয়েস মোড"}</p>
                       <p className="text-xs text-sky-200">{muted ? "মাইক বন্ধ — মিউট বাটনে চাপ দিন" : vmState === "listening" ? "আপনার কথা শুনছি... থামলেই উত্তর দেব" : vmState === "speaking" ? "মাঝখানে বললেই থেমে শুনব" : "Mega Assistant আপনার সাথে আছে"}</p>
                     </div>
