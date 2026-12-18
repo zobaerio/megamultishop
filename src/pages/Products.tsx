@@ -329,7 +329,7 @@ export default function Products() {
     ? `Search results for "${search}" at Mega Multi Shop. Browse ${totalCount ?? 0} matching products with Cash on Delivery across Bangladesh.`
     : category
     ? `Shop ${categoryDisplayName(category) || category} online at best prices in Bangladesh. ${totalCount ?? 0} products with fast delivery and Cash on Delivery.`
-    : "Shop thousands of products at best prices in Bangladesh. Electronics, Fashion, Beauty & more with fast delivery and Cash on Delivery.";
+    : "ফ্যাশন, গ্যাজেট, হোম অ্যান্ড ডেকোরসহ ৯,৩০০+ প্রোডাক্ট এক ঠিকানায়। সারা বাংলাদেশে ক্যাশ অন ডেলিভারি, ৭ দিনের রিটার্ন। হটলাইন: 01623-334842";
   const seoPath = search
     ? `/products?search=${encodeURIComponent(search)}`
     : category

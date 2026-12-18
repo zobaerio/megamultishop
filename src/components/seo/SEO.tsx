@@ -24,7 +24,7 @@ export default function SEO({
   const url = `${SITE_URL}${path}`;
   const fullTitle = title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
   const desc = description.slice(0, 160);
-  const ogImage = image || `${SITE_URL}/app-icon-512.png`;
+  const ogImage = image || "https://qjcixsiuhxtagrccwjkg.supabase.co/storage/v1/object/public/site-assets/og/og-image-v2.jpg";
   const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 
   return (

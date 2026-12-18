@@ -42,8 +42,8 @@ const Index = () => {
           schemas live statically in index.html as one @graph (SEO U3),
           so they are not re-emitted here. */}
       <SEO
-        title="Mega Multi Shop - Bangladesh's Premier Online Marketplace"
-        description="Shop thousands of products at best prices in Bangladesh. Electronics, Fashion, Beauty & more with fast delivery and Cash on Delivery."
+        title="MegaMultiShop — ৯,৩০০+ প্রোডাক্ট, সারা বাংলাদেশে ক্যাশ অন ডেলিভারি"
+        description="ফ্যাশন, গ্যাজেট, হোম অ্যান্ড ডেকোরসহ ৯,৩০০+ প্রোডাক্ট এক ঠিকানায়। সারা বাংলাদেশে ক্যাশ অন ডেলিভারি, ৭ দিনের রিটার্ন। হটলাইন: 01623-334842"
         path="/"
       />
       <HeroBanner />

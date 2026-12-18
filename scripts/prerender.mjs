@@ -39,9 +39,9 @@ const CATEGORY_GROUPS =
 const ROUTES = [
   {
     path: "/",
-    title: "Mega Multi Shop - Bangladesh's Premier Online Marketplace",
+    title: "MegaMultiShop — ৯,৩০০+ প্রোডাক্ট, সারা বাংলাদেশে ক্যাশ অন ডেলিভারি",
     description:
-      "Shop thousands of products at best prices in Bangladesh. Electronics, Fashion, Beauty & more with fast delivery and Cash on Delivery. Hotline: 01623-334842.",
+      "ফ্যাশন, গ্যাজেট, হোম অ্যান্ড ডেকোরসহ ৯,৩০০+ প্রোডাক্ট এক ঠিকানায়। সারা বাংলাদেশে ক্যাশ অন ডেলিভারি, ৭ দিনের রিটার্ন। হটলাইন: 01623-334842",
     body:
       h1("Mega Multi Shop — বাংলাদেশের অনলাইন শপিং মার্কেটপ্লেস") +
       p(
@@ -56,7 +56,7 @@ const ROUTES = [
     path: "/products",
     title: fullTitle("All Products — Shop online in Bangladesh"),
     description:
-      "Shop thousands of products at best prices in Bangladesh. Electronics, Fashion, Beauty & more with fast delivery and Cash on Delivery. Hotline: 01623-334842.",
+      "ফ্যাশন, গ্যাজেট, হোম অ্যান্ড ডেকোরসহ ৯,৩০০+ প্রোডাক্ট এক ঠিকানায়। সারা বাংলাদেশে ক্যাশ অন ডেলিভারি, ৭ দিনের রিটার্ন। হটলাইন: 01623-334842",
     body:
       h1("All Products") +
       p(
@@ -93,7 +93,7 @@ const ROUTES = [
   },
   {
     path: "/become-reseller",
-    title: "Mega Multi Shop - Bangladesh's Premier Online Marketplace",
+    title: "MegaMultiShop — ৯,৩০০+ প্রোডাক্ট, সারা বাংলাদেশে ক্যাশ অন ডেলিভারি",
     description:
       "Mega Multi Shop-এর রিসেলার হিসেবে যোগ দিন — রেফারেল লিংকের মাধ্যমে প্রতিটি অর্ডারে ১০% কমিশন পান। আবেদন জমা দিন, অ্যাডমিন রিভিউ করে অনুমোদন দিলেই ড্যাশবোর্ড চালু হবে।",
     body:
@@ -442,7 +442,7 @@ function slimParts(template) {
 
 function catalogueShell(parts, { title, description, canonical, image, type, jsonLd, body }) {
   const desc = desc160(description);
-  const ogImage = image || `${SITE_URL}/og-image.jpg`;
+  const ogImage = image || "https://qjcixsiuhxtagrccwjkg.supabase.co/storage/v1/object/public/site-assets/og/og-image-v2.jpg";
   const ld = jsonLd
     .map((o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, "\\u003c")}</script>`)
     .join("");
