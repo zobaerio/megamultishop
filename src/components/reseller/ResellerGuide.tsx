@@ -54,6 +54,11 @@ function StepCard({ s }: { s: Step }) {
 export default function ResellerGuide() {
   return (
     <div className="space-y-12">
+      <section className="text-center">
+        <h2 className="font-display text-xl font-bold text-foreground sm:text-2xl">🎬 ভিডিওতে দেখুন — কিভাবে অর্ডার ও কমিশন</h2>
+        <p className="mx-auto mt-2 max-w-xl text-sm text-muted-foreground">মাত্র ৮০ সেকেন্ডের টিউটোরিয়াল ভিডিওতে পুরো নিয়মটা বুঝিয়ে দেওয়া হয়েছে।</p>
+        <video controls preload="none" playsInline className="mx-auto mt-5 w-full max-w-[320px] rounded-3xl border border-border shadow-card" src="https://muse.ai/files/1515360934985281/2113364696050847/mgoaknjas38f4t9e7tk3rksk/reseller-tutorial-web.mp4" />
+      </section>
       {/* Customer order */}
       <section>
         <h2 className="text-center font-display text-xl font-bold text-foreground sm:text-2xl">🛍️ কাস্টমার কিভাবে অর্ডার করবেন?</h2>
