@@ -3,7 +3,7 @@ import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { CartProvider } from "@/context/CartContext";
 import CartSync from "@/components/cart/CartSync";
 import { CurrencyProvider } from "@/context/CurrencyContext";
@@ -108,6 +108,20 @@ function PageLoader({ fullScreen = false }: { fullScreen?: boolean }) {
         Loading...
       </div>
     </div>
+  );
+}
+
+/** Newsletter band + footer live on the homepage only (owner's rule,
+ *  2026-12-20). Every other page ends after its own content; a small
+ *  spacer keeps the fixed mobile bottom nav from covering the last
+ *  content, replacing the clearance the footer's pb-16 used to give. */
+function HomeOnlyFooter() {
+  const { pathname } = useLocation();
+  if (pathname !== "/") return <div className="h-16 lg:hidden" aria-hidden />;
+  return (
+    <Suspense fallback={<div className="min-h-[24rem]" aria-hidden />}>
+      <Footer />
+    </Suspense>
   );
 }
 
@@ -242,9 +256,7 @@ const App = () => (
                           <Route path="*" element={<NotFound />} />
                         </Routes>
                       </main>
-                      <Suspense fallback={<div className="min-h-[24rem]" aria-hidden />}>
-                        <Footer />
-                      </Suspense>
+                      <HomeOnlyFooter />
                       <BottomNav />
                       <Suspense fallback={null}><CompareTray /></Suspense>
                     </>
