@@ -55,8 +55,8 @@ export default function HeroBanner() {
   return (
     <section className="relative overflow-hidden bg-[linear-gradient(135deg,#fff7ed_0%,#ffedd5_45%,#ffe4e6_100%)]">
       {/* soft ambient blobs, kept pale */}
-      <div className="absolute -top-32 right-[-6rem] h-80 w-80 rounded-full bg-orange-200/40 blur-3xl" aria-hidden />
-      <div className="absolute -bottom-40 left-[-4rem] h-72 w-72 rounded-full bg-rose-200/40 blur-3xl" aria-hidden />
+      <div className="absolute -top-32 right-[-6rem] hidden h-80 w-80 rounded-full bg-orange-200/40 blur-3xl sm:block" aria-hidden />
+      <div className="absolute -bottom-40 left-[-4rem] hidden h-72 w-72 rounded-full bg-rose-200/40 blur-3xl sm:block" aria-hidden />
 
       <div className="relative container py-8 sm:py-12 md:py-16 lg:py-20">
         <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-8 md:grid-cols-2 md:gap-10 lg:gap-14">

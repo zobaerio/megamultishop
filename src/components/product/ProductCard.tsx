@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import { ShoppingCart, Star, Heart, Package, ExternalLink, Eye, ArrowLeftRight } from "lucide-react";
 import { Product } from "@/types";
 import { useCart } from "@/context/CartContext";
@@ -27,7 +27,7 @@ const isNew = (createdAt: string) => {
   return Date.now() - t < 30 * 24 * 3600_000;
 };
 
-export default function ProductCard({ product, isWishlisted, onToggleWishlist, compact }: ProductCardProps) {
+function ProductCard({ product, isWishlisted, onToggleWishlist, compact }: ProductCardProps) {
   const { addToCart } = useCart();
   const { display, isConverted } = useCurrency();
   const { toggleCompare, isInCompare } = useCompare();
@@ -88,8 +88,8 @@ export default function ProductCard({ product, isWishlisted, onToggleWishlist, c
     <Link
       to={`/product/${product.slug}`}
       className={compact
-        ? "group relative flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-purple-100 bg-white shadow-sm transition-all duration-300 hover:shadow-hover"
-        : "group relative flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-hover"}
+        ? "group relative flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-purple-100 bg-white shadow-sm transition-shadow duration-300 hover:shadow-hover"
+        : "group relative flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-card transition-[box-shadow,transform,border-color] duration-300 sm:hover:-translate-y-1 hover:border-primary/40 hover:shadow-hover"}
     >
       <div className="relative aspect-square overflow-hidden bg-muted">
         {cardImage ? (
@@ -102,7 +102,9 @@ export default function ProductCard({ product, isWishlisted, onToggleWishlist, c
               ref={(el) => {
                 if (el?.complete && el.naturalWidth > 0) setImgLoaded(true);
               }}
-              src={useOriginal ? cardImage : thumbUrl(cardImage, 340)}
+              src={useOriginal ? cardImage : thumbUrl(cardImage, 240)}
+              srcSet={useOriginal ? undefined : `${thumbUrl(cardImage, 240)} 240w, ${thumbUrl(cardImage, 340)} 340w, ${thumbUrl(cardImage, 480)} 480w`}
+              sizes="(max-width: 640px) 33vw, (max-width: 1024px) 25vw, 200px"
               alt={product.name}
               loading="lazy"
               decoding="async"
@@ -116,7 +118,7 @@ export default function ProductCard({ product, isWishlisted, onToggleWishlist, c
                 setUseOriginal(false);
                 setImgIndex((i) => i + 1);
               }}
-              className={`h-full w-full object-cover transition duration-500 group-hover:scale-110 ${
+              className={`h-full w-full object-cover transition duration-500 sm:group-hover:scale-110 ${
                 imgLoaded ? "opacity-100" : "opacity-0"
               }`}
             />
@@ -143,7 +145,7 @@ export default function ProductCard({ product, isWishlisted, onToggleWishlist, c
           <button
             onClick={handleWishlist}
             aria-label="Add to wishlist"
-            className="absolute right-2 top-2 hidden rounded-full border border-border bg-card/90 p-1.5 shadow backdrop-blur transition-all hover:scale-110 hover:bg-card sm:block"
+            className="absolute right-2 top-2 hidden rounded-full border border-border bg-card/90 p-1.5 shadow transition-all hover:scale-110 hover:bg-card sm:block"
           >
             <Heart className={`h-3.5 w-3.5 ${isWishlisted ? "fill-destructive text-destructive" : "text-muted-foreground"}`} />
           </button>
@@ -155,7 +157,7 @@ export default function ProductCard({ product, isWishlisted, onToggleWishlist, c
             onClick={handleQuickView}
             aria-label="Quick view"
             title="কুইক ভিউ"
-            className="rounded-full border border-border bg-card/90 p-1.5 shadow backdrop-blur transition-all hover:scale-110 hover:bg-card"
+            className="rounded-full border border-border bg-card/90 p-1.5 shadow transition-all hover:scale-110 hover:bg-card"
           >
             <Eye className="h-3.5 w-3.5 text-muted-foreground" />
           </button>
@@ -163,7 +165,7 @@ export default function ProductCard({ product, isWishlisted, onToggleWishlist, c
             onClick={handleCompare}
             aria-label="Compare"
             title="তুলনা করুন"
-            className={`rounded-full border p-1.5 shadow backdrop-blur transition-all hover:scale-110 ${
+            className={`rounded-full border p-1.5 shadow transition-all hover:scale-110 ${
               inCompare
                 ? "border-primary bg-primary text-primary-foreground"
                 : "border-border bg-card/90 hover:bg-card"
@@ -174,13 +176,13 @@ export default function ProductCard({ product, isWishlisted, onToggleWishlist, c
         </div>
         )}
         {isExternal && (
-          <span className="absolute bottom-2 right-2 flex items-center gap-1 rounded-full bg-accent px-1.5 py-0.5 text-[10px] font-bold text-accent-foreground backdrop-blur">
+          <span className="absolute bottom-2 right-2 flex items-center gap-1 rounded-full bg-accent px-1.5 py-0.5 text-[10px] font-bold text-accent-foreground">
             <ExternalLink className="h-2.5 w-2.5" />
             {platform}
           </span>
         )}
         {product.stock === 0 && (
-          <div className="absolute inset-0 flex items-center justify-center bg-foreground/50 backdrop-blur-[1px]">
+          <div className="absolute inset-0 flex items-center justify-center bg-foreground/50-[1px]">
             <span className="rounded-full bg-card px-3 py-1 font-bold text-sm text-foreground shadow">
               Out of Stock
             </span>
@@ -291,3 +293,7 @@ export default function ProductCard({ product, isWishlisted, onToggleWishlist, c
     </>
   );
 }
+
+// Memoised: grids hold dozens of cards; cart/currency context updates
+// must not re-render every card on low-end phones.
+export default memo(ProductCard);

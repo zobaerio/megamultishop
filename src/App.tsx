@@ -1,6 +1,5 @@
 import { Suspense, useEffect, useState } from "react";
 import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
-import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -73,7 +72,6 @@ function IdleRoutePrefetch() {
       import("./pages/Products").catch(() => {});
       import("./pages/Categories").catch(() => {});
       import("./pages/ProductDetail").catch(() => {});
-      import("./pages/MyAccount").catch(() => {});
     };
     const ric = (window as any).requestIdleCallback as
       | ((cb: () => void, opts?: { timeout: number }) => number)
@@ -91,10 +89,12 @@ function DeferredChatBot() {
   const [ready, setReady] = useState(false);
   useEffect(() => {
     const go = () => setReady(true);
-    const t = window.setTimeout(go, 6000);
-    window.addEventListener("pointerdown", go, { once: true, passive: true });
+    const t = window.setTimeout(go, 12000);
+    // click, not pointerdown: pointerdown fires on first scroll-touch and
+    // loading the 229 KB chat chunk mid-scroll janks low-end phones.
+    window.addEventListener("click", go, { once: true, passive: true });
     window.addEventListener("keydown", go, { once: true });
-    return () => { window.clearTimeout(t); window.removeEventListener("pointerdown", go); window.removeEventListener("keydown", go); };
+    return () => { window.clearTimeout(t); window.removeEventListener("click", go); window.removeEventListener("keydown", go); };
   }, []);
   if (!ready) return null;
   return (<Suspense fallback={null}><ChatBot /></Suspense>);
@@ -129,7 +129,6 @@ const App = () => (
             <SubscriptionReminderRunner />
             <CurrencyProvider>
             <CompareProvider>
-            <Toaster />
             {/* Mobile: lift toasts above the bottom nav (64px) + chat FAB so
                 they never cover nav, FAB, or page CTAs. Desktop unchanged. */}
             <Sonner mobileOffset={{ bottom: 152, left: 12, right: 12 }} />

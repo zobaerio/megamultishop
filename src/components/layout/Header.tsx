@@ -165,7 +165,7 @@ export default function Header() {
       </div>
 
       {/* Main header */}
-      <div className={`border-b border-border bg-card/95 backdrop-blur transition-shadow ${scrolled ? "shadow-elevated" : "shadow-card"}`}>
+      <div className={`border-b border-border bg-card transition-shadow lg:bg-card/95 lg:backdrop-blur ${scrolled ? "shadow-elevated" : "shadow-card"}`}>
         <div className="container flex items-center gap-1 px-2 py-[9px] sm:gap-3 sm:px-4 lg:py-0.5">
           <button
             className="-ml-1 rounded-lg p-1.5 transition-colors hover:bg-muted lg:hidden"

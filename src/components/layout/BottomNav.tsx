@@ -25,7 +25,7 @@ export default function BottomNav() {
 
   return (
     <nav
-      className="lg:hidden fixed bottom-0 inset-x-0 z-50 bg-card/95 backdrop-blur border-t border-border shadow-elevated"
+      className="lg:hidden fixed bottom-0 inset-x-0 z-50 bg-card border-t border-border shadow-elevated"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       <ul className="flex">

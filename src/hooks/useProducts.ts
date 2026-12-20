@@ -75,7 +75,7 @@ export function useProductsByReseller(resellerId: string | null) {
       if (!resellerId) return [];
       const { data } = await supabase
         .from("products")
-        .select("*")
+        .select(LIST_COLUMNS as typeof LIST_COLUMNS)
         .eq("reseller_id", resellerId)
         .order("created_at", { ascending: false });
       return (data || []).map(mapDbProduct);
@@ -325,7 +325,7 @@ export function useFeaturedProducts(limit = 12) {
     queryFn: async () => {
       const { data } = await supabase
         .from("products")
-        .select("*")
+        .select(LIST_COLUMNS as typeof LIST_COLUMNS)
         .not("discount_price", "is", null)
         .order("created_at", { ascending: false })
         .limit(limit);
@@ -342,7 +342,7 @@ export function useNewArrivals(limit = 6) {
     queryFn: async () => {
       const { data } = await supabase
         .from("products")
-        .select("*")
+        .select(LIST_COLUMNS as typeof LIST_COLUMNS)
         .order("created_at", { ascending: false })
         .limit(limit);
       return (data || []).map(mapDbProduct);
@@ -376,7 +376,7 @@ export function useRelatedProducts(category: string, excludeId: string) {
     queryFn: async () => {
       const { data } = await supabase
         .from("products")
-        .select("*")
+        .select(LIST_COLUMNS as typeof LIST_COLUMNS)
         .eq("category", category)
         .neq("id", excludeId)
         .limit(6);
