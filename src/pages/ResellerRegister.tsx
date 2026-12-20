@@ -174,7 +174,7 @@ export default function ResellerRegister() {
           <Link to="/reseller-program" className="font-semibold text-primary hover:underline">
             রিসেলার প্রোগ্রাম
           </Link>{" "}
-          পেজ দেখুন।
+          পেজ দেখুন — অর্ডার ও কমিশনের বিস্তারিত গাইডসহ।
         </p>
       </div>
     );

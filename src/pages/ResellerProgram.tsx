@@ -25,6 +25,7 @@ import { useAuth } from "@/context/AuthContext";
 import { RESELLER_ICON_URL } from "@/lib/brandAssets";
 import { DropshippingDiagramWide } from "@/components/reseller/DropshippingDiagram";
 import CampaignBanner from "@/components/CampaignBanner";
+import ResellerGuide from "@/components/reseller/ResellerGuide";
 
 /**
  * Public Reseller Program page (/reseller-program) — Unit B, 2026-12-14.
@@ -298,6 +299,9 @@ export default function ResellerProgram() {
           </div>
         </div>
       </section>
+
+      {/* Detailed how-to guide */}
+      <section id="guide" className="container py-10 sm:py-14 scroll-mt-24"><ResellerGuide /></section>
 
       {/* Benefits */}
       <section className="container py-10 sm:py-14">
