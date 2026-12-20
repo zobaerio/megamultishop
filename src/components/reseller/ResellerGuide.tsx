@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   Search, MousePointerClick, ShoppingCart, ClipboardList, BadgeCheck,
   Share2, Link2, Wallet, Banknote, PackageCheck, Truck, Percent, Store,
@@ -52,12 +53,21 @@ function StepCard({ s }: { s: Step }) {
 }
 
 export default function ResellerGuide() {
+  const [videoSrc, setVideoSrc] = useState("");
+  const loadVideo = () => {
+    if (videoSrc) return;
+    fetch("/reseller-tutorial.b64.txt").then(r => r.text()).then(b64 => {
+      const bin = atob(b64.trim()); const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      setVideoSrc(URL.createObjectURL(new Blob([bytes], { type: "video/mp4" })));
+    }).catch(() => {});
+  };
   return (
     <div className="space-y-12">
       <section className="text-center">
         <h2 className="font-display text-xl font-bold text-foreground sm:text-2xl">🎬 ভিডিওতে দেখুন — কিভাবে অর্ডার ও কমিশন</h2>
         <p className="mx-auto mt-2 max-w-xl text-sm text-muted-foreground">মাত্র ৮০ সেকেন্ডের টিউটোরিয়াল ভিডিওতে পুরো নিয়মটা বুঝিয়ে দেওয়া হয়েছে।</p>
-        <video controls preload="none" playsInline className="mx-auto mt-5 w-full max-w-[320px] rounded-3xl border border-border shadow-card" src="https://muse.ai/files/1515360934985281/2113364696050847/mgoaknjas38f4t9e7tk3rksk/reseller-tutorial-web.mp4" />
+        <video controls preload="none" playsInline onPlay={loadVideo} onClick={loadVideo} className="mx-auto mt-5 w-full max-w-[320px] rounded-3xl border border-border shadow-card" src={videoSrc || undefined} />
       </section>
       {/* Customer order */}
       <section>
