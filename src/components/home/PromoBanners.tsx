@@ -19,7 +19,7 @@ export default function PromoBanners() {
 
   return (
     <section className="container py-2 sm:py-4">
-      <div ref={revealRef} className="grid gap-4 sm:gap-5 md:grid-cols-2">
+      <div ref={revealRef} className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:gap-5 md:grid-cols-2">
         {/* Winter collection */}
         <Link
           to="/category/gents-winter"

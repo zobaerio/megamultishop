@@ -332,7 +332,7 @@ export default function ExpensesTab() {
         <h3 className="mb-3 font-display text-sm font-bold text-neutral-900 sm:text-base">
           {editingId ? "খরচ এডিট করুন (Edit Expense)" : "নতুন খরচ যোগ করুন (Add Expense)"}
         </h3>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <div className="min-w-0">
             <label className={labelClass} htmlFor="expense-title">Title *</label>
             <input

@@ -111,7 +111,7 @@ export default function DashboardAddresses({ userId }: { userId: string }) {
       </button>
 
       {showForm && (
-        <div className="bg-card rounded-xl border border-border p-4 shadow-card grid gap-3 sm:grid-cols-2">
+        <div className="bg-card rounded-xl border border-border p-4 shadow-card grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
           <select value={form.label} onChange={(e) => setForm({ ...form, label: e.target.value })} className={field}>
             {LABELS.map((l) => (
               <option key={l.value} value={l.value}>{l.label}</option>
@@ -191,7 +191,7 @@ export default function DashboardAddresses({ userId }: { userId: string }) {
           <p className="font-medium text-foreground">কোনো সেভ করা ঠিকানা নেই</p>
         </div>
       ) : (
-        <div className="grid sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-[minmax(0,1fr)] sm:grid-cols-2 gap-3">
           {rows.map((a) => (
             <div key={a.id} className="bg-card rounded-xl border border-border p-4 shadow-card space-y-2">
               <div className="flex items-center justify-between gap-2">

@@ -316,7 +316,7 @@ export default function ProductDetail() {
         </nav>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2 md:gap-8 [&>*]:min-w-0">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-2 md:gap-8 [&>*]:min-w-0">
         <div className="min-w-0">
           <div
             className="relative aspect-square touch-pan-y overflow-hidden rounded-3xl border border-border bg-muted shadow-card"
@@ -819,7 +819,7 @@ export default function ProductDetail() {
               <tbody>
                 {product.specifications.map((spec, i) => (
                   <tr key={`${spec.label}-${i}`} className={i % 2 ? "bg-muted/40" : ""}>
-                    <th className="w-2/5 min-w-[7rem] p-3 text-left align-top font-semibold text-foreground">
+                    <th className="w-2/5 p-3 text-left align-top font-semibold text-foreground">
                       {spec.label}
                     </th>
                     <td className="p-3 align-top whitespace-pre-line break-words text-muted-foreground [overflow-wrap:anywhere]">

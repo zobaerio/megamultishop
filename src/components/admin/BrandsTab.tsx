@@ -151,7 +151,7 @@ export default function BrandsTab() {
           <h3 className="font-semibold text-foreground text-sm">
             {editingId ? "ব্র্যান্ড এডিট করুন" : "নতুন ব্র্যান্ড যোগ করুন"}
           </h3>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
             <div>
               <label className="block text-xs font-medium text-muted-foreground mb-1">ব্র্যান্ডের নাম *</label>
               <input

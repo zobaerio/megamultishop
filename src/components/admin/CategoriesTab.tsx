@@ -206,7 +206,7 @@ export default function CategoriesTab({ onOpenCategory }: CategoriesTabProps) {
 
       {/* ── Groups ── */}
       {loading && !liveReady ? (
-        <div className="grid gap-3 sm:gap-4 lg:grid-cols-2" aria-label="ক্যাটাগরি লোড হচ্ছে">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:gap-4 lg:grid-cols-2" aria-label="ক্যাটাগরি লোড হচ্ছে">
           {Array.from({ length: 4 }).map((_, i) => (
             <Skeleton key={i} className="h-56 rounded-xl" />
           ))}
@@ -219,7 +219,7 @@ export default function CategoriesTab({ onOpenCategory }: CategoriesTabProps) {
           </p>
         </div>
       ) : (
-        <div className="grid items-start gap-3 sm:gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-3 sm:gap-4 lg:grid-cols-2">
           {visibleGroups.map(({ group, subs }) => {
             const total = groupTotal(group);
             return (

@@ -470,7 +470,7 @@ function AccountOverview({ user, profile, isReseller, onEdit, onNotifications }:
         ) : addresses.length === 0 ? (
           <p className="text-sm text-muted-foreground">কোনো সেভ করা ঠিকানা নেই — পরিচালনা করুন থেকে যোগ করুন।</p>
         ) : (
-          <div className="grid gap-2.5 sm:grid-cols-2">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-2.5 sm:grid-cols-2">
             {addresses.map((a) => (
               <div key={a.id} className="rounded-2xl border border-orange-100 bg-orange-50/50 p-3.5">
                 <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
@@ -753,7 +753,7 @@ function ProfileTab({ user, profile }: { user: any; profile: any }) {
           </div>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
             <label className="flex items-center gap-1.5 text-sm font-medium text-foreground mb-1">
               <User className="w-3.5 h-3.5" /> পূর্ণ নাম
@@ -882,7 +882,7 @@ function ProfileTab({ user, profile }: { user: any; profile: any }) {
           <Lock className="w-4 h-4 text-primary" />
           <h2 className="font-display font-bold text-foreground">পাসওয়ার্ড পরিবর্তন</h2>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
           <div>
             <label className="block text-sm font-medium text-foreground mb-1">নতুন পাসওয়ার্ড</label>
             <input

@@ -143,7 +143,7 @@ export default function PosTab() {
           </button>
         </div>
         {results.length > 0 && (
-          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+          <div className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-2 sm:grid-cols-2">
             {results.map((p) => (
               <button
                 key={p.id} type="button" onClick={() => addLine(p)} disabled={p.stock <= 0}
@@ -191,7 +191,7 @@ export default function PosTab() {
           </div>
         )}
 
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
           <input type="text" value={customerName} onChange={(e) => setCustomerName(e.target.value)}
             placeholder="ক্রেতার নাম (ঐচ্ছিক)" maxLength={100}
             className="rounded-lg border border-input bg-background px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ring" />

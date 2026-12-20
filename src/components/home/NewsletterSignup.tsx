@@ -35,7 +35,7 @@ export default function NewsletterSignup() {
   return (
     <section className="bg-[#fff6ec]">
       <div className="container py-12 sm:py-16">
-        <div className="grid items-center gap-7 [&>*]:min-w-0 md:grid-cols-2 md:gap-10 lg:gap-12">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-7 [&>*]:min-w-0 md:grid-cols-2 md:gap-10 lg:gap-12">
           <div ref={headingRef} className="text-center lg:text-left">
             <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-white text-primary shadow-sm lg:mx-0">
               <Mail className="h-5 w-5" strokeWidth={1.8} />

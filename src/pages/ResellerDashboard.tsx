@@ -385,6 +385,17 @@ export default function ResellerDashboard() {
           );
         })}
       </nav>
+      <div className="px-3 pb-1">
+        {shop?.username ? (
+          <a href={`/reseller/${shop.username}`} className="flex w-full min-w-0 items-center gap-3 rounded-xl bg-[#ff5722] px-3 py-3 text-sm font-extrabold text-white shadow-md shadow-orange-500/25 transition active:scale-[0.98]">
+            <span className="shrink-0 text-base">🏪</span><span className="min-w-0 break-words">আমার স্টোর (My Store)</span>
+          </a>
+        ) : (
+          <button onClick={() => { go("settings"); setDrawer(false); }} className="flex w-full min-w-0 items-center gap-3 rounded-xl border border-dashed border-orange-300/60 px-3 py-3 text-left text-sm font-bold text-orange-200 transition active:scale-[0.98]">
+            <span className="shrink-0 text-base">🏪</span><span className="min-w-0 break-words">আমার স্টোর — আগে স্টোরের নাম সেট করুন</span>
+          </button>
+        )}
+      </div>
 
       <div className="border-t border-white/10 p-3">
         <button onClick={() => { signOut(); navigate("/"); }}
@@ -514,6 +525,15 @@ export default function ResellerDashboard() {
                 </div>
                 <p className="mt-3 text-xs text-muted-foreground">বুঝতে সমস্যা হলে <a href="/reseller-program#guide" className="font-semibold text-orange-600 underline">ভিডিও গাইড দেখুন</a> অথবা WhatsApp করুন: <a href="https://wa.me/8801623334842" target="_blank" rel="noreferrer" className="font-semibold text-orange-600 underline">01623-334842</a></p>
               </div>
+              {shop?.username ? (
+                <a href={`/reseller/${shop.username}`} className="flex w-full min-w-0 items-center justify-center gap-2 rounded-2xl bg-[#ff5722] px-4 py-3.5 text-center text-base font-extrabold text-white shadow-md shadow-orange-500/25 transition active:scale-[0.98]">
+                  🏪 আমার স্টোর দেখুন (My Store)
+                </a>
+              ) : (
+                <button onClick={() => go("settings")} className="flex w-full min-w-0 items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-orange-300 bg-orange-50 px-4 py-3.5 text-center text-sm font-bold text-orange-700 transition active:scale-[0.98]">
+                  🏪 আমার স্টোর (My Store) — আগে আপনার স্টোরের নাম সেট করুন
+                </button>
+              )}
               <CampaignBanner />
               <div className="overflow-hidden rounded-3xl bg-gradient-to-r from-orange-500 via-red-500 to-rose-500 p-5 text-white shadow-lg shadow-orange-500/25 sm:p-6">
                 <p className="text-xs font-medium text-orange-100">স্বাগতম{shop?.full_name ? `, ${shop.full_name}` : ""} 👋</p>
@@ -608,7 +628,7 @@ export default function ResellerDashboard() {
                 <ResellerCharts salesDetails={filteredSales} commissions={filteredCommissions} rangeLabel={rangeText} />
               </Suspense>
 
-              <div className="grid gap-4 lg:grid-cols-2">
+              <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
                 <SectionCard icon={TrendingUp} chip={CHIPS[2]} title="সেরা বিক্রিত পণ্য" sub={rangeText}>
                   {topProducts.length === 0 ? (
                     <p className="py-6 text-center text-sm text-muted-foreground">এই সময়ে বিক্রি হয়নি — রেফারেল লিংক শেয়ার করুন!</p>

@@ -186,7 +186,7 @@ export default function ResellerApplications() {
                     value={notes[r.id] ?? r.admin_notes ?? ""}
                     onChange={(e) => setNotes((st) => ({ ...st, [r.id]: e.target.value }))}
                     placeholder="অভ্যন্তরীণ নোট লিখুন..."
-                    className="min-w-[180px] flex-1 rounded-lg border border-border bg-background px-2 py-1.5 text-xs text-foreground"
+                    className="min-w-[min(180px,100%)] flex-1 rounded-lg border border-border bg-background px-2 py-1.5 text-xs text-foreground"
                   />
                   <button disabled={busy !== null} onClick={() => saveNote(r)} className={`${btn} bg-primary text-primary-foreground`}>নোট সংরক্ষণ</button>
                 </div>
@@ -207,7 +207,7 @@ export default function ResellerApplications() {
                   value={reasons[r.id] || ""}
                   onChange={(e) => setReasons((s) => ({ ...s, [r.id]: e.target.value }))}
                   placeholder="Reject-এর কারণ..."
-                  className="min-w-[160px] flex-1 rounded-lg border border-border bg-background px-2 py-1.5 text-xs text-foreground"
+                  className="min-w-[min(160px,100%)] flex-1 rounded-lg border border-border bg-background px-2 py-1.5 text-xs text-foreground"
                 />
                 <button disabled={busy !== null} onClick={() => act(r, "reject")} className={`${btn} bg-destructive/15 text-destructive`}>Reject</button>
               </>

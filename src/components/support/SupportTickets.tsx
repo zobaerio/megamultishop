@@ -127,7 +127,7 @@ export default function SupportTickets({
             onChange={(e) => setSubject(e.target.value)}
             placeholder="বিষয় (যেমন: অর্ডার পৌঁছায়নি)"
             maxLength={120}
-            className={`${inputCls} flex-1 min-w-[180px]`}
+            className={`${inputCls} flex-1 min-w-[min(180px,100%)]`}
           />
         </div>
         <textarea

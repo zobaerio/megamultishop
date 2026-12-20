@@ -125,8 +125,8 @@ function BundlesAdmin() {
         <Package className="h-5 w-5 text-primary" /> বান্ডল অফার
       </h2>
 
-      <form onSubmit={create} className="grid gap-3 rounded-xl border border-border bg-card p-4">
-        <div className="grid gap-3 sm:grid-cols-2">
+      <form onSubmit={create} className="grid grid-cols-[minmax(0,1fr)] gap-3 rounded-xl border border-border bg-card p-4">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
           <input className={input} placeholder="বান্ডলের নাম (যেমন: ঈদ কম্বো)" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} />
           <input className={input} type="number" min="0" placeholder="বান্ডল মূল্য ৳" value={bundlePrice} onChange={(e) => setBundlePrice(e.target.value)} />
         </div>
@@ -260,12 +260,12 @@ function LoyaltySettings() {
       <h2 className="flex items-center gap-2 font-display text-lg font-bold text-foreground">
         <Save className="h-5 w-5 text-primary" /> লয়্যালটি পয়েন্ট সেটিংস
       </h2>
-      <div className="grid gap-3 rounded-xl border border-border bg-card p-4">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 rounded-xl border border-border bg-card p-4">
         <label className="flex items-center gap-2 text-sm font-medium text-foreground">
           <input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} className="h-4 w-4 accent-primary" />
           লয়্যালটি পয়েন্ট চালু আছে
         </label>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-3">
           <div>
             <label className="mb-1 block text-xs text-muted-foreground">কত টাকায় ১ পয়েন্ট (ডেলিভার্ড অর্ডারে)</label>
             <input className={input} type="number" min="1" value={takaPerPoint} onChange={(e) => setTakaPerPoint(e.target.value)} />
@@ -472,8 +472,8 @@ function TrackingSettings() {
       <h2 className="flex items-center gap-2 font-display text-lg font-bold text-foreground">
         <BarChart3 className="h-5 w-5 text-primary" /> অ্যানালিটিক্স ট্র্যাকিং (GA4 ও Meta Pixel)
       </h2>
-      <div className="grid gap-3 rounded-xl border border-border bg-card p-4">
-        <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 rounded-xl border border-border bg-card p-4">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
           <div>
             <label className="mb-1 block text-xs text-muted-foreground">Google Analytics 4 — Measurement ID</label>
             <input className={input} value={ga4Id} onChange={(e) => setGa4Id(e.target.value)} placeholder="G-XXXXXXXXXX" />
@@ -524,7 +524,7 @@ function ProductFeedExport() {
       <h2 className="flex items-center gap-2 font-display text-lg font-bold text-foreground">
         <Rss className="h-5 w-5 text-primary" /> প্রোডাক্ট ফিড (Google Merchant / Meta Catalog)
       </h2>
-      <div className="grid gap-3 rounded-xl border border-border bg-card p-4">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 rounded-xl border border-border bg-card p-4">
         <p className="text-xs text-muted-foreground">
           লাইভ ক্যাটালগ থেকে Google Merchant Center ফরম্যাটে (RSS/XML) ফিড তৈরি হয় — প্রতিটি প্রোডাক্টের
           আসল নাম, দাম, ছবি, স্টক ও লিংকসহ। ডাউনলোড করা <b>product-feed.xml</b> ফাইলটি Merchant Center বা

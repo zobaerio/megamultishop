@@ -90,7 +90,7 @@ export default function ProductSubmission({ userId }: { userId: string }) {
     <div className="space-y-4">
       <SectionCard icon={PackagePlus} chip={CHIPS[3]} title="নিজের পণ্য জমা দিন"
         sub="এডমিন অনুমোদন করলে পণ্যটি শপে লাইভ হবে">
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
           <div className="sm:col-span-2">
             <label className={labelCls}>পণ্যের নাম *</label>
             <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })}

@@ -551,7 +551,7 @@ export default function DashboardOverview({
               <Skeleton key={i} className="h-28 rounded-2xl" />
             ))}
           </div>
-          <div className="grid gap-3 sm:gap-4 lg:grid-cols-3">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:gap-4 lg:grid-cols-3">
             <Skeleton className="h-72 rounded-xl lg:col-span-2" />
             <Skeleton className="h-72 rounded-2xl" />
           </div>
@@ -631,7 +631,7 @@ export default function DashboardOverview({
           </div>
 
           {/* ── Revenue overview + order statistics ── */}
-          <div className="grid gap-3 sm:gap-4 lg:grid-cols-3">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:gap-4 lg:grid-cols-3">
             <SectionCard
               title="Revenue Overview"
               subtitle="বিক্রির ধারা (Revenue)"
@@ -777,7 +777,7 @@ export default function DashboardOverview({
           </div>
 
           {/* ── Revenue vs expenses + best sellers ── */}
-          <div className="grid gap-3 sm:gap-4 lg:grid-cols-3">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:gap-4 lg:grid-cols-3">
             <SectionCard
               title="Revenue vs Expenses"
               subtitle="মাস অনুযায়ী আয় ও খরচ"
@@ -895,7 +895,7 @@ export default function DashboardOverview({
           </div>
 
           {/* ── Recent orders + recent activities ── */}
-          <div className="grid gap-3 sm:gap-4 lg:grid-cols-3">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:gap-4 lg:grid-cols-3">
             <SectionCard
               title="Recent Orders"
               subtitle="সাম্প্রতিক অর্ডার"

@@ -54,7 +54,7 @@ export default function QuickView({ product, open, onOpenChange }: QuickViewProp
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[92vh] w-[calc(100vw-1.5rem)] max-w-lg gap-0 overflow-y-auto p-0">
         <DialogTitle className="sr-only">{p.name}</DialogTitle>
-        <div className="grid gap-0 sm:grid-cols-2">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-0 sm:grid-cols-2">
           <div className="relative aspect-square bg-muted sm:aspect-auto sm:min-h-[320px]">
             {p.images?.[imgIdx] ? (
               <img src={thumbUrl(p.images[imgIdx], 700)} alt={p.name} className="absolute inset-0 h-full w-full object-cover" />

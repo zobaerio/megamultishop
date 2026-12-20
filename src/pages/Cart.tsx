@@ -30,7 +30,7 @@ export default function Cart() {
         Shopping Cart ({totalItems} items)
       </h1>
 
-      <div className="grid md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-[minmax(0,1fr)] md:grid-cols-3 gap-6">
         {/* Items */}
         <div className="md:col-span-2 space-y-3">
           {items.map(({ product, quantity, selectedSize, selectedImage }) => (

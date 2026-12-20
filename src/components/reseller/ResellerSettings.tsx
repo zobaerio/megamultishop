@@ -173,7 +173,7 @@ export default function ResellerSettings({
           </label>
           <StatusPill tone={isSuspended ? "red" : "green"}>{isSuspended ? "স্থগিত" : "সক্রিয় অ্যাকাউন্ট"}</StatusPill>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
           <div>
             <label className={labelCls}>পুরো নাম</label>
             <input value={personal.full_name} onChange={(e) => setPersonal({ ...personal, full_name: e.target.value })} className={inputCls} maxLength={100} />
@@ -197,7 +197,7 @@ export default function ResellerSettings({
       </SectionCard>
 
       <SectionCard icon={Store} chip={CHIPS[1]} title="শপের তথ্য" sub="আপনার পাবলিক শপ পেজে যা দেখাবে">
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
           <div>
             <label className={labelCls}>শপের নাম</label>
             <input value={shop.shop_name} onChange={(e) => setShop({ ...shop, shop_name: e.target.value })}
@@ -250,7 +250,7 @@ export default function ResellerSettings({
       </SectionCard>
 
       <SectionCard icon={Landmark} chip={CHIPS[2]} title="সেভ করা পেমেন্ট তথ্য" sub="উত্তোলনের সময় স্বয়ংক্রিয়ভাবে বসবে">
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
           <div>
             <label className={labelCls}>পদ্ধতি</label>
             <select value={payment.method} onChange={(e) => setPayment({ ...payment, method: e.target.value })} className={inputCls}>
@@ -269,7 +269,7 @@ export default function ResellerSettings({
       </SectionCard>
 
       <SectionCard icon={KeyRound} chip={CHIPS[3]} title="পাসওয়ার্ড পরিবর্তন">
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
           <div>
             <label className={labelCls}>নতুন পাসওয়ার্ড</label>
             <input type="password" value={password.next} onChange={(e) => setPassword({ ...password, next: e.target.value })} className={inputCls} autoComplete="new-password" />

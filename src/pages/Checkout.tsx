@@ -545,7 +545,7 @@ export default function Checkout() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="grid md:grid-cols-2 gap-6">
+      <form onSubmit={handleSubmit} className="grid grid-cols-[minmax(0,1fr)] md:grid-cols-2 gap-6">
         <div className="space-y-4">
           <h2 className="font-display font-bold text-foreground">Delivery Information</h2>
           <div>

@@ -132,7 +132,7 @@ export default function Leaderboard({
         {tiers.length === 0 ? (
           <p className="py-4 text-center text-sm text-muted-foreground">টিয়ার তথ্য পাওয়া যায়নি</p>
         ) : (
-          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-2 sm:grid-cols-2 lg:grid-cols-5">
             {tiers.map((t) => {
               const active = currentTier?.name === t.name;
               const reached = (ownSales || 0) >= Number(t.min_total_sales);
@@ -163,8 +163,8 @@ export default function Leaderboard({
             এখনো কোনো ক্লিক রেকর্ড হয়নি — আপনার রেফারেল লিংক শেয়ার করুন, ক্লিক এলে এখানে দেখা যাবে।
           </p>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
+            <div className="min-w-0">
               <h3 className="mb-2 text-sm font-bold text-foreground">উৎস অনুযায়ী ক্লিক</h3>
               <div className="space-y-1.5">
                 {bySource.map(([src, n]) => (

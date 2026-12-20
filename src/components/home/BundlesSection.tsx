@@ -57,7 +57,7 @@ export default function BundlesSection() {
         </h2>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
         {bundles.map((bundle) => {
           const saving = Math.max(0, bundle.regularTotal - bundle.bundlePrice);
           return (

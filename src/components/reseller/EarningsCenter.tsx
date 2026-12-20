@@ -141,7 +141,7 @@ export default function EarningsCenter({
 
       <SectionCard icon={Landmark} chip={CHIPS[2]} title="টাকা উত্তোলন (Withdraw)"
         sub={`উত্তোলনযোগ্য ব্যালেন্স: ${fmtTk(availableBalance)} • সর্বনিম্ন ${fmtTk(withdrawConfig.minAmount)}`}>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-3">
           <div>
             <label className={labelCls}>পরিমাণ (৳)</label>
             <input type="number" inputMode="numeric" placeholder={String(withdrawConfig.minAmount)}

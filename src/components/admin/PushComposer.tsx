@@ -95,7 +95,7 @@ export default function PushComposer() {
       <h2 className="flex items-center gap-2 font-display text-lg font-bold text-foreground">
         <BellRing className="h-5 w-5 text-primary" /> পুশ নোটিফিকেশন পাঠান
       </h2>
-      <form onSubmit={send} className="grid gap-3 rounded-xl border border-border bg-card p-4">
+      <form onSubmit={send} className="grid grid-cols-[minmax(0,1fr)] gap-3 rounded-xl border border-border bg-card p-4">
         <p className="text-xs text-muted-foreground">
           সাবস্ক্রাইবার:{" "}
           {count === null ? (
@@ -122,7 +122,7 @@ export default function PushComposer() {
           maxLength={300}
           rows={3}
         />
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
           <input
             className={input}
             placeholder="লিংক (ক্লিকে যেখানে যাবে, যেমন /products)"

@@ -172,7 +172,7 @@ export default function DashboardOrders({ userId }: { userId: string }) {
                 </div>
               </section>
 
-              <section className="grid sm:grid-cols-2 gap-3 text-sm">
+              <section className="grid grid-cols-[minmax(0,1fr)] sm:grid-cols-2 gap-3 text-sm">
                 <div>
                   <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-1">ডেলিভারি</h3>
                   <p className="text-foreground">{order.full_name}</p>

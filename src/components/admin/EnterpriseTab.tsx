@@ -171,7 +171,7 @@ export default function EnterpriseTab() {
           {CARD_STATUS_LABELS[card.status]}
         </span>
       </div>
-      <div className="mt-1.5 grid gap-x-4 gap-y-0.5 text-xs text-muted-foreground sm:grid-cols-2">
+      <div className="mt-1.5 grid grid-cols-[minmax(0,1fr)] gap-x-4 gap-y-0.5 text-xs text-muted-foreground sm:grid-cols-2">
         <span>মূল্য: <strong className="text-foreground">৳{card.initialValue.toLocaleString("en-IN")}</strong>
           {card.status === "active" && <> • ব্যালেন্স: <strong className="text-foreground">৳{card.balance.toLocaleString("en-IN")}</strong></>}</span>
         <span>তারিখ: {new Date(card.createdAt).toLocaleString("bn-BD")}</span>
@@ -299,7 +299,7 @@ export default function EnterpriseTab() {
       {/* Settings */}
       <section className="rounded-xl border border-border bg-card p-4">
         <h3 className="mb-3 text-sm font-bold text-foreground">সেটিংস</h3>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <p className="text-xs font-semibold text-muted-foreground">গিফট কার্ড</p>
             <label className="block text-xs">সর্বনিম্ন পরিমাণ (৳)

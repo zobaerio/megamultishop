@@ -141,7 +141,7 @@ export default function GiftCards() {
         </div>
       )}
 
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-2">
         {/* Buy */}
         <section className="rounded-xl border border-border bg-card p-5">
           <h2 className="mb-4 font-display text-base font-bold text-foreground">কার্ড কিনুন</h2>

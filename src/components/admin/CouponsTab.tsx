@@ -120,7 +120,7 @@ export default function CouponsTab() {
 
   return (
     <div className="space-y-6">
-      <form onSubmit={create} className="bg-card border border-border rounded-xl p-4 grid gap-3 sm:grid-cols-6">
+      <form onSubmit={create} className="bg-card border border-border rounded-xl p-4 grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-6">
         <input className={`${input} sm:col-span-2 uppercase`} placeholder="কোড (যেমন EID20)" value={code} onChange={(e) => setCode(e.target.value)} maxLength={30} />
         <select className={input} value={type} onChange={(e) => setType(e.target.value as any)}>
           <option value="fixed">৳ টাকা ছাড়</option>

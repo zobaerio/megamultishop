@@ -59,7 +59,7 @@ export default function HeroBanner() {
       <div className="absolute -bottom-40 left-[-4rem] h-72 w-72 rounded-full bg-rose-200/40 blur-3xl" aria-hidden />
 
       <div className="relative container py-8 sm:py-12 md:py-16 lg:py-20">
-        <div className="grid items-center gap-8 md:grid-cols-2 md:gap-10 lg:gap-14">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-8 md:grid-cols-2 md:gap-10 lg:gap-14">
           {/* Copy */}
           <div className="text-center md:text-left">
             <p className="hero-anim-slide text-[11px] font-bold uppercase tracking-normal text-primary sm:text-xs">

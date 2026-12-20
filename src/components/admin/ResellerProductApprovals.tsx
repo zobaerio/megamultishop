@@ -240,7 +240,7 @@ export default function ResellerProductApprovals() {
 
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <input value={notes[s.id] || ""} onChange={(ev) => setNotes((st) => ({ ...st, [s.id]: ev.target.value }))}
-                placeholder="অ্যাডমিন নোট / বাতিলের কারণ..." className={`${input} min-w-[160px] flex-1`} />
+                placeholder="অ্যাডমিন নোট / বাতিলের কারণ..." className={`${input} min-w-[min(160px,100%)] flex-1`} />
               {s.status === "pending" && (
                 <>
                   <button disabled={busy !== null} onClick={() => approve(s)} className={`${btn} bg-success/15 text-success`}>Approve ও প্রকাশ</button>
