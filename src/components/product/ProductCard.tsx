@@ -8,6 +8,7 @@ import { useCompare } from "@/context/CompareContext";
 import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
 import { Suspense } from "react";
 import { thumbUrl } from "@/lib/imageThumb";
+import { getProductBenefits } from "@/lib/productBenefits";
 const QuickView = lazy(() => import("@/components/product/QuickView"));
 import { toast } from "sonner";
 
@@ -202,6 +203,9 @@ export default function ProductCard({ product, isWishlisted, onToggleWishlist, c
           : "mb-1 line-clamp-2 min-h-[2.5rem] text-sm font-medium leading-snug text-foreground transition-colors group-hover:text-primary"}>
           {product.name}
         </h3>
+        {!compact && (
+          <p className="mb-1 line-clamp-2 text-[11px] leading-snug text-orange-700">💡 {getProductBenefits(product).hook}</p>
+        )}
         {!compact && product.shopName && (
           <Link
             to={`/shop/${encodeURIComponent(product.shopName)}`}

@@ -22,6 +22,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import SEO from "@/components/seo/SEO";
 import { SITE_URL, breadcrumbJsonLd, categoryDisplayName, findCategoryTrail } from "@/lib/seo";
+import { getProductBenefits } from "@/lib/productBenefits";
 
 import { ExternalLink } from "lucide-react";
 
@@ -634,7 +635,19 @@ export default function ProductDetail() {
             </div>
           )}
 
-          {!isReseller && (
+          {(() => { const b = getProductBenefits(product); return (
+            <div className="mb-4 rounded-2xl border border-orange-200 bg-gradient-to-br from-orange-50 to-amber-50 p-4">
+              <p className="text-base font-extrabold text-orange-700">💡 {b.hook}</p>
+              <p className="mt-3 text-sm font-bold text-foreground">✅ গুণাবলী</p>
+              <ul className="mt-1 space-y-1 text-sm text-muted-foreground">
+                {b.benefits.map((x) => <li key={x}>• {x}</li>)}
+              </ul>
+              <p className="mt-3 text-sm"><span className="font-bold text-foreground">🎯 কোন সমস্যা মেটায়: </span><span className="text-muted-foreground">{b.solves}</span></p>
+              <p className="mt-2 text-sm"><span className="font-bold text-foreground">🛒 কেন কিনবেন: </span><span className="text-muted-foreground">{b.whyBuy}</span></p>
+              <p className="mt-3 rounded-xl bg-white/70 px-3 py-2 text-xs font-semibold text-green-700">🚚 সারা দেশে ক্যাশ অন ডেলিভারি (ঢাকা সিটি ৳৭০ / সাব ঢাকা ৳১০০ / বাইরে ৳১২০) • ৭ দিনের রিটার্ন • হটলাইন 01623-334842</p>
+            </div> ); })()}
+
+          {!isReseller && product.description && (
             <p className="mb-4 whitespace-pre-line break-words text-sm text-muted-foreground [overflow-wrap:anywhere]">{product.description}</p>
           )}
 
