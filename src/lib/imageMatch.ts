@@ -57,6 +57,17 @@ export async function matchImage(dataUrl: string, limit = 24): Promise<ImageMatc
     return { slug: r[0], name: r[1], category: r[2], image: r[3], price: r[4], score: inter * 0.72 + (1 - ham / 64) * 0.28 };
   });
   scored.sort((a, b) => b.score - a.score);
+  // Strong top hit = likely same product family: lift its category group.
+  const groups: Record<string, string[]> = {
+    comforter: ["comforter", "regular-bedsheet", "ac-katha", "bedsheet"],
+    "regular-bedsheet": ["comforter", "regular-bedsheet", "ac-katha", "bedsheet"],
+    "ac-katha": ["comforter", "regular-bedsheet", "ac-katha", "bedsheet"],
+  };
+  if (scored[0] && scored[0].score > 0.8) {
+    const fam = groups[scored[0].category] || [scored[0].category];
+    scored.forEach((m) => { if (fam.includes(m.category)) m.score += 0.08; });
+    scored.sort((a, b) => b.score - a.score);
+  }
   const seen = new Set<string>(); const out: ImageMatch[] = [];
   for (const m of scored) { if (!seen.has(m.slug)) { seen.add(m.slug); out.push(m); if (out.length >= limit) break; } }
   return out;
