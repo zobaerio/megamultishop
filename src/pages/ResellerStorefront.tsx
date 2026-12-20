@@ -392,10 +392,10 @@ export default function ResellerStorefront() {
         </section>
       )}
 
-      {/* Product grid: 2-col phone → 6-col desktop */}
+      {/* Product grid: 3-col phone → 6-col desktop */}
       <section className="container py-6 pb-12">
         {visible.length > 0 ? (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+          <div className="grid grid-cols-3 gap-2 sm:gap-3 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
             {visible.map((p) => {
               const shopPrice = p.discount_price ?? p.price;
               const displayPrice = p.customPrice ?? shopPrice;
@@ -407,7 +407,7 @@ export default function ResellerStorefront() {
               return (
                 <Link
                   key={p.id}
-                  to={`/product/${p.slug}?shop=${encodeURIComponent(ref)}&ref=${encodeURIComponent(ref)}`}
+                  to={`/product/${p.slug}?ref=${encodeURIComponent(ref)}`}
                   onClick={() => logResellerClick(ref, p.id, "storefront")}
                   className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-card transition-all hover:-translate-y-1 hover:border-[#FF5722]/40"
                 >
@@ -436,16 +436,16 @@ export default function ResellerStorefront() {
                       </div>
                     )}
                   </div>
-                  <div className="flex flex-1 flex-col p-3">
-                    <h3 className="line-clamp-2 min-h-[2.5rem] text-sm font-medium leading-snug text-foreground group-hover:text-[#e64a19]">
+                  <div className="flex flex-1 flex-col p-2 sm:p-3">
+                    <h3 className="line-clamp-2 min-h-[1.9rem] text-[11px] font-medium leading-snug text-foreground group-hover:text-[#e64a19] sm:min-h-[2.5rem] sm:text-sm">
                       {p.name}
                     </h3>
                     <p className="mt-1.5 flex flex-wrap items-baseline gap-x-2">
-                      <span className="text-base font-extrabold text-[#e64a19]">
+                      <span className="whitespace-nowrap text-[13px] font-extrabold text-[#e64a19] sm:text-base">
                         {fmt(displayPrice)}
                       </span>
                       {strike != null && strike > displayPrice && (
-                        <span className="text-xs text-muted-foreground line-through">
+                        <span className="whitespace-nowrap text-[10px] text-muted-foreground line-through sm:text-xs">
                           {fmt(strike)}
                         </span>
                       )}

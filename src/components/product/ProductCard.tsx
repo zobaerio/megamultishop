@@ -147,9 +147,9 @@ export default function ProductCard({ product, isWishlisted, onToggleWishlist, c
             <span className="line-clamp-2 text-center font-display text-xs opacity-60">{product.name}</span>
           </div>
         )}
-        <div className="absolute left-2 top-2 flex flex-col items-start gap-1.5">
+        <div className="absolute left-1.5 top-1.5 flex flex-col items-start gap-1 sm:left-2 sm:top-2 sm:gap-1.5">
           {!compact && discount > 0 && (
-            <span className="rounded-full bg-gradient-primary px-2 py-0.5 text-[11px] font-extrabold text-white shadow">
+            <span className="rounded-full bg-gradient-primary px-1.5 py-0.5 text-[10px] font-extrabold text-white shadow sm:px-2 sm:text-[11px]">
               -{discount}%
             </span>
           )}
@@ -218,20 +218,20 @@ export default function ProductCard({ product, isWishlisted, onToggleWishlist, c
         )}
       </div>
 
-      <div className={`flex flex-1 flex-col ${compact ? "p-2" : "p-3"}`}>
+      <div className={`flex flex-1 flex-col ${compact ? "p-2" : "p-2 sm:p-3"}`}>
         <h3 className={compact
           ? "mb-0.5 line-clamp-1 text-[13px] font-normal leading-snug text-foreground/90"
-          : "mb-1 line-clamp-2 min-h-[2.5rem] text-sm font-medium leading-snug text-foreground transition-colors group-hover:text-primary"}>
+          : "mb-1 line-clamp-2 min-h-[1.9rem] text-[11px] font-medium leading-snug text-foreground transition-colors group-hover:text-primary sm:min-h-[2.5rem] sm:text-sm"}>
           {product.name}
         </h3>
         {!compact && (
-          <p className="mb-1 line-clamp-2 text-[11px] leading-snug text-orange-700">💡 {getProductBenefits(product).hook}</p>
+          <p className="mb-1 hidden line-clamp-2 text-[11px] leading-snug text-orange-700 sm:block">💡 {getProductBenefits(product).hook}</p>
         )}
         {!compact && product.shopName && (
           <Link
             to={`/shop/${encodeURIComponent(product.shopName)}`}
             onClick={(e) => e.stopPropagation()}
-            className="mb-1 truncate text-[11px] font-medium text-primary hover:underline"
+            className="mb-1 hidden truncate text-[11px] font-medium text-primary hover:underline sm:block"
           >
             🏪 {product.shopName}
           </Link>
@@ -261,11 +261,11 @@ export default function ProductCard({ product, isWishlisted, onToggleWishlist, c
           <div className="min-w-0">
             {product.discountPrice ? (
               <div className="flex flex-wrap items-baseline gap-x-1.5">
-                <span className="text-[15px] font-extrabold text-primary sm:text-base">৳{product.discountPrice.toLocaleString("en-IN")}</span>
-                <span className="text-[11px] text-muted-foreground line-through sm:text-xs">৳{product.price.toLocaleString("en-IN")}</span>
+                <span className="whitespace-nowrap text-[13px] font-extrabold text-primary sm:text-base">৳{product.discountPrice.toLocaleString("en-IN")}</span>
+                <span className="whitespace-nowrap text-[10px] text-muted-foreground line-through sm:text-xs">৳{product.price.toLocaleString("en-IN")}</span>
               </div>
             ) : (
-              <span className="text-[15px] font-extrabold text-foreground sm:text-base">৳{price.toLocaleString("en-IN")}</span>
+              <span className="whitespace-nowrap text-[13px] font-extrabold text-foreground sm:text-base">৳{price.toLocaleString("en-IN")}</span>
             )}
             {isConverted && (
               <p className="text-[11px] leading-tight text-muted-foreground">≈ {display(price)} আনুমানিক</p>
@@ -297,7 +297,7 @@ export default function ProductCard({ product, isWishlisted, onToggleWishlist, c
             product.stock > 0 && (
               <button
                 onClick={handleAddToCart}
-                className="shrink-0 rounded-full bg-gradient-primary p-2 text-white shadow-hover transition-all hover:scale-110 active:scale-95 md:hidden"
+                className="shrink-0 rounded-full bg-gradient-primary p-1.5 text-white shadow-hover transition-all hover:scale-110 active:scale-95 sm:p-2 md:hidden"
                 aria-label="Add to cart"
               >
                 <ShoppingCart className="h-4 w-4" />
@@ -309,9 +309,9 @@ export default function ProductCard({ product, isWishlisted, onToggleWishlist, c
           <button
             onClick={handleAddToMyShop}
             disabled={addingToShop || inMyShop}
-            className={`mt-2 flex w-full items-center justify-center gap-1 rounded-xl py-2 text-[12px] font-bold text-white shadow-sm transition active:scale-95 disabled:opacity-80 ${inMyShop ? "bg-emerald-600" : "bg-[#ff5722]"}`}
+            className={`mt-2 flex w-full items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-center text-[10px] font-bold leading-tight text-white shadow-sm transition active:scale-95 disabled:opacity-80 sm:py-2 sm:text-[12px] ${inMyShop ? "bg-emerald-600" : "bg-[#ff5722]"}`}
           >
-            {addingToShop ? "যোগ হচ্ছে…" : inMyShop ? "✓ আপনার দোকানে আছে" : "+ আমার দোকানে যোগ করুন"}
+            {addingToShop ? "যোগ হচ্ছে…" : inMyShop ? "✓ দোকানে আছে" : "+ দোকানে যোগ করুন"}
           </button>
         )}
       </div>

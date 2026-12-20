@@ -10,7 +10,6 @@ import ProductQA from "@/components/product/ProductQA";
 import BoughtTogether from "@/components/product/BoughtTogether";
 import SubscriptionBox from "@/components/product/SubscriptionBox";
 import ResellerProductPanel from "@/components/reseller/ResellerProductPanel";
-import AddToShopButton from "@/components/reseller/AddToShopButton";
 import AffiliateShareCard from "@/components/product/AffiliateShareCard";
 import { getMyAffiliateCode, fetchAffiliateConfig, bnNum } from "@/lib/affiliate";
 import { baseUnitPrice, tierForQty } from "@/lib/pricing";
@@ -86,31 +85,6 @@ export default function ProductDetail() {
       localStorage.setItem("referralCode", ref);
     }
   }, []);
-
-  // Reseller shop link (?shop=<username>): customer sees that reseller's
-  // own price for this product and orders at it; rest of site browsable.
-  const [shopPrice, setShopPrice] = useState<number | null>(null);
-  const [shopName, setShopName] = useState("");
-  useEffect(() => {
-    const shop = new URLSearchParams(window.location.search).get("shop");
-    if (!shop || !product?.id) return;
-    localStorage.setItem("referralCode", shop);
-    (async () => {
-      let { data: sh } = await (supabase as any).from("reseller_shops")
-        .select("user_id,shop_name,username").eq("username", shop).maybeSingle();
-      if (!sh) {
-        const { data: shops } = await (supabase as any).from("reseller_shops")
-          .select("user_id,shop_name,username").limit(500);
-        const slug = (x: string) => (x || "").trim().toLowerCase().replace(/[^a-z0-9\u0980-\u09FF]+/g, "-").replace(/^-+|-+$/g, "");
-        sh = (shops || []).find((x: any) => slug(x.username || "") === shop || slug(x.shop_name || "") === shop);
-      }
-      if (!sh?.user_id) return;
-      const { data: pr } = await (supabase as any).from("reseller_prices")
-        .select("custom_price").eq("reseller_id", sh.user_id).eq("product_id", product.id).maybeSingle();
-      if (pr?.custom_price) { setShopPrice(Number(pr.custom_price)); setShopName(sh.shop_name || shop); }
-    })();
-  }, [product?.id]);
-  const cartProduct = shopPrice && product ? { ...product, price: shopPrice, discountPrice: undefined } : product;
 
   // Record for the homepage "Recently Viewed" rail
   useEffect(() => {
@@ -191,7 +165,7 @@ export default function ProductDetail() {
       toast.error("Please select a size");
       return;
     }
-    addToCart(cartProduct, qty, selectedSize, product.images?.[Math.min(selectedImage, Math.max(imageCount - 1, 0))]);
+    addToCart(product, qty, selectedSize, product.images?.[Math.min(selectedImage, Math.max(imageCount - 1, 0))]);
     toast.success(`${product.name} added to cart!`);
   };
 
@@ -575,9 +549,7 @@ export default function ProductDetail() {
             {product.sku ? `SKU: ${product.sku}` : `Product ID: ${product.id.slice(0, 8).toUpperCase()}`}
           </div>
 
-          <div className="relative mb-4 rounded-2xl border border-purple-100 bg-white p-4 shadow-sm">
-            <AddToShopButton product={product} />
-            {shopPrice && <p className="mb-2 rounded-lg bg-orange-50 px-3 py-1.5 text-sm font-semibold text-[#e64a19]">🏪 {shopName} শপ থেকে কিনছেন — এই শপের দামই প্রযোজ্য</p>}
+          <div className="mb-4 rounded-2xl border border-purple-100 bg-white p-4 shadow-sm">
             <div className="mb-3 flex justify-center rounded-lg bg-purple-50/70 py-1.5">
               <span className="flex items-center gap-1.5 text-sm font-semibold text-purple-800">
                 <BadgeCheck className="h-4 w-4 text-green-600" />
@@ -588,7 +560,7 @@ export default function ProductDetail() {
               <span className="text-base text-foreground">
                 প্রাইসঃ{" "}
                 <span className="font-display text-2xl font-extrabold text-pink-600">
-                  ৳{(shopPrice ?? product.discountPrice ?? product.price).toLocaleString("bn-BD")}
+                  ৳{(product.discountPrice ?? product.price).toLocaleString("bn-BD")}
                 </span>
                 {product.discountPrice && (
                   <span className="ml-2 text-sm text-muted-foreground line-through">৳{product.price.toLocaleString("bn-BD")}</span>
@@ -748,7 +720,7 @@ export default function ProductDetail() {
                     toast.error("Please select a size");
                     return;
                   }
-                  addToCart(cartProduct, qty, selectedSize, product.images?.[Math.min(selectedImage, Math.max(imageCount - 1, 0))]);
+                  addToCart(product, qty, selectedSize, product.images?.[Math.min(selectedImage, Math.max(imageCount - 1, 0))]);
                   navigate("/checkout");
                 }}
                 className="flex min-w-[9rem] flex-1 items-center justify-center gap-2 rounded-full bg-gradient-primary px-4 py-3 text-sm font-bold text-white shadow-hover transition-opacity hover:opacity-90"
@@ -802,7 +774,7 @@ export default function ProductDetail() {
           <div className="flex items-center gap-2.5">
             <div className="shrink-0">
               <p className="font-display text-lg font-extrabold leading-tight text-primary">
-                ৳{(shopPrice ?? product.discountPrice ?? product.price).toLocaleString("en-IN")}
+                ৳{(product.discountPrice ?? product.price).toLocaleString("en-IN")}
               </p>
               {product.discountPrice && (
                 <p className="text-[11px] leading-tight text-muted-foreground line-through">
@@ -823,7 +795,7 @@ export default function ProductDetail() {
                   toast.error("Please select a size");
                   return;
                 }
-                addToCart(cartProduct, qty, selectedSize, product.images?.[Math.min(selectedImage, Math.max(imageCount - 1, 0))]);
+                addToCart(product, qty, selectedSize, product.images?.[Math.min(selectedImage, Math.max(imageCount - 1, 0))]);
                 navigate("/checkout");
               }}
               className="flex min-h-[44px] min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-primary px-3 py-2.5 text-sm font-bold text-white shadow-hover"
@@ -875,7 +847,7 @@ export default function ProductDetail() {
               সব দেখুন →
             </Link>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2 sm:gap-3">
             {related.map((p) => (
               <ProductCard
                 key={p.id}

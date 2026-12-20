@@ -103,7 +103,7 @@ export default function BrandPage() {
       </div>
 
       {productsLoading ? (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-3 gap-2 sm:gap-3 sm:grid-cols-4 lg:grid-cols-5">
           {Array.from({ length: 8 }).map((_, i) => (
             <div key={i} className="bg-card rounded-xl border border-border p-2 space-y-2 animate-pulse">
               <div className="aspect-square rounded-lg bg-muted" />
@@ -113,7 +113,7 @@ export default function BrandPage() {
           ))}
         </div>
       ) : brandProducts.length > 0 ? (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-3 gap-2 sm:gap-3 sm:grid-cols-4 lg:grid-cols-5">
           {brandProducts.map((p) => (
             <ProductCard
               key={p.id}

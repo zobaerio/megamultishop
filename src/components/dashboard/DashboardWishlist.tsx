@@ -45,7 +45,7 @@ export default function DashboardWishlist({ userId }: { userId: string }) {
   }
 
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
+    <div className="grid grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-3">
       {products.map((p) => (
         <div key={p.id} className="bg-card rounded-xl border border-border shadow-card overflow-hidden">
           <Link to={`/product/${p.slug}`}>
@@ -56,11 +56,11 @@ export default function DashboardWishlist({ userId }: { userId: string }) {
               className="w-full aspect-square object-cover"
             />
           </Link>
-          <div className="p-3 space-y-1">
-            <Link to={`/product/${p.slug}`} className="text-sm font-medium text-foreground line-clamp-2 hover:text-primary">
+          <div className="p-2 space-y-1 sm:p-3">
+            <Link to={`/product/${p.slug}`} className="text-[11px] sm:text-sm font-medium text-foreground line-clamp-2 hover:text-primary">
               {p.name}
             </Link>
-            <p className="text-sm font-bold text-primary">
+            <p className="text-[13px] sm:text-sm font-bold text-primary whitespace-nowrap">
               ৳{Number(p.discount_price || p.price).toLocaleString("en-US")}
             </p>
             <button
