@@ -57,7 +57,7 @@ export default function Wishlist() {
   if (authLoading || !user) return null;
 
   return (
-    <div className="container py-8 max-w-5xl mx-auto">
+    <div className="container px-2 sm:px-4 py-8 max-w-5xl mx-auto">
       <BackButton />
       <h1 className="text-2xl font-display font-bold text-foreground mb-6 flex items-center gap-2">
         <Heart className="w-6 h-6 text-destructive" /> My Wishlist
@@ -73,7 +73,7 @@ export default function Wishlist() {
           <Link to="/products" className="text-primary hover:underline font-medium">Browse Products</Link>
         </div>
       ) : (
-        <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 gap-2 sm:gap-3">
+        <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 gap-1 sm:gap-3">
           {products.map((product) => (
             <ProductCard
               key={product.id}

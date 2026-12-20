@@ -11,7 +11,7 @@ export default function FeaturedProducts() {
   if (!loading && featured.length === 0) return null;
 
   return (
-    <section className="container py-8">
+    <section className="container px-2 sm:px-4 py-8">
       <div className="mb-5 flex items-end justify-between gap-3">
         <div>
           <p className="mb-1 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-primary">
@@ -27,7 +27,7 @@ export default function FeaturedProducts() {
         </Link>
       </div>
       {loading ? (
-        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2 sm:gap-3">
+        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-1 sm:gap-3">
           {Array.from({ length: 6 }).map((_, i) => (
             <div key={i} className="bg-card rounded-xl border border-border p-2 space-y-2 animate-pulse">
               <div className="aspect-square rounded-lg bg-muted" />
@@ -37,7 +37,7 @@ export default function FeaturedProducts() {
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2 sm:gap-3">
+        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-1 sm:gap-3">
           {featured.map((product) => (
             <ProductCard
               key={product.id}

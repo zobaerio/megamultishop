@@ -847,7 +847,7 @@ export default function ProductDetail() {
               সব দেখুন →
             </Link>
           </div>
-          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2 sm:gap-3">
+          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-1 -mx-2 sm:mx-0 sm:gap-3">
             {related.map((p) => (
               <ProductCard
                 key={p.id}

@@ -393,9 +393,9 @@ export default function ResellerStorefront() {
       )}
 
       {/* Product grid: 3-col phone → 6-col desktop */}
-      <section className="container py-6 pb-12">
+      <section className="container px-2 sm:px-4 py-6 pb-12">
         {visible.length > 0 ? (
-          <div className="grid grid-cols-3 gap-2 sm:gap-3 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+          <div className="grid grid-cols-3 gap-1 sm:gap-3 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
             {visible.map((p) => {
               const shopPrice = p.discount_price ?? p.price;
               const displayPrice = p.customPrice ?? shopPrice;

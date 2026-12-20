@@ -79,7 +79,7 @@ export default function AllProductsSection() {
   const resetPaging = () => setVisible(PAGE_SIZE);
 
   return (
-    <section className="container py-8">
+    <section className="container px-2 sm:px-4 py-8">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="mb-1 text-xs font-bold uppercase tracking-wider text-primary">Browse Everything</p>
@@ -124,7 +124,7 @@ export default function AllProductsSection() {
       </div>
 
       {/* Category filters */}
-      <div className="flex gap-2 overflow-x-auto pb-3 mb-2 -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap sm:overflow-visible">
+      <div className="flex gap-2 overflow-x-auto pb-3 mb-2 -mx-2 px-2 sm:mx-0 sm:px-0 sm:flex-wrap sm:overflow-visible">
         <button
           onClick={() => {
             setCategory("");
@@ -158,7 +158,7 @@ export default function AllProductsSection() {
       </div>
 
       {loading ? (
-        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2 sm:gap-3">
+        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-1 sm:gap-3">
           {Array.from({ length: PAGE_SIZE }).map((_, i) => (
             <div key={i} className="bg-card rounded-xl border border-border p-2 space-y-2 animate-pulse">
               <div className="aspect-square rounded-lg bg-muted" />
@@ -172,7 +172,7 @@ export default function AllProductsSection() {
           <p className="text-xs text-muted-foreground mb-3">
             {filtered.length} products
           </p>
-          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2 sm:gap-3">
+          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-1 sm:gap-3">
             {shown.map((product) => (
               <ProductCard
                 key={product.id}
