@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Search, MousePointerClick, ShoppingCart, ClipboardList, BadgeCheck,
   Share2, Link2, Wallet, Banknote, PackageCheck, Truck, Percent, Store,
@@ -52,22 +52,39 @@ function StepCard({ s }: { s: Step }) {
   );
 }
 
-export default function ResellerGuide() {
-  const [videoSrc, setVideoSrc] = useState("");
-  const loadVideo = () => {
-    if (videoSrc) return;
-    fetch("/reseller-tutorial.b64.txt").then(r => r.text()).then(b64 => {
+function useB64Media(url: string, type: string) {
+  const [src, setSrc] = useState("");
+  const load = () => {
+    if (src) return;
+    fetch(url).then(r => r.text()).then(b64 => {
       const bin = atob(b64.trim()); const bytes = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      setVideoSrc(URL.createObjectURL(new Blob([bytes], { type: "video/mp4" })));
+      setSrc(URL.createObjectURL(new Blob([bytes], { type })));
     }).catch(() => {});
   };
+  return { src, load };
+}
+
+export default function ResellerGuide() {
+  const tutorial = useB64Media("/reseller-tutorial.b64.txt", "video/mp4");
+  const liveDemo = useB64Media("/reseller-live-demo.b64.txt", "video/mp4");
+  const poster = useB64Media("/reseller-live-demo-poster.b64.txt", "image/jpeg");
+  useEffect(() => { poster.load(); }, []);
   return (
     <div className="space-y-12">
       <section className="text-center">
         <h2 className="font-display text-xl font-bold text-foreground sm:text-2xl">🎬 ভিডিওতে দেখুন — কিভাবে অর্ডার ও কমিশন</h2>
-        <p className="mx-auto mt-2 max-w-xl text-sm text-muted-foreground">মাত্র ৮০ সেকেন্ডের টিউটোরিয়াল ভিডিওতে পুরো নিয়মটা বুঝিয়ে দেওয়া হয়েছে।</p>
-        <video controls preload="none" playsInline onPlay={loadVideo} onClick={loadVideo} className="mx-auto mt-5 w-full max-w-[320px] rounded-3xl border border-border shadow-card" src={videoSrc || undefined} />
+        <p className="mx-auto mt-2 max-w-xl text-sm text-muted-foreground">আসল ওয়েবসাইটে লাইভ ডেমো — প্রোডাক্ট খুলে লিংক শেয়ার, ৫% কমিশন আর অর্ডার করা পর্যন্ত ধাপে ধাপে দেখুন।</p>
+        <div className="mx-auto mt-6 grid max-w-2xl grid-cols-1 gap-6 sm:grid-cols-2">
+          <figure>
+            <video controls preload="none" playsInline poster={poster.src || undefined} onPlay={liveDemo.load} onClick={liveDemo.load} className="mx-auto aspect-[9/16] w-full max-w-[320px] rounded-3xl border-2 border-[#FF5722]/50 bg-black object-cover shadow-card" src={liveDemo.src || undefined} />
+            <figcaption className="mt-2 text-sm font-bold text-foreground">🔴 লাইভ ডেমো — ওয়েবসাইটে অর্ডার ও লিংক শেয়ার (৮৫ সেকেন্ড)</figcaption>
+          </figure>
+          <figure>
+            <video controls preload="none" playsInline onPlay={tutorial.load} onClick={tutorial.load} className="mx-auto aspect-[9/16] w-full max-w-[320px] rounded-3xl border border-border bg-black object-cover shadow-card" src={tutorial.src || undefined} />
+            <figcaption className="mt-2 text-sm font-bold text-foreground">🎓 টিউটোরিয়াল — রিসেলার নিয়মকানুন (৮০ সেকেন্ড)</figcaption>
+          </figure>
+        </div>
       </section>
       {/* Customer order */}
       <section>
