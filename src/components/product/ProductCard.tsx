@@ -9,9 +9,11 @@ import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
 import { Suspense } from "react";
 import { thumbUrl } from "@/lib/imageThumb";
 import { getProductBenefits } from "@/lib/productBenefits";
-import AddToShopButton from "@/components/reseller/AddToShopButton";
 const QuickView = lazy(() => import("@/components/product/QuickView"));
 import { toast } from "sonner";
+import { useAuth } from "@/context/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
+import { suggestedOwnPrice } from "@/lib/resellerOwnPrice";
 
 
 interface ProductCardProps {
@@ -30,6 +32,9 @@ const isNew = (createdAt: string) => {
 
 export default function ProductCard({ product, isWishlisted, onToggleWishlist, compact }: ProductCardProps) {
   const { addToCart } = useCart();
+  const { user, isReseller } = useAuth();
+  const [addingToShop, setAddingToShop] = useState(false);
+  const [inMyShop, setInMyShop] = useState(false);
   const { display, isConverted } = useCurrency();
   const { toggleCompare, isInCompare } = useCompare();
   const [imgIndex, setImgIndex] = useState(0);
@@ -64,6 +69,21 @@ export default function ProductCard({ product, isWishlisted, onToggleWishlist, c
     toast.success(`${product.name} added to cart!`);
   };
 
+
+  const handleAddToMyShop = async (e: React.MouseEvent) => {
+    e.preventDefault(); e.stopPropagation();
+    if (!user || addingToShop) return;
+    setAddingToShop(true);
+    const ownPrice = suggestedOwnPrice(price);
+    const { error } = await (supabase as any).from("reseller_prices").upsert(
+      { reseller_id: user.id, product_id: product.id, custom_price: ownPrice },
+      { onConflict: "reseller_id,product_id" }
+    );
+    setAddingToShop(false);
+    if (error) return toast.error("যোগ করা যায়নি — আবার চেষ্টা করুন");
+    setInMyShop(true);
+    toast.success(`✅ আপনার দোকানে যোগ হয়েছে! আপনার দাম ৳${ownPrice.toLocaleString("en-IN")}, বিক্রি হলে লাভ ৳${(ownPrice - price).toLocaleString("en-IN")}`);
+  };
 
   const handleWishlist = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -173,7 +193,6 @@ export default function ProductCard({ product, isWishlisted, onToggleWishlist, c
           </button>
         </div>
         )}
-        <AddToShopButton product={product} compact={compact} />
         {isExternal && (
           <span className="absolute bottom-2 right-2 flex items-center gap-1 rounded-full bg-accent px-1.5 py-0.5 text-[10px] font-bold text-accent-foreground backdrop-blur">
             <ExternalLink className="h-2.5 w-2.5" />
@@ -286,6 +305,15 @@ export default function ProductCard({ product, isWishlisted, onToggleWishlist, c
             )
           )}
         </div>
+        {isReseller && user && product.stock > 0 && (
+          <button
+            onClick={handleAddToMyShop}
+            disabled={addingToShop || inMyShop}
+            className={`mt-2 flex w-full items-center justify-center gap-1 rounded-xl py-2 text-[12px] font-bold text-white shadow-sm transition active:scale-95 disabled:opacity-80 ${inMyShop ? "bg-emerald-600" : "bg-[#ff5722]"}`}
+          >
+            {addingToShop ? "যোগ হচ্ছে…" : inMyShop ? "✓ আপনার দোকানে আছে" : "+ আমার দোকানে যোগ করুন"}
+          </button>
+        )}
       </div>
     </Link>
     {quickViewOpen && (<Suspense fallback={null}><QuickView product={product} open={quickViewOpen} onOpenChange={setQuickViewOpen} /></Suspense>)}

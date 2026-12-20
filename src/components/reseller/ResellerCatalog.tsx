@@ -6,6 +6,7 @@ import {
   fetchPricingRules, resolvePricingRule, pricingBounds, validateCustomPrice,
   type ResellerPricingRule,
 } from "@/lib/resellerProgram";
+import { suggestedOwnPrice } from "@/lib/resellerOwnPrice";
 
 /**
  * Reseller programme phase 4 + Unit C flexible pricing: the shop catalog
@@ -27,7 +28,6 @@ type CatalogProduct = {
   stock: number;
   images: string[] | null;
   category: string;
-  base_price: number | null;
 };
 
 const PAGE_SIZE = 60;
@@ -70,7 +70,7 @@ export default function ResellerCatalog({ userId, username }: { userId: string; 
       if (reset) setLoading(true);
       else setLoadingMore(true);
       let q = (supabase.from("products") as any)
-        .select("id, name, slug, price, discount_price, stock, images, category, base_price")
+        .select("id, name, slug, price, discount_price, stock, images, category")
         .order("created_at", { ascending: false })
         .range(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE - 1);
       if (query.trim()) q = q.ilike("name", `%${query.trim()}%`);
@@ -97,7 +97,9 @@ export default function ResellerCatalog({ userId, username }: { userId: string; 
   const visible = favOnly ? products.filter((p) => favorites.has(p.id)) : products;
 
   const savePrice = async (p: CatalogProduct) => {
-    const value = Number(drafts[p.id]);
+    const bounds = boundsOf(p);
+    const fallback = bounds.suggested > floorOf(p) ? bounds.suggested : suggestedOwnPrice(floorOf(p));
+    const value = drafts[p.id] ? Number(drafts[p.id]) : fallback;
     if (!value || isNaN(value)) return toast.error("সঠিক দাম লিখুন");
     const check = validateCustomPrice(boundsOf(p), value);
     if (!check.ok) return toast.error(check.error);
@@ -109,7 +111,7 @@ export default function ResellerCatalog({ userId, username }: { userId: string; 
     setSavingId(null);
     if (error) return toast.error(error.message);
     setPrices((m) => new Map(m).set(p.id, value));
-    toast.success(`আপনার দাম সেট হয়েছে: ${fmt(value)} (আনুমানিক লাভ ${fmt(value - floorOf(p))})`);
+    toast.success(`✅ প্রোডাক্টটি আপনার দোকানে যোগ হয়েছে! আপনার দাম ${fmt(value)}, বিক্রি হলে লাভ ${fmt(value - floorOf(p))}`);
   };
 
   const resetPrice = async (p: CatalogProduct) => {
@@ -126,23 +128,23 @@ export default function ResellerCatalog({ userId, username }: { userId: string; 
       return n;
     });
     setDrafts((d) => ({ ...d, [p.id]: "" }));
-    toast.success("কাস্টম দাম সরানো হয়েছে");
+    toast.success("প্রোডাক্টটি আপনার দোকান থেকে সরানো হয়েছে");
   };
 
   const applySuggestedToPage = async () => {
     const targets = visible.filter((p) => !prices.has(p.id));
     if (targets.length === 0) return toast.info("এই পেজের সবগুলোতেই ইতিমধ্যে আপনার দাম আছে");
-    const rows = targets.map((p) => ({ reseller_id: userId, product_id: p.id, custom_price: boundsOf(p).suggested }));
+    const rows = targets.map((p) => ({ reseller_id: userId, product_id: p.id, custom_price: boundsOf(p).suggested > floorOf(p) ? boundsOf(p).suggested : suggestedOwnPrice(floorOf(p)) }));
     const { error } = await (supabase as any).from("reseller_prices").upsert(rows, {
       onConflict: "reseller_id,product_id",
     });
     if (error) return toast.error(error.message);
     setPrices((m) => {
       const n = new Map(m);
-      targets.forEach((p) => n.set(p.id, boundsOf(p).suggested));
+      targets.forEach((p) => n.set(p.id, boundsOf(p).suggested > floorOf(p) ? boundsOf(p).suggested : suggestedOwnPrice(floorOf(p))));
       return n;
     });
-    toast.success(`${targets.length}টি প্রোডাক্টে সাজেস্টেড দাম বসানো হয়েছে`);
+    toast.success(`✅ ${targets.length}টি প্রোডাক্ট আপনার দোকানে যোগ হয়েছে`);
   };
 
   const toggleFav = async (p: CatalogProduct) => {
@@ -197,14 +199,14 @@ export default function ResellerCatalog({ userId, username }: { userId: string; 
     <div className="bg-card rounded-lg border border-border p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 font-display font-bold text-foreground">
-          <Store className="h-5 w-5 text-primary" /> বিক্রির ক্যাটালগ
-          <span className="text-xs font-normal text-muted-foreground">— দাম বসিয়ে নিজের স্টোরে যোগ করুন, আনুমানিক লাভ দেখুন</span>
+          <Store className="h-5 w-5 text-primary" /> প্রোডাক্ট বেছে নিন
+          <span className="text-xs font-normal text-muted-foreground">— পছন্দের প্রোডাক্টে শুধু একবার চাপ দিন, আপনার দোকানে যোগ হয়ে যাবে</span>
         </h2>
         <button
           onClick={applySuggestedToPage}
           className="rounded-lg bg-muted px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-muted/70"
         >
-          এই পেজে সাজেস্টেড দাম বসাও
+          এই পেজের সব প্রোডাক্ট আমার দোকানে যোগ করুন
         </button>
       </div>
 
@@ -241,7 +243,7 @@ export default function ResellerCatalog({ userId, username }: { userId: string; 
           {visible.map((p) => {
             const floor = floorOf(p);
             const bounds = boundsOf(p);
-            const suggested = bounds.suggested;
+            const suggested = bounds.suggested > floor ? bounds.suggested : suggestedOwnPrice(floor);
             const custom = prices.get(p.id);
             const draft = drafts[p.id] ?? (custom ? String(custom) : "");
             const draftNum = Number(draft);
@@ -263,20 +265,21 @@ export default function ResellerCatalog({ userId, username }: { userId: string; 
                       />
                     </button>
                   </div>
-                  <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">
-                    {p.base_price != null && <>বেস প্রাইস {fmt(Number(p.base_price))} • </>}
-                    শপ প্রাইস {fmt(floor)} • সর্বনিম্ন {fmt(bounds.min)}
-                    {bounds.max !== null && <> • সর্বোচ্চ {fmt(bounds.max)}</>}
-                    {" "}• সাজেস্টেড {fmt(suggested)} • আনুমানিক লাভ {fmt(suggested - floor)}
-                    {!bounds.allowFlexible && <span className="font-semibold text-orange-600"> • নির্দিষ্ট দাম</span>}
+                  <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                    আমাদের দাম <b className="text-foreground">{fmt(floor)}</b>
+                    {" "}• আপনি বিক্রি করবেন <b className="text-foreground">{fmt(suggested)}</b>
+                    {" "}• <b className="text-emerald-600">আপনার লাভ {fmt(suggested - floor)}</b>
+                    {bounds.max !== null && <> (সর্বোচ্চ {fmt(bounds.max)} পর্যন্ত দাম রাখতে পারবেন)</>}
+                    {!bounds.allowFlexible && <span className="font-semibold text-orange-600"> • এই প্রোডাক্টের দাম নির্দিষ্ট</span>}
                     {p.stock <= 0 && <span className="font-semibold text-destructive"> • স্টক নেই</span>}
                   </p>
                   {custom && (
                     <p className="mt-0.5 text-[11px] font-semibold text-success">
-                      আমার দাম {fmt(custom)} • লাভ {fmt(custom - floor)}
+                      ✓ আপনার দোকানে আছে — আপনার দাম {fmt(custom)}, বিক্রি হলে লাভ {fmt(custom - floor)}
                     </p>
                   )}
                   <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                    <span className="text-[11px] font-medium text-muted-foreground">আপনার দাম (৳):</span>
                     <input
                       type="number"
                       value={draft}
@@ -287,9 +290,9 @@ export default function ResellerCatalog({ userId, username }: { userId: string; 
                     <button
                       disabled={savingId === p.id}
                       onClick={() => savePrice(p)}
-                      className="rounded-md bg-primary px-2.5 py-1.5 text-xs font-semibold text-primary-foreground disabled:opacity-50"
+                      className="rounded-lg bg-[#ff5722] px-3.5 py-2 text-[13px] font-bold text-white shadow-sm transition active:scale-95 disabled:opacity-50"
                     >
-                      দাম সেট
+                      {savingId === p.id ? "যোগ হচ্ছে…" : custom ? "দাম বদলান" : "+ আমার দোকানে যোগ করুন"}
                     </button>
                     {custom && (
                       <button
@@ -297,21 +300,21 @@ export default function ResellerCatalog({ userId, username }: { userId: string; 
                         onClick={() => resetPrice(p)}
                         className="rounded-md bg-muted px-2 py-1.5 text-xs font-medium text-muted-foreground disabled:opacity-50"
                       >
-                        রিসেট
+                        সরিয়ে ফেলুন
                       </button>
                     )}
                     {draftProfit !== null && draftNum !== custom && (() => {
                       const check = validateCustomPrice(bounds, draftNum);
                       return (
                         <span className={`text-[11px] font-medium ${check.ok ? "text-success" : "text-destructive"}`}>
-                          {check.ok ? `আনুমানিক লাভ ${fmt(draftProfit)}` : check.error}
+                          {check.ok ? `বিক্রি হলে আপনার লাভ ${fmt(draftProfit)}` : check.error}
                         </span>
                       );
                     })()}
                   </div>
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     <button onClick={() => shareProduct(p)} className="flex items-center gap-1 rounded-md bg-muted px-2 py-1 text-[11px] font-medium text-foreground">
-                      <Share2 className="h-3 w-3" /> লিংক কপি
+                      <Share2 className="h-3 w-3" /> আমার লিংক কপি করুন
                     </button>
                     {p.images?.[0] && (
                       <button onClick={() => downloadImage(p)} className="flex items-center gap-1 rounded-md bg-muted px-2 py-1 text-[11px] font-medium text-foreground">

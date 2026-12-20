@@ -52,16 +52,16 @@ const Fallback = () => (
 type Section = "overview" | "products" | "orders" | "fraud" | "earnings" | "marketing" | "customers" | "leaderboard" | "settings" | "support";
 
 const NAV: { id: Section; label: string; sub: string; icon: any }[] = [
-  { id: "overview", label: "Overview", sub: "ওভারভিউ", icon: LayoutDashboard },
-  { id: "products", label: "Products", sub: "ক্যাটালগ • আমার পণ্য • জমা দিন", icon: Package },
-  { id: "orders", label: "Orders", sub: "অর্ডার", icon: ShoppingCart },
-  { id: "fraud", label: "Fraud Checker", sub: "ফ্রড কাস্টমার চেকার", icon: ShieldAlert },
-  { id: "earnings", label: "Earnings", sub: "কমিশন • ওয়ালেট • উত্তোলন", icon: Wallet },
-  { id: "marketing", label: "Marketing", sub: "লিংক • শেয়ার • কুপন", icon: Megaphone },
-  { id: "customers", label: "Customers", sub: "কাস্টমার (CRM)", icon: Users },
-  { id: "leaderboard", label: "Leaderboard", sub: "টিয়ার • র‍্যাংক • অ্যানালিটিক্স", icon: Trophy },
-  { id: "settings", label: "Settings / Profile", sub: "প্রোফাইল ও সেটিংস", icon: Settings },
-  { id: "support", label: "Support", sub: "সাপোর্ট ও নোটিফিকেশন", icon: LifeBuoy },
+  { id: "overview", label: "আমার দোকান", sub: "শুরু করুন এখান থেকে", icon: LayoutDashboard },
+  { id: "products", label: "প্রোডাক্ট যোগ করুন", sub: "প্রোডাক্ট বেছে নিজের দোকানে নিন", icon: Package },
+  { id: "orders", label: "আমার অর্ডার", sub: "কাস্টমারের অর্ডার দেখুন", icon: ShoppingCart },
+  { id: "fraud", label: "কাস্টমার যাচাই", sub: "ভুয়া অর্ডার চেক করুন", icon: ShieldAlert },
+  { id: "earnings", label: "আমার আয় ও টাকা তোলা", sub: "লাভ • ওয়ালেট • টাকা তুলুন", icon: Wallet },
+  { id: "marketing", label: "লিংক শেয়ার করুন", sub: "আপনার দোকানের লিংক ছড়িয়ে দিন", icon: Megaphone },
+  { id: "customers", label: "আমার কাস্টমার", sub: "কাস্টমারের তালিকা", icon: Users },
+  { id: "leaderboard", label: "র‍্যাংক ও পুরস্কার", sub: "আপনার অবস্থান দেখুন", icon: Trophy },
+  { id: "settings", label: "আমার প্রোফাইল", sub: "দোকানের নাম ও সেটিংস", icon: Settings },
+  { id: "support", label: "সাহায্য", sub: "সমস্যা হলে এখানে জানান", icon: LifeBuoy },
 ];
 
 interface ShopProfile {
@@ -103,7 +103,7 @@ export default function ResellerDashboard() {
   useEffect(() => {
     if (!loading && rolesLoaded && (!user || !isReseller)) {
       navigate("/");
-      toast.error("Reseller access required");
+      toast.error("এই পেজটি শুধু রিসেলারদের জন্য");
     }
   }, [loading, rolesLoaded, user, isReseller, navigate]);
 
@@ -476,6 +476,44 @@ export default function ResellerDashboard() {
 
           {section === "overview" && (
             <>
+              {/* সহজ শুরু — ধাপে ধাপে */}
+              <div className="rounded-3xl border-2 border-orange-200 bg-white p-4 shadow-sm sm:p-5">
+                <h2 className="font-display text-base font-bold text-foreground sm:text-lg">কীভাবে বিক্রি শুরু করবেন? মাত্র ৪টি ধাপ 👇</h2>
+                {productCounts.priced + productCounts.own === 0 && (
+                  <p className="mt-1 text-sm font-semibold text-orange-600">আপনি এখনো কোনো প্রোডাক্ট যোগ করেননি — নিচের ১ নম্বর বাটনে চাপ দিন, ১ মিনিটেই হয়ে যাবে।</p>
+                )}
+                <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
+                  <button onClick={() => { setProductTab("catalog"); go("products"); }}
+                    className="flex items-center gap-3 rounded-2xl bg-[#ff5722] p-3.5 text-left text-white shadow-md shadow-orange-500/25 transition active:scale-[0.98]">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-base font-extrabold text-[#ff5722]">১</span>
+                    <span className="min-w-0"><b className="block text-sm">প্রোডাক্ট বেছে নিন</b>
+                    <span className="block text-xs text-orange-100">পছন্দের প্রোডাক্টে "+ আমার দোকানে যোগ করুন" চাপ দিন</span></span>
+                  </button>
+                  <button onClick={() => { setProductTab("catalog"); go("products"); }}
+                    className="flex items-center gap-3 rounded-2xl border border-orange-200 bg-orange-50 p-3.5 text-left transition active:scale-[0.98]">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#ff5722] text-base font-extrabold text-white">২</span>
+                    <span className="min-w-0"><b className="block text-sm text-foreground">নিজের দাম বসান</b>
+                    <span className="block text-xs text-muted-foreground">দাম আগেই বসানো থাকে — চাইলে বাড়াতে/কমাতে পারবেন, লাভ সঙ্গে সঙ্গে দেখাবে</span></span>
+                  </button>
+                  <button onClick={() => {
+                      const link = shop?.username ? `${window.location.origin}/reseller/${shop.username}` : window.location.origin;
+                      navigator.clipboard.writeText(link);
+                      toast.success("✅ আপনার দোকানের লিংক কপি হয়েছে — Facebook/WhatsApp-এ শেয়ার করুন!");
+                    }}
+                    className="flex items-center gap-3 rounded-2xl border border-orange-200 bg-orange-50 p-3.5 text-left transition active:scale-[0.98]">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#ff5722] text-base font-extrabold text-white">৩</span>
+                    <span className="min-w-0"><b className="block text-sm text-foreground">আমার দোকানের লিংক কপি করুন</b>
+                    <span className="block truncate text-xs text-muted-foreground">{shop?.username ? `megamultishop.vercel.app/reseller/${shop.username}` : "চাপ দিলেই লিংক কপি হবে"}</span></span>
+                  </button>
+                  <button onClick={() => go("orders")}
+                    className="flex items-center gap-3 rounded-2xl border border-orange-200 bg-orange-50 p-3.5 text-left transition active:scale-[0.98]">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#ff5722] text-base font-extrabold text-white">৪</span>
+                    <span className="min-w-0"><b className="block text-sm text-foreground">অর্ডার এলে লাভ পাবেন</b>
+                    <span className="block text-xs text-muted-foreground">ডেলিভারি আমরাই করব — আপনার লাভ ওয়ালেটে জমা হবে, ৳৫০০ হলেই তুলতে পারবেন</span></span>
+                  </button>
+                </div>
+                <p className="mt-3 text-xs text-muted-foreground">বুঝতে সমস্যা হলে <a href="/reseller-program#guide" className="font-semibold text-orange-600 underline">ভিডিও গাইড দেখুন</a> অথবা WhatsApp করুন: <a href="https://wa.me/8801623334842" target="_blank" rel="noreferrer" className="font-semibold text-orange-600 underline">01623-334842</a></p>
+              </div>
               <CampaignBanner />
               <div className="overflow-hidden rounded-3xl bg-gradient-to-r from-orange-500 via-red-500 to-rose-500 p-5 text-white shadow-lg shadow-orange-500/25 sm:p-6">
                 <p className="text-xs font-medium text-orange-100">স্বাগতম{shop?.full_name ? `, ${shop.full_name}` : ""} 👋</p>
@@ -673,9 +711,9 @@ export default function ResellerDashboard() {
             <>
               <div className="flex flex-wrap gap-2">
                 {([
-                  { id: "catalog", label: "ক্যাটালগ (স্টোরে যোগ করুন)" },
-                  { id: "mine", label: "আমার পণ্য" },
-                  { id: "submit", label: "নিজের পণ্য জমা দিন" },
+                  { id: "catalog", label: "১. প্রোডাক্ট বেছে যোগ করুন" },
+                  { id: "mine", label: "২. আমার দোকানের প্রোডাক্ট" },
+                  { id: "submit", label: "নিজের প্রোডাক্ট বিক্রি করুন" },
                 ] as const).map((t) => (
                   <button key={t.id} onClick={() => setProductTab(t.id)}
                     className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
