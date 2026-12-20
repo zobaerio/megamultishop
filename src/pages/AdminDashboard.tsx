@@ -1043,7 +1043,15 @@ function OrdersTab() {
     setSelectedOrder(order);
     setLoadingItems(true);
     const { data } = await supabase.from("order_items").select("*").eq("order_id", order.id);
-    setOrderItems(data || []);
+    const items = data || [];
+    // Resolve product slugs so each order item links to its product page.
+    const ids = [...new Set(items.map((i: any) => i.product_id).filter(Boolean))];
+    if (ids.length) {
+      const { data: prods } = await supabase.from("products").select("id,slug,images").in("id", ids);
+      const byId = new Map((prods || []).map((pr: any) => [pr.id, pr]));
+      items.forEach((i: any) => { const pr = byId.get(i.product_id); i.product_slug = pr?.slug; i.product_image = pr?.images?.[0]; });
+    }
+    setOrderItems(items);
     setLoadingItems(false);
   };
 
@@ -1167,13 +1175,17 @@ function OrdersTab() {
               {orderItems.map((item) => (
                 <div key={item.id} className="flex items-center justify-between border-b border-border last:border-0 py-2">
                   <div className="flex min-w-0 items-center gap-3">
-                    {item.selected_image && (
-                      <a href={item.selected_image} target="_blank" rel="noopener noreferrer" title="কাস্টমার এই ডিজাইনটাই বেছে নিয়েছে — বড় করে দেখুন">
-                        <img src={item.selected_image} alt="Customer picked design" className="h-11 w-11 shrink-0 rounded border border-border object-cover" />
+                    {(item.selected_image || item.product_image) && (
+                      <a href={item.product_slug ? `/product/${item.product_slug}` : item.selected_image} target="_blank" rel="noopener noreferrer" title="প্রোডাক্ট পেজ খুলুন (নতুন ট্যাব)">
+                        <img src={item.selected_image || item.product_image} alt={item.product_name} className="h-11 w-11 shrink-0 rounded border border-border object-cover" />
                       </a>
                     )}
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-foreground">{item.product_name}</p>
+                      {item.product_slug ? (
+                        <a href={`/product/${item.product_slug}`} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-primary hover:underline">{item.product_name} ↗</a>
+                      ) : (
+                        <p className="text-sm font-medium text-foreground">{item.product_name}</p>
+                      )}
                       <p className="text-xs text-muted-foreground">
                         Qty: {item.quantity}
                         {item.selected_image && <span className="text-primary"> • ছবির ডিজাইনটাই দিতে হবে</span>}

@@ -9,6 +9,7 @@ import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
 import { Suspense } from "react";
 import { thumbUrl } from "@/lib/imageThumb";
 import { getProductBenefits } from "@/lib/productBenefits";
+import AddToShopButton from "@/components/reseller/AddToShopButton";
 const QuickView = lazy(() => import("@/components/product/QuickView"));
 import { toast } from "sonner";
 
@@ -172,6 +173,7 @@ export default function ProductCard({ product, isWishlisted, onToggleWishlist, c
           </button>
         </div>
         )}
+        <AddToShopButton product={product} compact={compact} />
         {isExternal && (
           <span className="absolute bottom-2 right-2 flex items-center gap-1 rounded-full bg-accent px-1.5 py-0.5 text-[10px] font-bold text-accent-foreground backdrop-blur">
             <ExternalLink className="h-2.5 w-2.5" />

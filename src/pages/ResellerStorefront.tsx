@@ -407,7 +407,7 @@ export default function ResellerStorefront() {
               return (
                 <Link
                   key={p.id}
-                  to={`/product/${p.slug}?ref=${encodeURIComponent(ref)}`}
+                  to={`/product/${p.slug}?shop=${encodeURIComponent(ref)}&ref=${encodeURIComponent(ref)}`}
                   onClick={() => logResellerClick(ref, p.id, "storefront")}
                   className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-card transition-all hover:-translate-y-1 hover:border-[#FF5722]/40"
                 >

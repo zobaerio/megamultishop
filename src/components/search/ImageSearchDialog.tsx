@@ -3,6 +3,8 @@ import { X, Upload, Loader2, Search, History, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
+import { matchImage, type ImageMatch } from "@/lib/imageMatch";
+import { thumbUrl } from "@/lib/imageThumb";
 
 interface Props {
   open: boolean;
@@ -66,6 +68,7 @@ export default function ImageSearchDialog({ open, onClose, onKeywords }: Props) 
   const [loading, setLoading] = useState(false);
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [results, setResults] = useState<{ perImage: string[]; combined: string } | null>(null);
+  const [matches, setMatches] = useState<ImageMatch[] | null>(null);
   const navigate = useNavigate();
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -92,48 +95,17 @@ export default function ImageSearchDialog({ open, onClose, onKeywords }: Props) 
   const removeAt = (i: number) => setFiles((p) => p.filter((_, idx) => idx !== i));
 
   const runSearch = async () => {
-    if (files.length === 0) {
-      toast.error("আগে একটা ছবি দিন");
-      return;
-    }
-    setLoading(true);
-    setResults(null);
+    if (files.length === 0) { toast.error("আগে একটা ছবি দিন"); return; }
+    setLoading(true); setResults(null); setMatches(null);
     try {
-      // Downscale before sending so phone photos stay small + fast.
-      const images = await Promise.all(files.map((f) => makeThumb(f.url, 768)));
-      const { data, error } = await supabase.functions.invoke("image-search", {
-        body: { images },
-      });
-      if (error) throw error;
-      const combined = (data?.combined || data?.keywords || "").trim();
-      const perImage: string[] = Array.isArray(data?.perImage) ? data.perImage : [combined];
-      if (!combined) {
-        toast.error(data?.message || "দুঃখিত, ছবিটা চিনতে পারলাম না। নাম লিখে সার্চ করুন।");
-        return;
-      }
-      const thumb = await makeThumb(images[0]);
-      const newHistory = [
-        { keywords: combined, thumb, count: images.length, ts: Date.now() },
-        ...history.filter((h) => h.keywords !== combined),
-      ];
-      saveHistory(newHistory);
-      setHistory(newHistory);
-
-      // Single image → navigate directly. Multi → show selector.
-      if (images.length === 1) {
-        onKeywords(combined);
-        navigate(`/products?search=${encodeURIComponent(combined)}`);
-        toast.success(`Searching: ${combined}`);
-        onClose();
-        setFiles([]);
-      } else {
-        setResults({ perImage, combined });
-      }
+      // Quota-free visual match against the catalogue image index.
+      const found = await matchImage(files[0].url, 24);
+      if (!found.length) { toast.error("দুঃখিত, মিল পেলাম না। নাম লিখে সার্চ করুন।"); return; }
+      setMatches(found);
+      toast.success("মিলে যাওয়া প্রোডাক্ট পাওয়া গেছে");
     } catch {
       toast.error("দুঃখিত, ছবি সার্চ এখন কাজ করছে না। একটু পরে আবার চেষ্টা করুন।");
-    } finally {
-      setLoading(false);
-    }
+    } finally { setLoading(false); }
   };
 
   const pickKeyword = (kw: string) => {
@@ -218,6 +190,24 @@ export default function ImageSearchDialog({ open, onClose, onKeywords }: Props) 
             {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Search className="w-5 h-5" />}
             {loading ? "Analyzing..." : `Search with ${files.length || ""} image${files.length === 1 ? "" : "s"}`}
           </button>
+
+          {matches && (
+            <div>
+              <p className="text-sm font-semibold mb-2">ছবির সাথে মিলে যাওয়া প্রোডাক্ট:</p>
+              <div className="grid grid-cols-3 gap-2 max-h-[50vh] overflow-y-auto">
+                {matches.map((m) => (
+                  <button key={m.slug} onClick={() => { navigate(`/product/${m.slug}`); onClose(); setFiles([]); setMatches(null); }}
+                    className="text-left border border-border rounded-lg overflow-hidden hover:border-primary">
+                    <img src={thumbUrl(m.image, 200)} alt={m.name} className="w-full aspect-square object-cover" loading="lazy" />
+                    <div className="p-1.5">
+                      <p className="text-[11px] leading-tight line-clamp-2">{m.name}</p>
+                      <p className="text-xs font-bold text-primary mt-0.5">৳{Number(m.price).toLocaleString()}</p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Multi-image results: per-image + combined */}
           {results && files.length > 1 && (
