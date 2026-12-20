@@ -78,7 +78,7 @@ export default function ResellerGuide() {
         <div className="mx-auto mt-6 grid max-w-2xl grid-cols-1 gap-6 sm:grid-cols-2">
           <figure>
             <video controls preload="none" playsInline poster={poster.src || undefined} onPlay={liveDemo.load} onClick={liveDemo.load} className="mx-auto aspect-[9/16] w-full max-w-[320px] rounded-3xl border-2 border-[#FF5722]/50 bg-black object-cover shadow-card" src={liveDemo.src || undefined} />
-            <figcaption className="mt-2 text-sm font-bold text-foreground">🔴 লাইভ ডেমো — ওয়েবসাইটে অর্ডার ও লিংক শেয়ার (৮৫ সেকেন্ড)</figcaption>
+            <figcaption className="mt-2 text-sm font-bold text-foreground">🔴 লাইভ ডেমো — ওয়েবসাইটে অর্ডার ও লিংক শেয়ার (৭৯ সেকেন্ড)</figcaption>
           </figure>
           <figure>
             <video controls preload="none" playsInline onPlay={tutorial.load} onClick={tutorial.load} className="mx-auto aspect-[9/16] w-full max-w-[320px] rounded-3xl border border-border bg-black object-cover shadow-card" src={tutorial.src || undefined} />
