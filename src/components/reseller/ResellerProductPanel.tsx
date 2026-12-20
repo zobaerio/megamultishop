@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import {
   BadgeCheck, CheckCircle2, Copy, Download, Heart, Loader2, Minus, Plus,
-  ShoppingBasket, Star, Trash2, X, Zap,
+  ShoppingBasket, Star, Store, Trash2, X, Zap,
 } from "lucide-react";
 import type { Product } from "@/types";
 import {
@@ -85,6 +85,8 @@ export default function ResellerProductPanel({
   const [size, setSize] = useState<string | null>(null);
   const [qty, setQty] = useState(1);
   const [isFav, setIsFav] = useState(false);
+  const [savedShopPrice, setSavedShopPrice] = useState<number | null>(null);
+  const [addingToShop, setAddingToShop] = useState(false);
   const [list, setList] = useState<ListItem[]>(() => loadList(userId));
   const [formItems, setFormItems] = useState<ListItem[] | null>(null);
   const [clearListOnSuccess, setClearListOnSuccess] = useState(false);
@@ -135,6 +137,7 @@ export default function ResellerProductPanel({
         b.max !== null ? Math.min(suggested, b.max) : suggested;
       setBounds({ ...b, suggested });
       const custom = priceRes?.data?.custom_price;
+      setSavedShopPrice(custom != null ? Number(custom) : null);
       setSellDraft(String(custom != null ? Number(custom) : Math.max(clamped, b.min)));
       setIsFav(!!favRes?.data);
     })();
@@ -226,6 +229,34 @@ export default function ResellerProductPanel({
         : [...list, item];
     persistList(next);
     toast.success("অর্ডার তালিকায় যোগ হয়েছে");
+  };
+
+  const inMyShop = savedShopPrice !== null && sellValid && sellPrice === savedShopPrice;
+
+  const addToMyShop = async () => {
+    if (addingToShop || inMyShop) return;
+    if (!sellValid) {
+      toast.error("বিক্রয়-মূল্য লিখুন");
+      return;
+    }
+    if (priceCheck && !priceCheck.ok) {
+      toast.error(priceCheck.error);
+      return;
+    }
+    setAddingToShop(true);
+    const { error } = await (supabase as any).from("reseller_prices").upsert(
+      { reseller_id: userId, product_id: product.id, custom_price: sellPrice },
+      { onConflict: "reseller_id,product_id" }
+    );
+    setAddingToShop(false);
+    if (error) {
+      toast.error("যোগ করা যায়নি — আবার চেষ্টা করুন");
+      return;
+    }
+    setSavedShopPrice(sellPrice);
+    toast.success(
+      `✅ আপনার স্টোরে যোগ হয়েছে! আপনার দাম ${fmt(sellPrice)}, বিক্রি হলে লাভ ${fmt(Math.max(sellPrice - shopPrice, 0))}`
+    );
   };
 
   const orderNow = () => {
@@ -418,22 +449,37 @@ export default function ResellerProductPanel({
           বিক্রয় মূল্যের জায়গায় শুধু প্রোডাক্টের প্রাইস লিখুন, কুরিয়ার চার্জের অপশন পরবর্তী পেজে পাবেন।
         </p>
 
-        <div className="mt-4 grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-2">
+        {/* Owner layout 2026-12-20: two half-width buttons side by
+            side (order list | add to my store), order-now full width
+            below. Extra bottom padding keeps the floating Mega
+            Assistant button off these controls on phones. */}
+        <div className="mt-4 grid grid-cols-2 items-stretch gap-2.5 pb-2">
           <button
             onClick={addToList}
             disabled={!inStock}
-            className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border-2 border-green-600 px-3 py-2.5 text-sm font-extrabold text-green-700 transition-colors hover:bg-green-50 active:scale-[0.98] disabled:opacity-50"
+            className="flex min-h-[52px] min-w-0 items-center justify-center gap-1.5 rounded-xl border-2 border-green-600 px-2 py-2.5 text-center text-[13px] font-extrabold leading-tight text-green-700 transition-colors hover:bg-green-50 active:scale-[0.98] disabled:opacity-50 sm:gap-2 sm:px-3 sm:text-sm"
           >
-            <ShoppingBasket className="h-5 w-5" /> অর্ডার তালিকায় অ্যাড করুন
+            <ShoppingBasket className="h-5 w-5 shrink-0" />
+            <span className="min-w-0 break-words">অর্ডার তালিকায় অ্যাড করুন</span>
           </button>
           <button
-            onClick={orderNow}
-            disabled={!inStock}
-            className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#FF4B12] to-[#F32D45] px-3 py-2.5 text-sm font-extrabold text-white shadow-hover transition-opacity hover:opacity-90 active:scale-[0.98] disabled:opacity-50"
+            onClick={addToMyShop}
+            disabled={addingToShop || inMyShop}
+            className={`flex min-h-[52px] min-w-0 items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-center text-[13px] font-extrabold leading-tight text-white shadow-sm transition active:scale-[0.98] disabled:opacity-90 sm:gap-2 sm:px-3 sm:text-sm ${inMyShop ? "bg-emerald-600" : "bg-[#ff5722] hover:opacity-90"}`}
           >
-            <Zap className="h-5 w-5" /> অর্ডার করুন
+            <Store className="h-5 w-5 shrink-0" />
+            <span className="min-w-0 break-words">
+              {addingToShop ? "যোগ হচ্ছে…" : inMyShop ? "✓ আপনার স্টোরে আছে" : "আপনার স্টোরে অ্যাড করুন"}
+            </span>
           </button>
         </div>
+        <button
+          onClick={orderNow}
+          disabled={!inStock}
+          className="mt-2.5 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#FF4B12] to-[#F32D45] px-3 py-2.5 text-sm font-extrabold text-white shadow-hover transition-opacity hover:opacity-90 active:scale-[0.98] disabled:opacity-50"
+        >
+          <Zap className="h-5 w-5" /> অর্ডার করুন
+        </button>
 
         {list.length > 0 && (
           <div className="mt-4 rounded-xl border border-green-200 bg-green-50/60 p-3">

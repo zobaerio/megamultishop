@@ -17,7 +17,6 @@ import SEO from "@/components/seo/SEO";
 import { breadcrumbJsonLd, categoryDisplayName, findCategoryTrail } from "@/lib/seo";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import type { Product } from "@/types";
-import { useAuth } from "@/context/AuthContext";
 
 function ProductSkeleton() {
   return (
@@ -282,15 +281,13 @@ export default function Products() {
   const compact =
     view === "compact" && !!category && findCategoryTrail(category).length === 2 && !search && !tag;
   const gap = compact ? 8 : GAP;
-  const { isReseller } = useAuth();
   const columns = gridWidth > 0 ? getColumnsForWidth(gridWidth, compact) : compact ? 3 : 2;
   const cellWidth = gridWidth > 0 ? (gridWidth - gap * (columns - 1)) / columns : 0;
   // Card aspect: square image + text block. Compact: name 2 lines +
-  // price + cart/wishlist row ≈112px; normal ≈128px. Logged-in
-  // resellers get the "+ দোকানে যোগ করুন" button inside the card —
-  // its height MUST be in the row budget or the next row overlaps it
-  // (owner screenshot 2026-12-20 22:10).
-  const textBlock = (compact ? 112 : 128) + (isReseller ? 40 : 0);
+  // price + cart/wishlist row ≈112px; normal ≈128px. (Owner removed
+  // the reseller add-to-shop button from cards 2026-12-20 — it now
+  // lives only in the product-detail reseller panel.)
+  const textBlock = compact ? 112 : 128;
   const rowHeight = cellWidth > 0 ? Math.round(cellWidth + textBlock) + gap : 360;
   const rowCount = Math.ceil(visibleProducts.length / columns);
 

@@ -11,9 +11,6 @@ import { thumbUrl } from "@/lib/imageThumb";
 import { getProductBenefits } from "@/lib/productBenefits";
 const QuickView = lazy(() => import("@/components/product/QuickView"));
 import { toast } from "sonner";
-import { useAuth } from "@/context/AuthContext";
-import { supabase } from "@/integrations/supabase/client";
-import { suggestedOwnPrice } from "@/lib/resellerOwnPrice";
 
 
 interface ProductCardProps {
@@ -32,9 +29,6 @@ const isNew = (createdAt: string) => {
 
 export default function ProductCard({ product, isWishlisted, onToggleWishlist, compact }: ProductCardProps) {
   const { addToCart } = useCart();
-  const { user, isReseller } = useAuth();
-  const [addingToShop, setAddingToShop] = useState(false);
-  const [inMyShop, setInMyShop] = useState(false);
   const { display, isConverted } = useCurrency();
   const { toggleCompare, isInCompare } = useCompare();
   const [imgIndex, setImgIndex] = useState(0);
@@ -70,20 +64,6 @@ export default function ProductCard({ product, isWishlisted, onToggleWishlist, c
   };
 
 
-  const handleAddToMyShop = async (e: React.MouseEvent) => {
-    e.preventDefault(); e.stopPropagation();
-    if (!user || addingToShop) return;
-    setAddingToShop(true);
-    const ownPrice = suggestedOwnPrice(price);
-    const { error } = await (supabase as any).from("reseller_prices").upsert(
-      { reseller_id: user.id, product_id: product.id, custom_price: ownPrice },
-      { onConflict: "reseller_id,product_id" }
-    );
-    setAddingToShop(false);
-    if (error) return toast.error("যোগ করা যায়নি — আবার চেষ্টা করুন");
-    setInMyShop(true);
-    toast.success(`✅ আপনার দোকানে যোগ হয়েছে! আপনার দাম ৳${ownPrice.toLocaleString("en-IN")}, বিক্রি হলে লাভ ৳${(ownPrice - price).toLocaleString("en-IN")}`);
-  };
 
   const handleWishlist = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -305,15 +285,6 @@ export default function ProductCard({ product, isWishlisted, onToggleWishlist, c
             )
           )}
         </div>
-        {isReseller && user && product.stock > 0 && (
-          <button
-            onClick={handleAddToMyShop}
-            disabled={addingToShop || inMyShop}
-            className={`mt-2 flex w-full items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-center text-[10px] font-bold leading-tight text-white shadow-sm transition active:scale-95 disabled:opacity-80 sm:py-2 sm:text-[12px] ${inMyShop ? "bg-emerald-600" : "bg-[#ff5722]"}`}
-          >
-            {addingToShop ? "যোগ হচ্ছে…" : inMyShop ? "✓ দোকানে আছে" : "+ দোকানে যোগ করুন"}
-          </button>
-        )}
       </div>
     </Link>
     {quickViewOpen && (<Suspense fallback={null}><QuickView product={product} open={quickViewOpen} onOpenChange={setQuickViewOpen} /></Suspense>)}
