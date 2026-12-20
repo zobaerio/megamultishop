@@ -96,8 +96,14 @@ export default function ProductDetail() {
     if (!shop || !product?.id) return;
     localStorage.setItem("referralCode", shop);
     (async () => {
-      const { data: sh } = await (supabase as any).from("reseller_shops")
+      let { data: sh } = await (supabase as any).from("reseller_shops")
         .select("user_id,shop_name,username").eq("username", shop).maybeSingle();
+      if (!sh) {
+        const { data: shops } = await (supabase as any).from("reseller_shops")
+          .select("user_id,shop_name,username").limit(500);
+        const slug = (x: string) => (x || "").trim().toLowerCase().replace(/[^a-z0-9\u0980-\u09FF]+/g, "-").replace(/^-+|-+$/g, "");
+        sh = (shops || []).find((x: any) => slug(x.username || "") === shop || slug(x.shop_name || "") === shop);
+      }
       if (!sh?.user_id) return;
       const { data: pr } = await (supabase as any).from("reseller_prices")
         .select("custom_price").eq("reseller_id", sh.user_id).eq("product_id", product.id).maybeSingle();

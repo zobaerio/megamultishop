@@ -29,9 +29,10 @@ export default function AddToShopButton({ product, compact }: {
     if (error) return toast.error(error.message);
     setAdded(true);
     const { data: shop } = await (supabase as any).from("reseller_shops")
-      .select("username").eq("user_id", user.id).maybeSingle();
-    const link = shop?.username
-      ? `${window.location.origin}/product/${product.slug}?shop=${encodeURIComponent(shop.username)}`
+      .select("username,shop_name").eq("user_id", user.id).maybeSingle();
+    const shopSlug = shop?.username || (shop?.shop_name || "").trim().toLowerCase().replace(/[^a-z0-9\u0980-\u09FF]+/g, "-").replace(/^-+|-+$/g, "");
+    const link = shopSlug
+      ? `${window.location.origin}/product/${product.slug}?shop=${encodeURIComponent(shopSlug)}`
       : `${window.location.origin}/reseller-program`;
     toast.success(`আপনার শপে যোগ হয়েছে! লাভ ৳${(value - floor).toLocaleString()}`, {
       duration: 12000,
