@@ -17,6 +17,7 @@ import SEO from "@/components/seo/SEO";
 import { breadcrumbJsonLd, categoryDisplayName, findCategoryTrail } from "@/lib/seo";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import type { Product } from "@/types";
+import { useAuth } from "@/context/AuthContext";
 
 function ProductSkeleton() {
   return (
@@ -52,8 +53,8 @@ function getColumnsForWidth(_gridWidth: number, compact = false) {
   const vw = typeof window !== "undefined" ? window.innerWidth : 0;
   if (vw >= 1280) return 6; // xl desktop
   if (vw >= 1024) return 5; // lg
-  if (vw >= 640) return compact ? 4 : 3; // sm
-  return compact ? 3 : 2; // mobile
+  if (vw >= 640) return 4; // sm
+  return 3; // mobile — owner: 3 per row everywhere (2026-12-20)
 }
 
 type RowProps = {
@@ -73,7 +74,7 @@ function ProductRow({ index, style, items, columns, cellWidth, compact, isWishli
     <div style={style} className="flex" >
       <div className="flex px-0" style={{ gap, paddingBottom: gap }}>
         {rowItems.map((p) => (
-          <div key={p.id} style={{ width: cellWidth }}>
+          <div key={p.id} className="h-full" style={{ width: cellWidth }}>
             <ProductCard
               product={p}
               compact={compact}
@@ -281,10 +282,16 @@ export default function Products() {
   const compact =
     view === "compact" && !!category && findCategoryTrail(category).length === 2 && !search && !tag;
   const gap = compact ? 8 : GAP;
+  const { isReseller } = useAuth();
   const columns = gridWidth > 0 ? getColumnsForWidth(gridWidth, compact) : compact ? 3 : 2;
   const cellWidth = gridWidth > 0 ? (gridWidth - gap * (columns - 1)) / columns : 0;
-  // Card aspect: square image + text/price block (~150px normal, ~94px compact)
-  const rowHeight = cellWidth > 0 ? Math.round(cellWidth + (compact ? 94 : 150)) + gap : 360;
+  // Card aspect: square image + text block. Compact: name 2 lines +
+  // price + cart/wishlist row ≈112px; normal ≈128px. Logged-in
+  // resellers get the "+ দোকানে যোগ করুন" button inside the card —
+  // its height MUST be in the row budget or the next row overlaps it
+  // (owner screenshot 2026-12-20 22:10).
+  const textBlock = (compact ? 112 : 128) + (isReseller ? 40 : 0);
+  const rowHeight = cellWidth > 0 ? Math.round(cellWidth + textBlock) + gap : 360;
   const rowCount = Math.ceil(visibleProducts.length / columns);
 
   // Category trail (Home > Group > Subcategory) from the real category tree —

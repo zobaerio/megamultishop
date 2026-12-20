@@ -91,7 +91,7 @@ export default function CampaignBanner({
   return (
     <section
       aria-label={campaign.title}
-      className="relative overflow-hidden rounded-3xl bg-[linear-gradient(160deg,#ffb03a_0%,#ff5722_45%,#f32d45_100%)] p-4 text-white shadow-xl shadow-orange-500/30 sm:p-6"
+      className="relative w-full max-w-full overflow-hidden rounded-3xl bg-[linear-gradient(160deg,#ffb03a_0%,#ff5722_45%,#f32d45_100%)] p-4 text-white shadow-xl shadow-orange-500/30 sm:p-6"
     >
       {/* decorative glows / confetti dots */}
       <div className="pointer-events-none absolute -left-10 -top-14 h-44 w-44 rounded-full bg-white/20 blur-2xl" />
@@ -104,7 +104,7 @@ export default function CampaignBanner({
           <Sparkles className="h-3.5 w-3.5 text-amber-200" />
           {campaign.title} 🎉
         </p>
-        <h2 className="mt-2.5 font-display text-2xl font-extrabold leading-tight drop-shadow-sm sm:text-4xl">
+        <h2 className="mt-2.5 break-words font-display text-[22px] font-extrabold leading-tight drop-shadow-sm sm:text-4xl">
           {fmtBnTk(campaign.totalPool)} বোনাস অফার!
         </h2>
         <p className="mt-1 text-xs font-medium text-orange-50 sm:text-sm">
@@ -112,7 +112,7 @@ export default function CampaignBanner({
         </p>
       </div>
 
-      <div className="relative mt-4 grid grid-cols-3 gap-2 sm:gap-3">
+      <div className="relative mt-4 grid grid-cols-[repeat(3,minmax(0,1fr))] gap-2 sm:gap-3">
         {campaign.boxes.map((box, i) => {
           const style = BOX_STYLES[i];
           const Icon = style.icon;
@@ -125,7 +125,7 @@ export default function CampaignBanner({
                 className={`${style.head} flex min-h-9 items-center justify-center gap-1 px-1 py-1.5 text-[10px] font-extrabold leading-tight text-white sm:min-h-0 sm:gap-1.5 sm:py-2 sm:text-sm`}
               >
                 <Icon className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
-                <span>{box.label}</span>
+                <span className="min-w-0 break-words">{box.label}</span>
               </div>
               <div className="px-1.5 py-2 sm:px-3 sm:py-3">
                 <p className="text-[9px] leading-snug text-slate-500 sm:text-[11px]">

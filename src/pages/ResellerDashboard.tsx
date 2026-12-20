@@ -477,39 +477,39 @@ export default function ResellerDashboard() {
           {section === "overview" && (
             <>
               {/* সহজ শুরু — ধাপে ধাপে */}
-              <div className="rounded-3xl border-2 border-orange-200 bg-white p-4 shadow-sm sm:p-5">
+              <div className="w-full max-w-full overflow-hidden rounded-3xl border-2 border-orange-200 bg-white p-4 shadow-sm sm:p-5">
                 <h2 className="font-display text-base font-bold text-foreground sm:text-lg">কীভাবে বিক্রি শুরু করবেন? মাত্র ৪টি ধাপ 👇</h2>
                 {productCounts.priced + productCounts.own === 0 && (
                   <p className="mt-1 text-sm font-semibold text-orange-600">আপনি এখনো কোনো প্রোডাক্ট যোগ করেননি — নিচের ১ নম্বর বাটনে চাপ দিন, ১ মিনিটেই হয়ে যাবে।</p>
                 )}
-                <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
+                <div className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-2.5 sm:grid-cols-2">
                   <button onClick={() => { setProductTab("catalog"); go("products"); }}
-                    className="flex items-center gap-3 rounded-2xl bg-[#ff5722] p-3.5 text-left text-white shadow-md shadow-orange-500/25 transition active:scale-[0.98]">
+                    className="flex w-full min-w-0 items-center gap-3 rounded-2xl bg-[#ff5722] p-3.5 text-left text-white shadow-md shadow-orange-500/25 transition active:scale-[0.98]">
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-base font-extrabold text-[#ff5722]">১</span>
-                    <span className="min-w-0"><b className="block text-sm">প্রোডাক্ট বেছে নিন</b>
-                    <span className="block text-xs text-orange-100">পছন্দের প্রোডাক্টে "+ আমার দোকানে যোগ করুন" চাপ দিন</span></span>
+                    <span className="min-w-0 flex-1"><b className="block break-words text-sm">প্রোডাক্ট বেছে নিন</b>
+                    <span className="block break-words text-xs leading-relaxed text-orange-100">পছন্দের প্রোডাক্টে "+ আমার দোকানে যোগ করুন" চাপ দিন</span></span>
                   </button>
                   <button onClick={() => { setProductTab("catalog"); go("products"); }}
-                    className="flex items-center gap-3 rounded-2xl border border-orange-200 bg-orange-50 p-3.5 text-left transition active:scale-[0.98]">
+                    className="flex w-full min-w-0 items-center gap-3 rounded-2xl border border-orange-200 bg-orange-50 p-3.5 text-left transition active:scale-[0.98]">
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#ff5722] text-base font-extrabold text-white">২</span>
-                    <span className="min-w-0"><b className="block text-sm text-foreground">নিজের দাম বসান</b>
-                    <span className="block text-xs text-muted-foreground">দাম আগেই বসানো থাকে — চাইলে বাড়াতে/কমাতে পারবেন, লাভ সঙ্গে সঙ্গে দেখাবে</span></span>
+                    <span className="min-w-0 flex-1"><b className="block break-words text-sm text-foreground">নিজের দাম বসান</b>
+                    <span className="block break-words text-xs leading-relaxed text-muted-foreground">দাম আগেই বসানো থাকে — চাইলে বাড়াতে/কমাতে পারবেন, লাভ সঙ্গে সঙ্গে দেখাবে</span></span>
                   </button>
                   <button onClick={() => {
                       const link = shop?.username ? `${window.location.origin}/reseller/${shop.username}` : window.location.origin;
                       navigator.clipboard.writeText(link);
                       toast.success("✅ আপনার দোকানের লিংক কপি হয়েছে — Facebook/WhatsApp-এ শেয়ার করুন!");
                     }}
-                    className="flex items-center gap-3 rounded-2xl border border-orange-200 bg-orange-50 p-3.5 text-left transition active:scale-[0.98]">
+                    className="flex w-full min-w-0 items-center gap-3 rounded-2xl border border-orange-200 bg-orange-50 p-3.5 text-left transition active:scale-[0.98]">
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#ff5722] text-base font-extrabold text-white">৩</span>
-                    <span className="min-w-0"><b className="block text-sm text-foreground">আমার দোকানের লিংক কপি করুন</b>
-                    <span className="block truncate text-xs text-muted-foreground">{shop?.username ? `megamultishop.vercel.app/reseller/${shop.username}` : "চাপ দিলেই লিংক কপি হবে"}</span></span>
+                    <span className="min-w-0 flex-1"><b className="block break-words text-sm text-foreground">আমার দোকানের লিংক কপি করুন</b>
+                    <span className="block break-all text-xs leading-relaxed text-muted-foreground">{shop?.username ? `megamultishop.vercel.app/reseller/${shop.username}` : "চাপ দিলেই লিংক কপি হবে"}</span></span>
                   </button>
                   <button onClick={() => go("orders")}
-                    className="flex items-center gap-3 rounded-2xl border border-orange-200 bg-orange-50 p-3.5 text-left transition active:scale-[0.98]">
+                    className="flex w-full min-w-0 items-center gap-3 rounded-2xl border border-orange-200 bg-orange-50 p-3.5 text-left transition active:scale-[0.98]">
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#ff5722] text-base font-extrabold text-white">৪</span>
-                    <span className="min-w-0"><b className="block text-sm text-foreground">অর্ডার এলে লাভ পাবেন</b>
-                    <span className="block text-xs text-muted-foreground">ডেলিভারি আমরাই করব — আপনার লাভ ওয়ালেটে জমা হবে, ৳৫০০ হলেই তুলতে পারবেন</span></span>
+                    <span className="min-w-0 flex-1"><b className="block break-words text-sm text-foreground">অর্ডার এলে লাভ পাবেন</b>
+                    <span className="block break-words text-xs leading-relaxed text-muted-foreground">ডেলিভারি আমরাই করব — আপনার লাভ ওয়ালেটে জমা হবে, ৳৫০০ হলেই তুলতে পারবেন</span></span>
                   </button>
                 </div>
                 <p className="mt-3 text-xs text-muted-foreground">বুঝতে সমস্যা হলে <a href="/reseller-program#guide" className="font-semibold text-orange-600 underline">ভিডিও গাইড দেখুন</a> অথবা WhatsApp করুন: <a href="https://wa.me/8801623334842" target="_blank" rel="noreferrer" className="font-semibold text-orange-600 underline">01623-334842</a></p>
