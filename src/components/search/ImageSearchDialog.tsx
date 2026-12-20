@@ -93,13 +93,14 @@ export default function ImageSearchDialog({ open, onClose, onKeywords }: Props) 
 
   const runSearch = async () => {
     if (files.length === 0) {
-      toast.error("Upload at least one image");
+      toast.error("আগে একটা ছবি দিন");
       return;
     }
     setLoading(true);
     setResults(null);
     try {
-      const images = files.map((f) => f.url);
+      // Downscale before sending so phone photos stay small + fast.
+      const images = await Promise.all(files.map((f) => makeThumb(f.url, 768)));
       const { data, error } = await supabase.functions.invoke("image-search", {
         body: { images },
       });
@@ -107,7 +108,7 @@ export default function ImageSearchDialog({ open, onClose, onKeywords }: Props) 
       const combined = (data?.combined || data?.keywords || "").trim();
       const perImage: string[] = Array.isArray(data?.perImage) ? data.perImage : [combined];
       if (!combined) {
-        toast.error("Could not identify product");
+        toast.error(data?.message || "দুঃখিত, ছবিটা চিনতে পারলাম না। নাম লিখে সার্চ করুন।");
         return;
       }
       const thumb = await makeThumb(images[0]);
@@ -128,8 +129,8 @@ export default function ImageSearchDialog({ open, onClose, onKeywords }: Props) 
       } else {
         setResults({ perImage, combined });
       }
-    } catch (e: any) {
-      toast.error(e?.message || "Image search failed");
+    } catch {
+      toast.error("দুঃখিত, ছবি সার্চ এখন কাজ করছে না। একটু পরে আবার চেষ্টা করুন।");
     } finally {
       setLoading(false);
     }

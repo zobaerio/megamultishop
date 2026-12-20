@@ -20,117 +20,147 @@ function rateLimit(ip: string) {
   return { ok: true, retryAfter: 0 };
 }
 
-async function callAI(images: string[], mode: "single" | "combined", attempt = 0): Promise<Response> {
-  const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
+const SYSTEM =
+  "You identify products in images for a Bangladeshi online shop catalogue. " +
+  "Respond with ONLY 2-5 short search keywords (in English) describing the main product type, " +
+  "using catalogue words like: bedsheet, comforter, hoodie, saree, three piece, panjabi, shirt, " +
+  "t-shirt, pant, watch, smart watch, headphone, speaker, trimmer, fan, bag, shoes, dress. " +
+  "No punctuation, no explanation. Example: 'floral bedsheet' or 'leather wallet'";
+
+async function callProvider(
+  url: string,
+  key: string,
+  model: string,
+  images: string[],
+  mode: "single" | "combined",
+): Promise<string | null> {
   const text =
     mode === "combined"
       ? `Analyze these ${images.length} images together. Identify the common product type or what they jointly suggest. Return short search keywords only.`
       : "What product is in this image? Give short search keywords.";
-
-  const userContent: any[] = [
-    { type: "text", text },
-    ...images.map((url) => ({ type: "image_url", image_url: { url } })),
-  ];
-
-  const resp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${LOVABLE_API_KEY}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      model: "google/gemini-2.5-flash",
-      messages: [
-        {
-          role: "system",
-          content:
-            "You identify products in images. Respond with ONLY 2-5 short search keywords (in English) describing the main product. No punctuation, no explanation. Example: 'red cotton shirt' or 'leather wallet'",
-        },
-        { role: "user", content: userContent },
-      ],
-    }),
-  });
-
-  if ((resp.status >= 500 || resp.status === 429) && attempt < 2) {
-    const delay = 500 * Math.pow(2, attempt);
-    await new Promise((r) => setTimeout(r, delay));
-    return callAI(images, mode, attempt + 1);
+  try {
+    const resp = await fetch(url, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model,
+        messages: [
+          { role: "system", content: SYSTEM },
+          {
+            role: "user",
+            content: [
+              { type: "text", text },
+              ...images.map((u) => ({ type: "image_url", image_url: { url: u } })),
+            ],
+          },
+        ],
+        max_tokens: 40,
+        temperature: 0.2,
+      }),
+    });
+    if (!resp.ok) {
+      console.error("image-search provider error", model, resp.status, (await resp.text()).slice(0, 300));
+      return null;
+    }
+    const data = await resp.json();
+    const kw = String(data.choices?.[0]?.message?.content || "")
+      .replace(/[^a-zA-Z0-9 -]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .toLowerCase();
+    const mapped = kw
+      .replace(/\bbed\b/g, "bedsheet")
+      .replace(/\bsari\b/g, "saree")
+      .replace(/\bsneakers?\b/g, "shoes");
+    return mapped || null;
+  } catch (e) {
+    console.error("image-search provider failed", model, e);
+    return null;
   }
-  return resp;
 }
 
-async function extractKeywords(images: string[], mode: "single" | "combined"): Promise<string> {
-  const resp = await callAI(images, mode);
-  if (!resp.ok) {
-    const t = await resp.text();
-    console.error("AI error", resp.status, t);
-    throw new Response(JSON.stringify({ error: "AI failed", status: resp.status }), {
-      status: resp.status === 429 ? 429 : resp.status === 402 ? 402 : 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    }) as any;
+/** Owner's Gemini key first, legacy Lovable gateway second. Null = both down. */
+async function extractKeywords(
+  images: string[],
+  mode: "single" | "combined",
+): Promise<string | null> {
+  const gemini = Deno.env.get("GEMINI_API_KEY");
+  if (gemini) {
+    for (const model of ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-3-flash-preview"]) {
+      const kw = await callProvider(
+        "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+        gemini,
+        model,
+        images,
+        mode,
+      );
+      if (kw) return kw;
+    }
   }
-  const data = await resp.json();
-  return (data.choices?.[0]?.message?.content || "").trim();
+  const lovable = Deno.env.get("LOVABLE_API_KEY");
+  if (lovable) {
+    return await callProvider(
+      "https://ai.gateway.lovable.dev/v1/chat/completions",
+      lovable,
+      "google/gemini-2.5-flash",
+      images,
+      mode,
+    );
+  }
+  return null;
+}
+
+const FAIL_BN =
+  "দুঃখিত, ছবিটা এখন চিনতে পারলাম না। একটু পরে আবার চেষ্টা করুন, অথবা প্রোডাক্টের নাম লিখে সার্চ করুন।";
+
+function json(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
 }
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
-
   try {
     const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
     const rl = rateLimit(ip);
     if (!rl.ok) {
-      return new Response(
-        JSON.stringify({ error: `Too many requests. Try again in ${rl.retryAfter}s` }),
-        { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(rl.retryAfter) } },
-      );
+      return json({
+        keywords: "",
+        combined: "",
+        perImage: [],
+        message: `একটু ধীরে! ${rl.retryAfter} সেকেন্ড পরে আবার চেষ্টা করুন।`,
+      });
     }
-
     const body = await req.json();
     const images: string[] = Array.isArray(body.images)
-      ? body.images.filter((x: any) => typeof x === "string")
+      ? body.images.filter((x: unknown) => typeof x === "string")
       : body.imageBase64
       ? [body.imageBase64]
       : [];
+    if (images.length === 0) return json({ keywords: "", message: "আগে একটা ছবি দিন।" });
+    if (images.length > 4) return json({ keywords: "", message: "সর্বোচ্চ ৪টা ছবি দেওয়া যাবে।" });
 
-    if (images.length === 0) {
-      return new Response(JSON.stringify({ error: "images required" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+    if (images.length === 1) {
+      const kw = await extractKeywords(images, "single");
+      if (!kw) return json({ keywords: "", combined: "", perImage: [], message: FAIL_BN });
+      return json({ keywords: kw, perImage: [kw], combined: kw });
     }
-    if (images.length > 4) {
-      return new Response(JSON.stringify({ error: "Max 4 images per request" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
-    try {
-      if (images.length === 1) {
-        const kw = await extractKeywords(images, "single");
-        return new Response(JSON.stringify({ keywords: kw, perImage: [kw], combined: kw }), {
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-
-      // Multi-image: per-image + combined in parallel
-      const perPromises = images.map((img) => extractKeywords([img], "single"));
-      const combinedPromise = extractKeywords(images, "combined");
-      const [perImage, combined] = await Promise.all([Promise.all(perPromises), combinedPromise]);
-
-      return new Response(
-        JSON.stringify({ keywords: combined, combined, perImage }),
-        { headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
-    } catch (errResp) {
-      if (errResp instanceof Response) return errResp;
-      throw errResp;
-    }
-  } catch (e) {
-    return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "error" }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    const [perImageRaw, combinedRaw] = await Promise.all([
+      Promise.all(images.map((img) => extractKeywords([img], "single"))),
+      extractKeywords(images, "combined"),
+    ]);
+    const perImage = perImageRaw.filter((x): x is string => !!x);
+    const combined = combinedRaw || perImage[0] || "";
+    if (!combined) return json({ keywords: "", combined: "", perImage: [], message: FAIL_BN });
+    return json({
+      keywords: combined,
+      combined,
+      perImage: perImage.length ? perImage : [combined],
     });
+  } catch (e) {
+    console.error("image-search error", e);
+    return json({ keywords: "", combined: "", perImage: [], message: FAIL_BN });
   }
 });
