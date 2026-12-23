@@ -61,4 +61,60 @@ Disallow: /reseller-dashboard
 Disallow: /login
 Disallow: /cart
 
+User-agent: Googlebot
+Allow: /
+Disallow: /admin
+Disallow: /checkout
+Disallow: /my-account
+Disallow: /login
+Disallow: /cart
+
+User-agent: Bingbot
+Allow: /
+Disallow: /admin
+Disallow: /checkout
+Disallow: /my-account
+Disallow: /login
+Disallow: /cart
+
+User-agent: Applebot
+Allow: /
+Disallow: /admin
+Disallow: /checkout
+Disallow: /my-account
+Disallow: /login
+Disallow: /cart
+
+User-agent: CCBot
+Allow: /
+Disallow: /admin
+Disallow: /checkout
+Disallow: /my-account
+Disallow: /login
+Disallow: /cart
+
+User-agent: Meta-ExternalAgent
+Allow: /
+Disallow: /admin
+Disallow: /checkout
+Disallow: /my-account
+Disallow: /login
+Disallow: /cart
+
+User-agent: Amazonbot
+Allow: /
+Disallow: /admin
+Disallow: /checkout
+Disallow: /my-account
+Disallow: /login
+Disallow: /cart
+
+User-agent: cohere-ai
+Allow: /
+Disallow: /admin
+Disallow: /checkout
+Disallow: /my-account
+Disallow: /login
+Disallow: /cart
+
 Sitemap: https://megamultishop.vercel.app/sitemap.xml

@@ -95,11 +95,11 @@ const ROUTES = [
     path: "/become-reseller",
     title: "MegaMultiShop — ৯,৩০০+ প্রোডাক্ট, সারা বাংলাদেশে ক্যাশ অন ডেলিভারি",
     description:
-      "Mega Multi Shop-এর রিসেলার হিসেবে যোগ দিন — রেফারেল লিংকের মাধ্যমে প্রতিটি অর্ডারে ১০% কমিশন পান। আবেদন জমা দিন, অ্যাডমিন রিভিউ করে অনুমোদন দিলেই ড্যাশবোর্ড চালু হবে।",
+      "Mega Multi Shop-এর রিসেলার হিসেবে যোগ দিন — নিজের দাম বসিয়ে বিক্রি করে লাভ করুন, লিংক শেয়ারে ৫% কমিশন। আবেদন জমা দিন, অ্যাডমিন রিভিউ করে অনুমোদন দিলেই ড্যাশবোর্ড চালু হবে।",
     body:
       h1("রিসেলার হিসেবে যোগ দিন") +
       p(
-        "রেফারেল লিংকের মাধ্যমে প্রতিটি অর্ডারে ১০% কমিশন পান! আবেদন জমা দিন — অ্যাডমিন রিভিউ করে অনুমোদন দিলেই ড্যাশবোর্ড চালু হবে।"
+        "নিজের দাম বসিয়ে বিক্রি করলে শপের দামের উপরের অংশ পুরোটাই আপনার লাভ, আর লিংক শেয়ারে ৫% কমিশন। আবেদন জমা দিন — অ্যাডমিন রিভিউ করে অনুমোদন দিলেই ড্যাশবোর্ড চালু হবে।"
       ) +
       p(
         "রেজিস্ট্রেশন করলেই নিজের দোকান খুলে আমাদের পণ্য নিজের দামে বিক্রি করে কমিশন আয় করতে পারবেন। আপনার দোকানের আলাদা পেজ ও ড্যাশবোর্ড পাবেন।"
@@ -279,6 +279,15 @@ const ROUTES = [
       ),
   },
   {
+    path: "/reseller-program",
+    title: fullTitle("রিসেলার প্রোগ্রাম — ঘরে বসে আয় করুন"),
+    description: "MegaMultiShop রিসেলার: নিজের দাম বসিয়ে লাভ, লিংক শেয়ারে ৫% কমিশন, ৯,৩০০+ প্রোডাক্ট, ক্যাশ অন ডেলিভারি। কিভাবে অর্ডার ও কমিশন পাবেন ধাপে ধাপে গাইড ও ভিডিও।",
+    body: h1("রিসেলার প্রোগ্রাম — ঘরে বসে আয় করুন") +
+      h2p("রিসেলার হিসেবে কিভাবে আয় করবো?", "প্রোডাক্টের পাশের + বাটনে ক্লিক করে নিজের শপে যোগ করুন, নিজের দাম বসান, লিংক শেয়ার করুন। শপের দামের উপরে যা থাকবে পুরোটাই আপনার লাভ। লিংক শেয়ার করে কেউ কিনলে ৫% কমিশন (ডেলিভারি চার্জ বাদে)।") +
+      h2p("কমিশন কিভাবে তুলবো?", "লাভ ও কমিশন ওয়ালেটে জমা হয়। ৳৫০০ বা তার বেশি হলে বিকাশ, নগদ, রকেট বা ব্যাংকে উইথড্র করা যায়।") +
+      h2p("নতুন রিসেলারের প্রথম অর্ডারে কি অগ্রিম লাগে?", "প্রথম দুই অর্ডারে ডেলিভারি চার্জ অগ্রিম দিতে হয়। দুইটা ডেলিভারি সম্পন্ন হলে আর অগ্রিম লাগে না।"),
+  },
+  {
     path: "/gift-cards",
     title: fullTitle("Gift Cards — গিফট কার্ড"),
     description: "Mega Multi Shop গিফট কার্ড কিনুন প্রিয়জনের জন্য।",
@@ -440,7 +449,7 @@ function slimParts(template) {
   };
 }
 
-function catalogueShell(parts, { title, description, canonical, image, type, jsonLd, body }) {
+function catalogueShell(parts, { title, description, canonical, image, type, jsonLd, body, keywords }) {
   const desc = desc160(description);
   const ogImage = image || "https://qjcixsiuhxtagrccwjkg.supabase.co/storage/v1/object/public/site-assets/og/og-image-v2.jpg";
   const ld = jsonLd
@@ -449,6 +458,8 @@ function catalogueShell(parts, { title, description, canonical, image, type, jso
   return `<!doctype html><html lang="bn"><head><meta charset="UTF-8" />${parts.verification}` +
     `<meta name="viewport" content="width=device-width, initial-scale=1.0" />` +
     `<title>${esc(title)}</title><meta name="description" content="${escAttr(desc)}" />` +
+    (keywords ? `<meta name="keywords" content="${escAttr(keywords)}" />` : "") +
+    `<link rel="alternate" hreflang="bn-BD" href="${escAttr(canonical)}" /><link rel="alternate" hreflang="x-default" href="${escAttr(canonical)}" />` +
     `<link rel="canonical" href="${escAttr(canonical)}" />` +
     `<link rel="manifest" href="/manifest.webmanifest" />` +
     `<link rel="preconnect" href="https://qjcixsiuhxtagrccwjkg.supabase.co" crossorigin />` +
@@ -475,6 +486,33 @@ function catalogueShell(parts, { title, description, canonical, image, type, jso
 const DELIVERY_LINE =
   "সারা বাংলাদেশে ক্যাশ অন ডেলিভারি — ডেলিভারি চার্জ ঢাকা সিটি ৳৭০, সাব ঢাকা ৳১০০, ঢাকার বাইরে ৳১২০; ডেলিভারি ২–৫ কর্মদিবস, রিটার্ন ৭ দিনের মধ্যে। Hotline: 01623-334842।";
 
+
+/** Benefit copy mirror: parse src/lib/productBenefits.ts RULES (single source). */
+function loadBenefits() {
+  try {
+    const src = readFileSync(join(ROOT, "src/lib/productBenefits.ts"), "utf8");
+    const rules = [];
+    const re = /keys: \[([^\]]+)\], hook: "([^"]+)",\s*benefits: \[([^\]]+)\],\s*solves: "([^"]+)",\s*whyBuy: "([^"]+)"/g;
+    let m;
+    while ((m = re.exec(src))) {
+      rules.push({ keys: [...m[1].matchAll(/"([^"]+)"/g)].map(x=>x[1].toLowerCase()),
+        hook: m[2], benefits: [...m[3].matchAll(/"([^"]+)"/g)].map(x=>x[1]), solves: m[4], whyBuy: m[5] });
+    }
+    const fb = src.match(/const FALLBACK[^}]*hook: "([^"]+)",\s*benefits: \[([^\]]+)\],\s*solves: "([^"]+)",\s*whyBuy: "([^"]+)"/);
+    const fallback = fb ? { hook: fb[1], benefits: [...fb[2].matchAll(/"([^"]+)"/g)].map(x=>x[1]), solves: fb[3], whyBuy: fb[4] } : rules[0];
+    return (prod) => {
+      const hay = `${prod.category||""} ${prod.name||""} ${prod.description||""}`.toLowerCase();
+      return rules.find(r => r.keys.some(k => hay.includes(k))) || fallback;
+    };
+  } catch { return () => ({hook:"",benefits:[],solves:"",whyBuy:""}); }
+}
+const shippingSchema = { "@type":"OfferShippingDetails", shippingRate:{ "@type":"MonetaryAmount", value:70, currency:"BDT" },
+  shippingDestination:{ "@type":"DefinedRegion", addressCountry:"BD" },
+  deliveryTime:{ "@type":"ShippingDeliveryTime", handlingTime:{ "@type":"QuantitativeValue", minValue:0, maxValue:1, unitCode:"DAY" },
+    transitTime:{ "@type":"QuantitativeValue", minValue:1, maxValue:5, unitCode:"DAY" } } };
+const returnSchema = { "@type":"MerchantReturnPolicy", applicableCountry:"BD", returnPolicyCategory:"https://schema.org/MerchantReturnFiniteReturnWindow",
+  merchantReturnDays:7, returnMethod:"https://schema.org/ReturnByMail", returnFees:"https://schema.org/ReturnShippingFees" };
+
 async function catalogueShells(template) {
   const env = readEnv();
   const baseUrl = env.VITE_SUPABASE_URL;
@@ -482,6 +520,7 @@ async function catalogueShells(template) {
   if (!baseUrl || !anonKey) throw new Error("Supabase env missing");
   const products = await fetchProducts(baseUrl, anonKey);
   const groups = parseCategoryTree();
+  const benefitsOf = loadBenefits();
   const parts = slimParts(template);
   if (!parts.assets.includes("/assets/index-")) throw new Error("boot assets not found in template");
 
@@ -506,6 +545,11 @@ async function catalogueShells(template) {
   });
 
   const byCategory = new Map();
+  for (const prod of products) {
+    if (!prod.slug || !VALID_SLUG.test(prod.slug) || !prod.name) continue;
+    if (!byCategory.has(prod.category)) byCategory.set(prod.category, []);
+    if (!byCategory.get(prod.category).some(x=>x.slug===prod.slug)) byCategory.get(prod.category).push(prod);
+  }
   const seen = new Set();
   let productShells = 0, skipped = 0;
   for (const prod of products) {
@@ -514,21 +558,20 @@ async function catalogueShells(template) {
       continue;
     }
     seen.add(prod.slug);
-    if (!byCategory.has(prod.category)) byCategory.set(prod.category, []);
-    byCategory.get(prod.category).push(prod);
 
     const sell = prod.discount_price || prod.price;
     const canonical = `${SITE_URL}/product/${prod.slug}`;
     const trail = trailOf.get(prod.category) || [];
     const catName = trail.length ? trail[trail.length - 1].name : String(prod.category || "").replace(/-/g, " ");
-    const description = (prod.description?.trim() ||
-      `${prod.name} — ৳${sell}. ${catName} at Mega Multi Shop. Fast delivery across Bangladesh with Cash on Delivery.`);
+    const ben = benefitsOf(prod);
+    const description = `${prod.name} মাত্র ৳${bn(sell)} — ${ben.hook} ${ben.solves} সারা বাংলাদেশে ক্যাশ অন ডেলিভারি, ৭ দিনের রিটার্ন।`;
     const images = (prod.images || []).filter(Boolean);
     const jsonLd = [{
       "@context": "https://schema.org",
       "@type": "Product",
       name: prod.name,
       description: desc160(description),
+      keywords: `${prod.name}, ${catName}, online shopping Bangladesh, ক্যাশ অন ডেলিভারি`,
       image: images.slice(0, 3),
       sku: String(prod.id || "").slice(0, 8).toUpperCase(),
       category: catName,
@@ -541,24 +584,39 @@ async function catalogueShells(template) {
         availability: prod.stock > 0
           ? "https://schema.org/InStock"
           : "https://schema.org/OutOfStock",
+        shippingDetails: shippingSchema,
+        hasMerchantReturnPolicy: returnSchema,
       },
-    }, crumbs(trail, { name: prod.name, url: canonical })];
+    }, crumbs(trail, { name: prod.name, url: canonical }),
+    { "@context":"https://schema.org", "@type":"FAQPage", mainEntity:[
+      { "@type":"Question", name:`${prod.name} এর দাম কত?`, acceptedAnswer:{ "@type":"Answer", text:`MegaMultiShop-এ ${prod.name} এর দাম ৳${bn(sell)}। ডেলিভারি চার্জ ঢাকা সিটি ৳৭০, সাব ঢাকা ৳১০০, ঢাকার বাইরে ৳১২০।` } },
+      { "@type":"Question", name:`${prod.name} কিভাবে অর্ডার করবো?`, acceptedAnswer:{ "@type":"Answer", text:"প্রোডাক্ট পেজে সাইজ সিলেক্ট করে এখনই কিনুন চাপুন, নাম-মোবাইল-ঠিকানা দিয়ে অর্ডার নিশ্চিত করুন। ক্যাশ অন ডেলিভারি — পণ্য হাতে পেয়ে টাকা দিন।" } },
+      { "@type":"Question", name:"রিটার্ন করা যাবে কি?", acceptedAnswer:{ "@type":"Answer", text:"ডেলিভারির ৭ দিনের মধ্যে অব্যবহৃত পণ্য প্যাকেজিংসহ রিটার্ন করা যায়। ভুল বা ক্ষতিগ্রস্ত পণ্যে ডেলিভারি চার্জসহ পুরো টাকা ফেরত।" } },
+    ]}];
     const priceHtml = prod.discount_price && prod.price > prod.discount_price
       ? `<p>দাম: <strong>৳${bn(sell)}</strong> <s>৳${bn(prod.price)}</s></p>`
       : `<p>দাম: <strong>৳${bn(sell)}</strong></p>`;
     const body =
       h1(prod.name) +
-      (images[0] ? `<p><img src="${escAttr(images[0])}" alt="${escAttr(prod.name)}" width="600" /></p>` : "") +
+      (images[0] ? `<p><img src="${escAttr(images[0])}" alt="${escAttr(prod.name + " — " + catName + " online Bangladesh")}" width="600" loading="eager" fetchpriority="high" /></p>` : "") +
       priceHtml +
       (trail.length
         ? `<p>ক্যাটাগরি: ${trail.map((c) => `<a href="/category/${c.slug}">${esc(c.name)}</a>`).join(" › ")}</p>`
         : "") +
-      (prod.description?.trim() ? p(prod.description.trim().slice(0, 240)) : "") +
+      (ben.hook ? `<h2>${esc(ben.hook)}</h2>` : "") +
+      (ben.benefits.length ? `<h2>গুণাবলী</h2><ul>${ben.benefits.map(b=>`<li>${esc(b)}</li>`).join("")}</ul>` : "") +
+      (ben.solves ? h2p("কোন সমস্যা মেটায়", ben.solves) : "") +
+      (ben.whyBuy ? h2p("কেন কিনবেন", ben.whyBuy) : "") +
+      (prod.description?.trim() ? p(prod.description.trim().slice(0, 600)) : "") +
+      h2p(`${prod.name} এর দাম কত?`, `দাম ৳${bn(sell)}। ${DELIVERY_LINE}`) +
+      (()=>{ const rel=(byCategory.get(prod.category)||[]).filter(x=>x.slug!==prod.slug).slice(0,8);
+        return rel.length?`<h2>একই ক্যাটাগরির আরও প্রোডাক্ট</h2><ul>${rel.map(x=>`<li><a href="/product/${x.slug}">${esc(x.name)}</a> — ৳${bn(x.discount_price||x.price)}</li>`).join("")}</ul>`:""; })() +
       p(DELIVERY_LINE) +
       `<p><a href="/products">সব প্রোডাক্ট দেখুন</a> · <a href="/categories">সব ক্যাটাগরি</a></p>`;
     const html = catalogueShell(parts, {
-      title: fullTitle(prod.name), description, canonical,
+      title: fullTitle(`${prod.name} — ৳${bn(sell)} | ক্যাশ অন ডেলিভারি`), description, canonical,
       image: images[0], type: "product", jsonLd, body,
+      keywords: `${prod.name}, ${catName}, buy online Bangladesh, অনলাইনে কিনুন, ক্যাশ অন ডেলিভারি, MegaMultiShop`,
     });
     const out = join(DIST, "product", prod.slug, "index.html");
     mkdirSync(dirname(out), { recursive: true });
@@ -579,22 +637,33 @@ async function catalogueShells(template) {
   for (const cat of allCats) {
     const items = cat.memberSlugs.flatMap((slug) => byCategory.get(slug) || []);
     const canonical = `${SITE_URL}/category/${cat.slug}`;
-    const title = fullTitle(`${cat.name} — Shop online`);
+    const prices = items.map(i=>i.discount_price||i.price).filter(Boolean);
+    const priceRange = prices.length ? `দাম ৳${bn(Math.min(...prices))} থেকে ৳${bn(Math.max(...prices))}` : "";
+    const title = fullTitle(`${cat.name} অনলাইনে কিনুন — ক্যাশ অন ডেলিভারি`);
     const description =
-      `Shop ${cat.name} online at best prices in Bangladesh. ${items.length} products with fast delivery and Cash on Delivery.`;
+      `${cat.name} — MegaMultiShop-এ ${bn(items.length)}টি প্রোডাক্ট, ${priceRange}। সারা বাংলাদেশে ক্যাশ অন ডেলিভারি (ঢাকা ৳৭০/সাব ঢাকা ৳১০০/বাইরে ৳১২০), ৭ দিনের রিটার্ন।`;
     const image = items.find((i) => i.images?.[0])?.images[0];
     const links = items.slice(0, 24)
       .map((i) => `<li><a href="/product/${i.slug}">${esc(i.name)}</a> — ৳${bn(i.discount_price || i.price)}</li>`)
       .join("");
     const body =
-      h1(cat.name) +
-      p(`Mega Multi Shop-এ ${cat.name} ক্যাটাগরিতে ${bn(items.length)}টি প্রোডাক্ট রয়েছে।`) +
-      (links ? `<ul>${links}</ul>` : "") +
+      h1(`${cat.name} — অনলাইনে কিনুন`) +
+      p(`Mega Multi Shop-এ ${cat.name} ক্যাটাগরিতে ${bn(items.length)}টি প্রোডাক্ট রয়েছে। ${priceRange}। পছন্দের প্রোডাক্টে ক্লিক করে সাইজ বেছে অর্ডার করুন — টাকা পণ্য হাতে পেয়ে (ক্যাশ অন ডেলিভারি)।`) +
+      h2p(`${cat.name} কোথায় কিনবো?`, `MegaMultiShop-এ ঘরে বসে অর্ডার করুন। ডেলিভারি চার্জ ঢাকা সিটি ৳৭০, সাব ঢাকা ৳১০০, ঢাকার বাইরে ৳১২০; ডেলিভারি ২–৫ কর্মদিবস, রিটার্ন ৭ দিনের মধ্যে। হটলাইন 01623-334842।`) +
+      (links ? `<h2>জনপ্রিয় প্রোডাক্ট</h2><ul>${links}</ul>` : "") +
       p(DELIVERY_LINE) +
       `<p><a href="/categories">সব ক্যাটাগরি</a> · <a href="/products">সব প্রোডাক্ট</a></p>`;
     const html = catalogueShell(parts, {
       title, description, canonical, image, type: "website",
-      jsonLd: [crumbs(cat.trail.slice(0, -1), { name: cat.name, url: canonical })], body,
+      jsonLd: [crumbs(cat.trail.slice(0, -1), { name: cat.name, url: canonical }),
+        { "@context":"https://schema.org", "@type":"CollectionPage", name:cat.name, url:canonical, description:desc160(description),
+          mainEntity:{ "@type":"ItemList", numberOfItems:items.length,
+            itemListElement: items.slice(0,24).map((i,idx)=>({ "@type":"ListItem", position:idx+1, url:`${SITE_URL}/product/${i.slug}`, name:i.name })) } },
+        { "@context":"https://schema.org", "@type":"FAQPage", mainEntity:[
+          { "@type":"Question", name:`${cat.name} এর দাম কত থেকে শুরু?`, acceptedAnswer:{ "@type":"Answer", text:`MegaMultiShop-এ ${cat.name} ${priceRange}। ক্যাশ অন ডেলিভারি সারা বাংলাদেশে।` } },
+          { "@type":"Question", name:"ডেলিভারি চার্জ কত?", acceptedAnswer:{ "@type":"Answer", text:"ঢাকা সিটি ৳৭০, সাব ঢাকা ৳১০০, ঢাকার বাইরে ৳১২০। ডেলিভারি ২–৫ কর্মদিবস।" } },
+        ]}], body,
+      keywords: `${cat.name}, buy online Bangladesh, অনলাইনে কিনুন, ক্যাশ অন ডেলিভারি, MegaMultiShop`,
     });
     const out = join(DIST, "category", cat.slug, "index.html");
     mkdirSync(dirname(out), { recursive: true });

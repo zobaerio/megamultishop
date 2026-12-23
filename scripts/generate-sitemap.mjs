@@ -26,6 +26,8 @@ const STATIC_ROUTES = [
   { path: "/products", changefreq: "daily", priority: "0.9" },
   { path: "/categories", changefreq: "daily", priority: "0.9" },
   { path: "/brands", changefreq: "weekly", priority: "0.7" },
+  { path: "/reseller-program", changefreq: "weekly", priority: "0.8" },
+  { path: "/gift-cards", changefreq: "monthly", priority: "0.4" },
   { path: "/become-reseller", changefreq: "monthly", priority: "0.7" },
   { path: "/about", changefreq: "monthly", priority: "0.5" },
   { path: "/contact", changefreq: "monthly", priority: "0.5" },

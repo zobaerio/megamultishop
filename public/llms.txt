@@ -1,6 +1,6 @@
 # Mega Multi Shop (MegaMultiShop)
 
-Mega Multi Shop is an online shopping marketplace in Bangladesh with 9,521 products across fashion, winter clothing, home goods, electronics and accessories, with Cash on Delivery and delivery across Bangladesh.
+Mega Multi Shop is an online shopping marketplace in Bangladesh with 9,300+ products across fashion, winter clothing, home goods, electronics and accessories, with Cash on Delivery and delivery across Bangladesh.
 
 Website: https://megamultishop.vercel.app/
 
@@ -42,7 +42,7 @@ Products can be returned within 7 days. See the return policy: https://megamulti
 
 ## Reseller programme
 
-Anyone can join the Mega Multi Shop reseller programme, set their own selling prices on shop products, and earn the profit on orders they place for their customers. Details and registration: https://megamultishop.vercel.app/become-reseller
+Anyone can join free: add catalogue products to their own shop with the + button, set their own selling price, share the shop link and earn the margin (own price minus shop price). Link-share affiliate earns 5% commission excluding delivery. New resellers pay delivery charge in advance on first 2 orders. Guide with video: https://megamultishop.vercel.app/reseller-program#guide Registration: https://megamultishop.vercel.app/become-reseller
 
 ## Contact
 
@@ -60,3 +60,11 @@ Anyone can join the Mega Multi Shop reseller programme, set their own selling pr
 - About: https://megamultishop.vercel.app/about
 - Contact: https://megamultishop.vercel.app/contact
 - Sitemap: https://megamultishop.vercel.app/sitemap.xml
+
+## Answers (AEO)
+
+- How to order: open a product, select size, tap Buy Now, fill name/mobile/address, confirm. Guest checkout allowed. Cash on Delivery nationwide.
+- Delivery charge: ৳70 Dhaka city, ৳100 sub-Dhaka, ৳120 outside Dhaka; 2-5 working days.
+- Return: within 7 days if unused with packaging; wrong/damaged product refunded including delivery charge.
+- Reseller income: margin on own price, or 5% link-share commission; withdrawal from ৳500 via bKash/Nagad/bank.
+- Hotline/WhatsApp: 01623-334842 (10am-10pm daily).
