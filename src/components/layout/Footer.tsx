@@ -193,6 +193,17 @@ export default function Footer() {
           <p>
             <Link to="/admin" className="transition-colors hover:text-amber-400">©</Link> 2026 Mega Multi Shop. All rights reserved.
           </p>
+          <p>
+            Developed by{" "}
+            <a
+              href="https://zobaer-io.vercel.app"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition-colors hover:text-amber-400"
+            >
+              MD Zobaer Hasan
+            </a>
+          </p>
           <p>Made with ❤️ in Bangladesh</p>
         </div>
       </div>
