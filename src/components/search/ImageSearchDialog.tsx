@@ -3,7 +3,13 @@ import { X, Upload, Loader2, Search, History, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
-import { matchImage, type ImageMatch } from "@/lib/imageMatch";
+import {
+  matchImage,
+  detectProductType,
+  PRODUCT_TYPES,
+  type ImageMatch,
+  type ProductType,
+} from "@/lib/imageMatch";
 import { thumbUrl } from "@/lib/imageThumb";
 
 interface Props {
@@ -69,6 +75,8 @@ export default function ImageSearchDialog({ open, onClose, onKeywords }: Props) 
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [results, setResults] = useState<{ perImage: string[]; combined: string } | null>(null);
   const [matches, setMatches] = useState<ImageMatch[] | null>(null);
+  const [detected, setDetected] = useState<ProductType | null>(null);
+  const [needType, setNeedType] = useState(false);
   const navigate = useNavigate();
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -90,19 +98,61 @@ export default function ImageSearchDialog({ open, onClose, onKeywords }: Props) 
       accepted.push({ file: f, url: await fileToDataUrl(f) });
     }
     setFiles((prev) => [...prev, ...accepted].slice(0, MAX_FILES));
+    setMatches(null); setDetected(null); setNeedType(false);
   };
 
   const removeAt = (i: number) => setFiles((p) => p.filter((_, idx) => idx !== i));
 
+  // Step 1: understand WHAT is in the photo (AI vision keywords -> type).
+  // Step 2: colour/design ranking ONLY inside that type. If the AI cannot
+  // tell (quota/error/unsure), ask the user to pick the type — never show
+  // cross-category colour matches as if they were the same product.
+  const showMatchesFor = async (type: ProductType) => {
+    const found = await matchImage(files[0].url, 24, type.categories);
+    setDetected(type);
+    setNeedType(false);
+    if (!found.length) {
+      setMatches(null);
+      toast.error(`দুঃখিত, ${type.label} ক্যাটাগরিতে মিল পেলাম না। নাম লিখে সার্চ করুন।`);
+      return;
+    }
+    setMatches(found);
+    toast.success(`${type.label} — মিলে যাওয়া প্রোডাক্ট পাওয়া গেছে`);
+  };
+
+  const pickType = async (type: ProductType) => {
+    if (files.length === 0 || loading) return;
+    setLoading(true);
+    try {
+      await showMatchesFor(type);
+    } catch {
+      toast.error("দুঃখিত, ছবি সার্চ এখন কাজ করছে না। একটু পরে আবার চেষ্টা করুন।");
+    } finally { setLoading(false); }
+  };
+
   const runSearch = async () => {
     if (files.length === 0) { toast.error("আগে একটা ছবি দিন"); return; }
     setLoading(true); setResults(null); setMatches(null);
+    setDetected(null); setNeedType(false);
     try {
-      // Quota-free visual match against the catalogue image index.
-      const found = await matchImage(files[0].url, 24);
-      if (!found.length) { toast.error("দুঃখিত, মিল পেলাম না। নাম লিখে সার্চ করুন।"); return; }
-      setMatches(found);
-      toast.success("মিলে যাওয়া প্রোডাক্ট পাওয়া গেছে");
+      let type: ProductType | null = null;
+      try {
+        const small = await makeThumb(files[0].url, 512);
+        const call = supabase.functions.invoke("image-search", {
+          body: { images: [small] },
+        });
+        const timeout = new Promise<null>((res) => setTimeout(() => res(null), 15000));
+        const resp = await Promise.race([call, timeout]);
+        const kw = String(resp?.data?.keywords || resp?.data?.combined || "");
+        if (kw) type = detectProductType(kw);
+      } catch {
+        type = null; // vision unavailable -> honest type picker below
+      }
+      if (type) {
+        await showMatchesFor(type);
+      } else {
+        setNeedType(true);
+      }
     } catch {
       toast.error("দুঃখিত, ছবি সার্চ এখন কাজ করছে না। একটু পরে আবার চেষ্টা করুন।");
     } finally { setLoading(false); }
@@ -188,12 +238,36 @@ export default function ImageSearchDialog({ open, onClose, onKeywords }: Props) 
             className="w-full bg-gradient-primary text-primary-foreground font-semibold py-3 rounded-lg flex items-center justify-center gap-2 disabled:opacity-50"
           >
             {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Search className="w-5 h-5" />}
-            {loading ? "Analyzing..." : `Search with ${files.length || ""} image${files.length === 1 ? "" : "s"}`}
+            {loading ? "ছবিটা বুঝছি…" : `Search with ${files.length || ""} image${files.length === 1 ? "" : "s"}`}
           </button>
+
+          {needType && !loading && (
+            <div className="border border-primary/30 rounded-lg p-3 bg-muted/30">
+              <p className="text-sm font-semibold mb-1">ছবিটা ঠিক চিনতে পারলাম না 🤔</p>
+              <p className="text-xs text-muted-foreground mb-2.5">
+                প্রোডাক্টের ধরনটা বেছে নিন — তাহলে একই ধরনের প্রোডাক্টের মধ্যে রং আর ডিজাইন মিলিয়ে সবচেয়ে কাছেরগুলো আগে দেখাব।
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {PRODUCT_TYPES.map((t) => (
+                  <button
+                    key={t.id}
+                    onClick={() => pickType(t)}
+                    className="text-xs font-medium px-2.5 py-1.5 rounded-full border border-primary/40 text-primary hover:bg-primary hover:text-primary-foreground transition-colors"
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           {matches && (
             <div>
-              <p className="text-sm font-semibold mb-2">ছবির সাথে মিলে যাওয়া প্রোডাক্ট:</p>
+              <p className="text-sm font-semibold mb-2">
+                {detected
+                  ? `ছবিতে ${detected.label} মনে হচ্ছে — একই ধরনের মিলে যাওয়া প্রোডাক্ট:`
+                  : "ছবির সাথে মিলে যাওয়া প্রোডাক্ট:"}
+              </p>
               <div className="grid grid-cols-3 gap-2 max-h-[50vh] overflow-y-auto">
                 {matches.map((m) => (
                   <button key={m.slug} onClick={() => { navigate(`/product/${m.slug}`); onClose(); setFiles([]); setMatches(null); }}
@@ -203,6 +277,19 @@ export default function ImageSearchDialog({ open, onClose, onKeywords }: Props) 
                       <p className="text-[11px] leading-tight line-clamp-2">{m.name}</p>
                       <p className="text-xs font-bold text-primary mt-0.5">৳{Number(m.price).toLocaleString()}</p>
                     </div>
+                  </button>
+                ))}
+              </div>
+              <p className="text-xs text-muted-foreground mt-2.5 mb-1.5">ধরনটা ভুল হলে বদলে নিন:</p>
+              <div className="flex flex-wrap gap-1.5">
+                {PRODUCT_TYPES.filter((t) => t.id !== detected?.id).map((t) => (
+                  <button
+                    key={t.id}
+                    onClick={() => pickType(t)}
+                    disabled={loading}
+                    className="text-xs font-medium px-2.5 py-1.5 rounded-full border border-border text-muted-foreground hover:border-primary hover:text-primary transition-colors disabled:opacity-50"
+                  >
+                    {t.label}
                   </button>
                 ))}
               </div>
