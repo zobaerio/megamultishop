@@ -21,11 +21,28 @@ function rateLimit(ip: string) {
 }
 
 const SYSTEM =
-  "You identify products in images for a Bangladeshi online shop catalogue. " +
-  "Respond with ONLY 2-5 short search keywords (in English) describing the main product type, " +
-  "using catalogue words like: bedsheet, comforter, hoodie, saree, three piece, panjabi, shirt, " +
-  "t-shirt, pant, watch, smart watch, headphone, speaker, trimmer, fan, bag, shoes, dress. " +
-  "No punctuation, no explanation. Example: 'floral bedsheet' or 'leather wallet'";
+  "You identify the main product in an image for a Bangladeshi online shop catalogue. " +
+  "First decide WHAT the product is (its type and who it is for), then its main colour. " +
+  "Respond with ONLY 2-5 short search keywords (in English): audience (ladies/mens/kids) + " +
+  "colour + product type. The product type MUST be one of these catalogue words: saree, " +
+  "three piece, borka, hijab, hoodie, polo, t-shirt, panjabi, lehenga, gown, kurti, dress, " +
+  "jacket, sweater, sweatshirt, shirt, pant, trouser, watch, smart watch, bag, purse, " +
+  "bedsheet, comforter, headphone, speaker, trimmer, fan, power bank. " +
+  "No punctuation, no explanation. Examples: 'ladies pink saree', 'mens black hoodie', " +
+  "'floral bedsheet'.";
+
+// A keyword answer is only useful if it names a product type; fragments like
+// "men" (truncated thinking-model output) must fall through to the next model.
+const TYPE_WORDS = [
+  "saree", "sharee", "sari", "three piece", "borka", "burqa", "abaya", "hijab",
+  "hoodie", "polo", "t-shirt", "tshirt", "panjabi", "lehenga", "gown", "kurti",
+  "dress", "jacket", "sweater", "sweatshirt", "shirt", "pant", "trouser",
+  "watch", "bag", "purse", "wallet", "bedsheet", "comforter", "katha",
+  "blanket", "headphone", "speaker", "trimmer", "fan", "power bank", "camera",
+];
+function hasTypeWord(kw: string): boolean {
+  return TYPE_WORDS.some((w) => kw.includes(w));
+}
 
 async function callProvider(
   url: string,
@@ -54,7 +71,10 @@ async function callProvider(
             ],
           },
         ],
-        max_tokens: 40,
+        // Thinking models spend output tokens on reasoning first; 40 truncated
+        // answers to fragments like "men". Give room, ask for no reasoning.
+        max_tokens: 512,
+        reasoning_effort: "none",
         temperature: 0.2,
       }),
     });
@@ -94,18 +114,19 @@ async function extractKeywords(
         images,
         mode,
       );
-      if (kw) return kw;
+      if (kw && hasTypeWord(kw)) return kw;
     }
   }
   const lovable = Deno.env.get("LOVABLE_API_KEY");
   if (lovable) {
-    return await callProvider(
+    const kw = await callProvider(
       "https://ai.gateway.lovable.dev/v1/chat/completions",
       lovable,
       "google/gemini-2.5-flash",
       images,
       mode,
     );
+    if (kw && hasTypeWord(kw)) return kw;
   }
   return null;
 }
