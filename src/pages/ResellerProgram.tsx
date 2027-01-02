@@ -240,10 +240,10 @@ export default function ResellerProgram() {
               <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#FF5722]/10 text-[#FF5722] sm:h-11 sm:w-11">
                 <s.icon className="h-4 w-4 sm:h-5 sm:w-5" />
               </span>
-              <h3 className="mt-2 font-display text-[15px] font-bold leading-snug text-foreground sm:mt-3 sm:text-base">
+              <h3 className="mt-2 block font-display text-[15px] font-bold leading-snug text-foreground sm:mt-3 sm:text-base">
                 {s.title}
               </h3>
-              <p className="mt-1 text-sm leading-snug text-muted-foreground sm:mt-1.5 sm:leading-relaxed">
+              <p className="mt-1 block text-sm leading-snug text-muted-foreground sm:mt-1.5 sm:leading-relaxed">
                 {s.desc}
               </p>
             </div>
@@ -335,10 +335,10 @@ export default function ResellerProgram() {
               <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#FF5722]/10 text-[#FF5722] sm:h-11 sm:w-11">
                 <b.icon className="h-4 w-4 sm:h-5 sm:w-5" />
               </span>
-              <h3 className="mt-2 font-display text-[15px] font-bold leading-snug text-foreground sm:mt-3 sm:text-base">
+              <h3 className="mt-2 block font-display text-[15px] font-bold leading-snug text-foreground sm:mt-3 sm:text-base">
                 {b.title}
               </h3>
-              <p className="mt-1 text-sm leading-snug text-muted-foreground sm:mt-1.5 sm:leading-relaxed">
+              <p className="mt-1 block text-sm leading-snug text-muted-foreground sm:mt-1.5 sm:leading-relaxed">
                 {b.desc}
               </p>
             </div>
