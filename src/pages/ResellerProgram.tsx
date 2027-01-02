@@ -231,19 +231,19 @@ export default function ResellerProgram() {
         <div className="mx-auto mt-7 max-w-4xl">
           <DropshippingDiagramWide />
         </div>
-        <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4">
+        <div className="mt-5 grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-4">
           {steps.map((s) => (
             <div
               key={s.title}
-              className="rounded-2xl border border-border bg-card p-5 shadow-card"
+              className="rounded-xl border border-border bg-card p-3 shadow-card sm:rounded-2xl sm:p-5"
             >
-              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#FF5722]/10 text-[#FF5722]">
-                <s.icon className="h-5 w-5" />
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#FF5722]/10 text-[#FF5722] sm:h-11 sm:w-11">
+                <s.icon className="h-4 w-4 sm:h-5 sm:w-5" />
               </span>
-              <h3 className="mt-3 font-display text-base font-bold text-foreground">
+              <h3 className="mt-2 font-display text-[15px] font-bold leading-snug text-foreground sm:mt-3 sm:text-base">
                 {s.title}
               </h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+              <p className="mt-1 text-sm leading-snug text-muted-foreground sm:mt-1.5 sm:leading-relaxed">
                 {s.desc}
               </p>
             </div>
@@ -326,19 +326,19 @@ export default function ResellerProgram() {
         <h2 className="text-center font-display text-xl sm:text-2xl font-bold text-foreground">
           সুবিধাসমূহ
         </h2>
-        <div className="mt-7 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+        <div className="mt-7 grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3">
           {benefits.map((b) => (
             <div
               key={b.title}
-              className="rounded-2xl border border-border bg-card p-5 shadow-card"
+              className="rounded-xl border border-border bg-card p-3 shadow-card sm:rounded-2xl sm:p-5"
             >
-              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#FF5722]/10 text-[#FF5722]">
-                <b.icon className="h-5 w-5" />
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#FF5722]/10 text-[#FF5722] sm:h-11 sm:w-11">
+                <b.icon className="h-4 w-4 sm:h-5 sm:w-5" />
               </span>
-              <h3 className="mt-3 font-display text-base font-bold text-foreground">
+              <h3 className="mt-2 font-display text-[15px] font-bold leading-snug text-foreground sm:mt-3 sm:text-base">
                 {b.title}
               </h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+              <p className="mt-1 text-sm leading-snug text-muted-foreground sm:mt-1.5 sm:leading-relaxed">
                 {b.desc}
               </p>
             </div>
