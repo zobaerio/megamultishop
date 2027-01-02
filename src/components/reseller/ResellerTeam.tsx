@@ -5,6 +5,7 @@ import { Users, Copy, Link2, Ticket, Loader2, Wallet, PackageCheck } from "lucid
 import { SectionCard, StatCard, fmtTk, fmtNum, fmtDate, CHIPS } from "@/components/reseller/resellerUi";
 
 const TeamCommissionDemo = lazy(() => import("@/components/reseller/TeamCommissionDemo"));
+const ReferralTreeDashboard = lazy(() => import("@/components/reseller/ReferralTree").then((m) => ({ default: m.ReferralTreeDashboard })));
 
 /**
  * Team (4-generation) commission dashboard.
@@ -16,13 +17,16 @@ const TeamCommissionDemo = lazy(() => import("@/components/reseller/TeamCommissi
  */
 
 type LevelRow = { level: number; members: number; delivered_orders: number; commission_earned: number };
-type Member = { level: number; name: string; shop_name: string | null; joined_at: string; delivered_orders: number };
+type Member = { level: number; name: string; shop_name: string | null; joined_at: string; delivered_orders: number; joined_count?: number; referrer_name?: string | null };
 type TeamData = {
   levels: LevelRow[];
   total_members: number;
   total_delivered_orders: number;
   total_commission_earned: number;
   members: Member[];
+  referrers?: Array<{ level: number; referrer_name: string; joined_members: number; commission_amount: number }>;
+  my_name?: string | null;
+  my_shop_name?: string | null;
 };
 
 const BN = ["১", "২", "৩", "৪"];
@@ -81,6 +85,9 @@ export default function ResellerTeam({ userId, username }: { userId: string; use
 
   return (
     <div className="space-y-4">
+      <Suspense fallback={null}>
+        <ReferralTreeDashboard team={team} rates={rates} />
+      </Suspense>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
         <StatCard icon={Users} chip={CHIPS[0]} label="মোট টিম মেম্বার" value={fmtNum(team?.total_members ?? 0)} sub="লেভেল ১–৪ পর্যন্ত" />
         <StatCard icon={PackageCheck} chip={CHIPS[1]} label="টিমের ডেলিভার্ড অর্ডার" value={fmtNum(team?.total_delivered_orders ?? 0)} sub="ডেলিভারি সম্পন্ন অর্ডার" />

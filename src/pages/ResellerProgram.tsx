@@ -29,6 +29,7 @@ import CampaignBanner from "@/components/CampaignBanner";
 import ResellerGuide from "@/components/reseller/ResellerGuide";
 
 const TeamCommissionDemo = lazy(() => import("@/components/reseller/TeamCommissionDemo"));
+const ReferralTreeHero = lazy(() => import("@/components/reseller/ReferralTree").then((m) => ({ default: m.ReferralTreeHero })));
 
 /**
  * Public Reseller Program page (/reseller-program) — Unit B, 2026-12-14.
@@ -172,6 +173,13 @@ export default function ResellerProgram() {
       <div className="container pt-6">
         <BackButton />
       </div>
+
+      {/* 4 Generation Referral Tree hero (owner reference design) */}
+      <section className="container pb-8 pt-2 sm:pb-10">
+        <Suspense fallback={<div className="rounded-3xl bg-sky-100 p-10 text-center text-sm font-semibold text-[#0d2b52]">Referral Tree লোড হচ্ছে…</div>}>
+          <ReferralTreeHero />
+        </Suspense>
+      </section>
 
       {/* Hero */}
       <section className="bg-[linear-gradient(120deg,#FF5722,#e53935)] text-white">
