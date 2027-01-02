@@ -148,6 +148,9 @@ export default function ResellerGuide() {
           <p className="mt-3 rounded-lg bg-orange-50 px-3 py-2 text-xs font-semibold text-orange-700 dark:bg-card">
             উদাহরণ: টিম মেম্বারের ৳১,০০০ টাকার অর্ডার ডেলিভারি হলে লেভেল ১ পাবেন ৳১৫, লেভেল ২ পাবেন ৳১০, লেভেল ৩ পাবেন ৳৫, লেভেল ৪ পাবেন ৳৫।
           </p>
+          <a href="#team-demo" className="mt-3 flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[#FF4B12] px-4 font-display text-sm font-extrabold text-white shadow hover:opacity-95">
+            নিজে টিপে দেখুন — টিম কমিশন ডেমো
+          </a>
           <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
             কমিশন শুধু ডেলিভারি সম্পন্ন অর্ডারেই জমা হয়; অর্ডার বাতিল/রিটার্ন হলে কমিশন ফেরত সমন্বয় হয়ে যায়। ব্যালেন্স ৳৫০০+ হলে বিকাশ/নগদ/রকেট/ব্যাংকে উইথড্র করা যায়।
             আয় নির্ভর করে টিমের আসল বিক্রির উপর — কোনো নির্দিষ্ট আয়ের প্রতিশ্রুতি দেওয়া হয় না। আপনার সেলার কোড ও টিমের হিসাব ড্যাশবোর্ডের "আমার টিম" অংশে দেখতে পাবেন।

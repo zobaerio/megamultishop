@@ -1,8 +1,10 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Users, Copy, Link2, Ticket, Loader2, Wallet, PackageCheck } from "lucide-react";
 import { SectionCard, StatCard, fmtTk, fmtNum, fmtDate, CHIPS } from "@/components/reseller/resellerUi";
+
+const TeamCommissionDemo = lazy(() => import("@/components/reseller/TeamCommissionDemo"));
 
 /**
  * Team (4-generation) commission dashboard.
@@ -170,6 +172,10 @@ export default function ResellerTeam({ userId, username }: { userId: string; use
           </p>
         )}
       </SectionCard>
+
+      <Suspense fallback={null}>
+        <TeamCommissionDemo compact />
+      </Suspense>
     </div>
   );
 }

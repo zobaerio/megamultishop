@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   Store,
@@ -27,6 +27,8 @@ import { RESELLER_ICON_URL } from "@/lib/brandAssets";
 import { DropshippingDiagramWide } from "@/components/reseller/DropshippingDiagram";
 import CampaignBanner from "@/components/CampaignBanner";
 import ResellerGuide from "@/components/reseller/ResellerGuide";
+
+const TeamCommissionDemo = lazy(() => import("@/components/reseller/TeamCommissionDemo"));
 
 /**
  * Public Reseller Program page (/reseller-program) — Unit B, 2026-12-14.
@@ -304,6 +306,15 @@ export default function ResellerProgram() {
               </p>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Interactive team-commission demo — learn by tapping */}
+      <section id="team-demo" className="container scroll-mt-24 pt-10 sm:pt-14">
+        <div className="mx-auto max-w-5xl">
+          <Suspense fallback={<div className="rounded-3xl border border-orange-100 bg-orange-50/60 p-8 text-center text-sm text-muted-foreground">লোড হচ্ছে…</div>}>
+            <TeamCommissionDemo />
+          </Suspense>
         </div>
       </section>
 
