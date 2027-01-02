@@ -102,10 +102,10 @@ export default function TeamCommissionDemo({ compact = false }: { compact?: bool
       `}</style>
 
       <div className="p-4 sm:p-6">
-        <p className="flex items-center justify-center gap-2 text-center font-display text-lg font-extrabold text-foreground sm:text-xl">
-          <Hand className="h-5 w-5 text-[#FF4B12]" /> নিজে টিপে দেখুন — টিম কমিশন কিভাবে আসে
+        <p className="block px-2 text-center font-display text-base font-extrabold leading-snug text-foreground sm:text-xl">
+          <Hand className="mr-1 inline h-5 w-5 align-[-3px] text-[#FF4B12]" /> নিজে টিপে দেখুন — টিম কমিশন কিভাবে আসে
         </p>
-        <p className="mt-1 text-center text-xs text-muted-foreground">পড়তে হবে না। নিচের বাটনে টিপ দিলেই দেখতে পাবেন। (উদাহরণ)</p>
+        <p className="mt-1 block px-2 text-center text-xs leading-relaxed text-muted-foreground">পড়তে হবে না। নিচের বাটনে টিপ দিলেই দেখতে পাবেন। (উদাহরণ)</p>
 
         {/* 3-step visual strip */}
         <div className="mx-auto mt-4 grid max-w-md grid-cols-3 items-start gap-1 text-center">
@@ -119,8 +119,8 @@ export default function TeamCommissionDemo({ compact = false }: { compact?: bool
               <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[#FF4B12] text-white shadow">
                 <st.icon className="h-5 w-5" />
               </span>
-              <p className="mt-1.5 text-xs font-bold text-foreground">{st.t}</p>
-              <p className="text-[11px] text-muted-foreground">{st.s}</p>
+              <p className="mt-1.5 block text-xs font-bold text-foreground">{st.t}</p>
+              <p className="block text-[11px] leading-snug text-muted-foreground">{st.s}</p>
             </div>
           ))}
         </div>
