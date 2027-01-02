@@ -91,7 +91,7 @@ export default function TeamCommissionDemo({ compact = false }: { compact?: bool
 
   return (
     <div className="overflow-hidden rounded-3xl border-2 border-[#FF4B12]/30 bg-gradient-to-b from-orange-50/80 to-card shadow-card">
-      <style>{`
+      <style className="hidden">{`
         @keyframes tcd-pop { 0%{transform:scale(1)} 40%{transform:scale(1.12)} 100%{transform:scale(1)} }
         @keyframes tcd-rise { 0%{opacity:0;transform:translateY(6px)} 25%{opacity:1} 100%{opacity:0;transform:translateY(-18px)} }
         @keyframes tcd-pulse-ring { 0%{box-shadow:0 0 0 0 rgba(255,75,18,.45)} 100%{box-shadow:0 0 0 14px rgba(255,75,18,0)} }
@@ -111,8 +111,8 @@ export default function TeamCommissionDemo({ compact = false }: { compact?: bool
         <div className="mx-auto mt-4 grid max-w-md grid-cols-3 items-start gap-1 text-center">
           {[
             { icon: UserPlus, t: "ফ্রি join", s: "লিংক / কোড" },
-            { icon: ShoppingBag, t: "মেম্বার সেল করে", s: "ডেলিভারি হয়" },
-            { icon: Wallet, t: "কমিশন wallet-এ", s: "অটোমেটিক" },
+            { icon: ShoppingBag, t: "মেম্বার সেল", s: "ডেলিভারি হয়" },
+            { icon: Wallet, t: "কমিশন আসে", s: "wallet-এ অটোমেটিক" },
           ].map((st, i) => (
             <div key={st.t} className="relative">
               {i < 2 && <span className="absolute right-[-8px] top-5 text-base font-bold text-[#FF4B12]/50">→</span>}
