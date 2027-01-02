@@ -311,7 +311,7 @@ export default function ResellerProgram() {
 
       {/* Interactive team-commission demo — learn by tapping */}
       <section id="team-demo" className="container scroll-mt-24 px-3 pt-10 sm:px-4 sm:pt-14">
-        <div className="mx-auto max-w-5xl">
+        <div className="mx-auto max-w-5xl px-3 sm:px-0">
           <Suspense fallback={<div className="rounded-3xl border border-orange-100 bg-orange-50/60 p-8 text-center text-sm text-muted-foreground">লোড হচ্ছে…</div>}>
             <TeamCommissionDemo />
           </Suspense>
