@@ -131,6 +131,28 @@ export default function ResellerGuide() {
             </ul>
           </div>
         </div>
+        <div className="mx-auto mt-4 max-w-5xl rounded-2xl border-2 border-[#FF4B12]/40 bg-card p-5 shadow-card">
+          <h3 className="font-display text-base font-bold">👥 উপায় ৩: টিম বানিয়ে কমিশন (৪ জেনারেশন)</h3>
+          <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+            আপনার <b className="text-foreground">রেফারেল লিংক</b> দিয়ে জয়েন করলেও মেম্বার আপনার টিমে আসবে, আবার রেজিস্ট্রেশনের সময় আপনার <b className="text-foreground">সেলার কোড</b> বসালেও টিমে আসবে — দুটোতেই যোগ দেওয়া <b className="text-foreground">সম্পূর্ণ ফ্রি</b>, মেম্বারের কোনো টাকা লাগবে না।
+            টিম মেম্বার যতবার অর্ডার এনে ডেলিভারি সম্পন্ন করবে, উপরের ৪ জেনারেশন পর্যন্ত অটোমেটিক কমিশন ওয়ালেটে জমা হবে (ডেলিভারি চার্জ বাদে প্রোডাক্টের দামের উপর):
+          </p>
+          <div className="mt-3 grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
+            {[["লেভেল ১", "১.৫%"], ["লেভেল ২", "১%"], ["লেভেল ৩", "০.৫%"], ["লেভেল ৪", "০.৫%"]].map(([l, r]) => (
+              <div key={l} className="rounded-xl bg-orange-50 px-2 py-3 dark:bg-card">
+                <p className="text-[11px] font-semibold text-muted-foreground">{l}</p>
+                <p className="text-lg font-extrabold text-[#FF4B12]">{r}</p>
+              </div>
+            ))}
+          </div>
+          <p className="mt-3 rounded-lg bg-orange-50 px-3 py-2 text-xs font-semibold text-orange-700 dark:bg-card">
+            উদাহরণ: টিম মেম্বারের ৳১,০০০ টাকার অর্ডার ডেলিভারি হলে লেভেল ১ পাবেন ৳১৫, লেভেল ২ পাবেন ৳১০, লেভেল ৩ পাবেন ৳৫, লেভেল ৪ পাবেন ৳৫।
+          </p>
+          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+            কমিশন শুধু ডেলিভারি সম্পন্ন অর্ডারেই জমা হয়; অর্ডার বাতিল/রিটার্ন হলে কমিশন ফেরত সমন্বয় হয়ে যায়। ব্যালেন্স ৳৫০০+ হলে বিকাশ/নগদ/রকেট/ব্যাংকে উইথড্র করা যায়।
+            আয় নির্ভর করে টিমের আসল বিক্রির উপর — কোনো নির্দিষ্ট আয়ের প্রতিশ্রুতি দেওয়া হয় না। আপনার সেলার কোড ও টিমের হিসাব ড্যাশবোর্ডের "আমার টিম" অংশে দেখতে পাবেন।
+          </p>
+        </div>
         <div className="mx-auto mt-4 flex max-w-5xl items-start gap-3 rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground shadow-card">
           <Link2 className="mt-0.5 h-5 w-5 shrink-0 text-[#FF5722]" />
           <p><b className="text-foreground">মনে রাখুন:</b> নিজের লিংক থেকে নিজে কিনলে কমিশন পাওয়া যাবে না। কাস্টমারকে সঠিক ছবি ও তথ্য দিয়ে বিক্রি করুন — ভুয়া অর্ডার করলে অ্যাকাউন্ট স্থগিত হতে পারে। সাহায্য লাগলে হটলাইন/WhatsApp: <a href="https://wa.me/8801623334842" className="font-bold text-primary">01623-334842</a></p>

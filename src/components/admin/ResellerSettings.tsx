@@ -29,6 +29,8 @@ export default function ResellerSettings() {
   const [joinBonus, setJoinBonus] = useState("5");
   const [affiliateEnabled, setAffiliateEnabled] = useState(true);
   const [affiliatePct, setAffiliatePct] = useState("5");
+  const [teamEnabled, setTeamEnabled] = useState(true);
+  const [teamRates, setTeamRates] = useState<string[]>(["1.5", "1", "0.5", "0.5"]);
   // Monthly campaign banner (auto-generated each month)
   const [campaignEnabled, setCampaignEnabled] = useState(true);
   const [campaignTitle, setCampaignTitle] = useState("");
@@ -48,7 +50,7 @@ export default function ResellerSettings() {
       const { data } = await supabase
         .from("site_settings")
         .select("key, value")
-        .in("key", ["reseller_coupon_max_percent", "referral_commission_percent", "reseller_earning_model", "reseller_profit_approval_delay_days", "referral_join_bonus_amount", "affiliate_enabled", "affiliate_commission_percent", "campaign_banner_enabled", "campaign_banner_title", "campaign_top_seller_amount", "campaign_top_seller_count", "campaign_registration_amount", "campaign_registration_count", "campaign_top_leader_amount", "campaign_top_leader_count", "campaign_banner_start_date", "campaign_banner_end_date"]);
+        .in("key", ["reseller_coupon_max_percent", "referral_commission_percent", "reseller_earning_model", "reseller_profit_approval_delay_days", "referral_join_bonus_amount", "affiliate_enabled", "affiliate_commission_percent", "team_commission_enabled", "team_level1_percent", "team_level2_percent", "team_level3_percent", "team_level4_percent", "campaign_banner_enabled", "campaign_banner_title", "campaign_top_seller_amount", "campaign_top_seller_count", "campaign_registration_amount", "campaign_registration_count", "campaign_top_leader_amount", "campaign_top_leader_count", "campaign_banner_start_date", "campaign_banner_end_date"]);
       const m = new Map((data || []).map((r: any) => [r.key, r.value || ""]));
       setCouponMax(m.get("reseller_coupon_max_percent") || "10");
       setCommissionPct(m.get("referral_commission_percent") || "10");
@@ -57,6 +59,8 @@ export default function ResellerSettings() {
       setJoinBonus(m.get("referral_join_bonus_amount") || "5");
       setAffiliateEnabled(m.get("affiliate_enabled") !== "false");
       setAffiliatePct(m.get("affiliate_commission_percent") || "5");
+      setTeamEnabled(m.get("team_commission_enabled") !== "false");
+      setTeamRates([1, 2, 3, 4].map((l) => m.get(`team_level${l}_percent`) || ["1.5", "1", "0.5", "0.5"][l - 1]));
       setCampaignEnabled(m.get("campaign_banner_enabled") !== "false");
       setCampaignTitle(m.get("campaign_banner_title") || "");
       setCampTopSeller(m.get("campaign_top_seller_amount") || "5000");
@@ -80,6 +84,8 @@ export default function ResellerSettings() {
     if (!Number.isFinite(bonus) || bonus < 0 || bonus > 10000) return toast.error("রেফারেল জয়েন বোনাস ০–১০,০০০ টাকার মধ্যে হতে হবে");
     const affRate = Number(affiliatePct);
     if (!Number.isFinite(affRate) || affRate < 0 || affRate > 100) return toast.error("অ্যাফিলিয়েট কমিশন হার ০–১০০% এর মধ্যে হতে হবে");
+    const teamNums = teamRates.map(Number);
+    if (teamNums.some((n) => !Number.isFinite(n) || n < 0 || n > 100)) return toast.error("টিম কমিশনের হার ০–১০০% এর মধ্যে হতে হবে");
     const delay = Number(approvalDelay);
     if (!Number.isInteger(delay) || delay < 0 || delay > 365) return toast.error("অনুমোদনের বিলম্ব ০–৩৬৫ দিনের মধ্যে পূর্ণসংখ্যা হতে হবে");
     const campNums = [campTopSeller, campTopSellerCount, campReg, campRegCount, campLeader, campLeaderCount].map(Number);
@@ -95,6 +101,8 @@ export default function ResellerSettings() {
       { key: "referral_join_bonus_amount", value: String(bonus) },
       { key: "affiliate_enabled", value: affiliateEnabled ? "true" : "false" },
       { key: "affiliate_commission_percent", value: String(affRate) },
+      { key: "team_commission_enabled", value: teamEnabled ? "true" : "false" },
+      ...teamNums.map((n, i) => ({ key: `team_level${i + 1}_percent`, value: String(n) })),
       { key: "campaign_banner_enabled", value: campaignEnabled ? "true" : "false" },
       { key: "campaign_banner_title", value: campaignTitle.trim() },
       { key: "campaign_top_seller_amount", value: String(Number(campTopSeller)) },
@@ -180,6 +188,30 @@ export default function ResellerSettings() {
               <input type="number" min="0" max="100" step="0.5" value={affiliatePct} onChange={(e) => setAffiliatePct(e.target.value)} className={input} />
               <span className="text-[11px] text-muted-foreground">নতুন অর্ডার থেকেই কার্যকর — আগের কমিশন বদলাবে না</span>
             </label>
+          </div>
+          <div className="rounded-xl border border-[#FF4B12]/30 bg-orange-50/60 p-3 space-y-3">
+            <h4 className="font-bold text-foreground text-sm flex items-center gap-2">
+              <Coins className="h-4 w-4 text-[#FF4B12]" /> টিম কমিশন — ৪ জেনারেশন (Team Commission)
+            </h4>
+            <p className="text-[11px] text-muted-foreground">
+              রেফারেল লিংক বা সেলার কোড দিয়ে ফ্রিতে টিমে যোগ দেওয়া যায়। টিম মেম্বারের অর্ডার ডেলিভারি হলেই
+              উপরের ৪ লেভেল পর্যন্ত এই হারে কমিশন ওয়ালেটে যাবে (ডেলিভারি চার্জ বাদে)। বাতিল/রিটার্নে ফেরত যাবে।
+              হার বদলালে নতুন ডেলিভারি থেকেই কার্যকর — আগের কমিশন বদলাবে না।
+            </p>
+            <label className="flex items-center gap-2 text-sm text-foreground">
+              <input type="checkbox" checked={teamEnabled} onChange={(e) => setTeamEnabled(e.target.checked)} className="h-4 w-4 accent-orange-600" />
+              টিম কমিশন চালু রাখুন
+            </label>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {teamRates.map((v, i) => (
+                <label key={i} className="block">
+                  <span className="text-xs text-muted-foreground">লেভেল {["১", "২", "৩", "৪"][i]} হার (%)</span>
+                  <input type="number" min="0" max="100" step="0.1" value={v}
+                    onChange={(e) => setTeamRates((prev) => prev.map((x, j) => (j === i ? e.target.value : x)))}
+                    className={input} />
+                </label>
+              ))}
+            </div>
           </div>
           <div className="rounded-xl border border-orange-200 bg-orange-50/60 p-3 space-y-3">
             <h4 className="font-bold text-foreground text-sm flex items-center gap-2">

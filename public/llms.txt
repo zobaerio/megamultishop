@@ -42,7 +42,7 @@ Products can be returned within 7 days. See the return policy: https://megamulti
 
 ## Reseller programme
 
-Anyone can join free: add catalogue products to their own shop with the + button, set their own selling price, share the shop link and earn the margin (own price minus shop price). Link-share affiliate earns 5% commission excluding delivery. New resellers pay delivery charge in advance on first 2 orders. Guide with video: https://megamultishop.vercel.app/reseller-program#guide Registration: https://megamultishop.vercel.app/become-reseller
+Anyone can join free: add catalogue products to their own shop with the + button, set their own selling price, share the shop link and earn the margin (own price minus shop price). Link-share affiliate earns 5% commission excluding delivery. Team commission: members join free via a reseller referral link or seller code; when a team member order is delivered, uplines earn level 1: 1.5%, level 2: 1%, level 3: 0.5%, level 4: 0.5% of product total excluding delivery (reversed on cancel/return). New resellers pay delivery charge in advance on first 2 orders. Guide with video: https://megamultishop.vercel.app/reseller-program#guide Registration: https://megamultishop.vercel.app/become-reseller
 
 ## Contact
 
@@ -66,5 +66,5 @@ Anyone can join free: add catalogue products to their own shop with the + button
 - How to order: open a product, select size, tap Buy Now, fill name/mobile/address, confirm. Guest checkout allowed. Cash on Delivery nationwide.
 - Delivery charge: ৳70 Dhaka city, ৳100 sub-Dhaka, ৳120 outside Dhaka; 2-5 working days.
 - Return: within 7 days if unused with packaging; wrong/damaged product refunded including delivery charge.
-- Reseller income: margin on own price, or 5% link-share commission; withdrawal from ৳500 via bKash/Nagad/bank.
+- Reseller income: margin on own price, 5% link-share commission, or 4-generation team commission (1.5%/1%/0.5%/0.5%, free join via referral link or seller code); withdrawal from ৳500 via bKash/Nagad/bank.
 - Hotline/WhatsApp: 01623-334842 (10am-10pm daily).

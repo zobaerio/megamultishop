@@ -28,6 +28,7 @@ const ResellerCRM = lazy(() => import("@/components/reseller/ResellerCRM"));
 const ResellerOrders = lazy(() => import("@/components/reseller/ResellerOrders"));
 const FraudChecker = lazy(() => import("@/components/reseller/FraudChecker"));
 const ResellerMarketing = lazy(() => import("@/components/reseller/ResellerMarketing"));
+const ResellerTeam = lazy(() => import("@/components/reseller/ResellerTeam"));
 const MarketingExtras = lazy(() => import("@/components/reseller/MarketingExtras"));
 const EarningsCenter = lazy(() => import("@/components/reseller/EarningsCenter"));
 const Leaderboard = lazy(() => import("@/components/reseller/Leaderboard"));
@@ -49,7 +50,7 @@ const Fallback = () => (
   </div>
 );
 
-type Section = "overview" | "products" | "orders" | "fraud" | "earnings" | "marketing" | "customers" | "leaderboard" | "settings" | "support";
+type Section = "overview" | "products" | "orders" | "fraud" | "earnings" | "marketing" | "team" | "customers" | "leaderboard" | "settings" | "support";
 
 const NAV: { id: Section; label: string; sub: string; icon: any }[] = [
   { id: "overview", label: "আমার দোকান", sub: "শুরু করুন এখান থেকে", icon: LayoutDashboard },
@@ -58,6 +59,7 @@ const NAV: { id: Section; label: string; sub: string; icon: any }[] = [
   { id: "fraud", label: "কাস্টমার যাচাই", sub: "ভুয়া অর্ডার চেক করুন", icon: ShieldAlert },
   { id: "earnings", label: "আমার আয় ও টাকা তোলা", sub: "লাভ • ওয়ালেট • টাকা তুলুন", icon: Wallet },
   { id: "marketing", label: "লিংক শেয়ার করুন", sub: "আপনার দোকানের লিংক ছড়িয়ে দিন", icon: Megaphone },
+  { id: "team", label: "আমার টিম", sub: "সেলার কোড • টিম কমিশন", icon: Users },
   { id: "customers", label: "আমার কাস্টমার", sub: "কাস্টমারের তালিকা", icon: Users },
   { id: "leaderboard", label: "র‍্যাংক ও পুরস্কার", sub: "আপনার অবস্থান দেখুন", icon: Trophy },
   { id: "settings", label: "আমার প্রোফাইল", sub: "দোকানের নাম ও সেটিংস", icon: Settings },
@@ -850,6 +852,12 @@ export default function ResellerDashboard() {
                 <ResellerMarketing userId={user!.id} username={shop?.username} />
               </Suspense>
             </>
+          )}
+
+          {section === "team" && (
+            <Suspense fallback={<Fallback />}>
+              <ResellerTeam userId={user!.id} username={shop?.username} />
+            </Suspense>
           )}
 
           {section === "customers" && (

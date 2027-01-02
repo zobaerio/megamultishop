@@ -80,6 +80,8 @@ export default function ResellerRegister() {
     paymentDetails: "",
   });
   const [termsAgreed, setTermsAgreed] = useState(false);
+  const [sellerCode, setSellerCode] = useState("");
+  const [sellerCodeMsg, setSellerCodeMsg] = useState<string | null>(null);
   const set = (k: keyof typeof form) => (e: { target: { value: string } }) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
 
@@ -118,6 +120,20 @@ export default function ResellerRegister() {
     if (!form.paymentMethod) return toast.error("পেমেন্টের মাধ্যম নির্বাচন করুন (বিকাশ/নগদ/রকেট/ব্যাংক)");
     if (form.paymentDetails.trim().length < 6) return toast.error("পেমেন্টের নম্বর/অ্যাকাউন্টের তথ্য সঠিকভাবে লিখুন");
     if (!termsAgreed) return toast.error("শর্তাবলিতে সম্মতি দিতে হবে");
+    // Seller code is optional. Explicit code entry wins over a referral
+    // link ref; an invalid code never blocks free registration.
+    let effectiveRef: string | null = referralRef || null;
+    const code = sellerCode.trim();
+    if (code) {
+      const { data: v } = await (supabase as any).rpc("validate_seller_code", { p_code: code });
+      const row = Array.isArray(v) ? v[0] : v;
+      if (row?.valid) {
+        effectiveRef = code;
+      } else {
+        toast.warning("সেলার কোডটি মিলল না — কোড ছাড়াই আবেদন জমা হচ্ছে। কোড ঠিক থাকলে আবার যাচাই করে নিন।");
+        effectiveRef = referralRef || null;
+      }
+    }
     setLoading(true);
     const { error } = await (supabase.from("reseller_registrations") as any).insert({
       user_id: user.id,
@@ -134,7 +150,7 @@ export default function ResellerRegister() {
       payment_method: form.paymentMethod,
       payment_details: form.paymentDetails.trim(),
       terms_agreed: true,
-      referral_ref: referralRef || null,
+      referral_ref: effectiveRef,
     });
     setLoading(false);
     if (error) {
@@ -324,6 +340,22 @@ export default function ResellerRegister() {
                   <p className="text-[11px] text-muted-foreground">
                     উইথড্রের টাকা এই নম্বর/অ্যাকাউন্টেই যাবে — নিজের নামে থাকা নম্বর বা অ্যাকাউন্ট দিন।
                   </p>
+                  <div>
+                    <label className="text-xs font-semibold text-foreground">সেলার কোড (যদি থাকে)</label>
+                    <input value={sellerCode} onChange={(e) => { setSellerCode(e.target.value); setSellerCodeMsg(null); }}
+                      onBlur={async () => {
+                        const code = sellerCode.trim();
+                        if (!code) return;
+                        const { data: v } = await (supabase as any).rpc("validate_seller_code", { p_code: code });
+                        const row = Array.isArray(v) ? v[0] : v;
+                        setSellerCodeMsg(row?.valid
+                          ? `✅ কোড ঠিক আছে${row.shop_name ? ` — ${row.shop_name}-এর টিমে যোগ দেবেন` : ""}`
+                          : "⚠️ এই কোডে কোনো সেলার পাওয়া গেল না। কোড ছাড়াও ফ্রিতে আবেদন করা যাবে।");
+                      }}
+                      placeholder="যেমন: MMS-AB12CD34" className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-foreground" />
+                    <p className="mt-1 text-[11px] text-muted-foreground">কারো টিমে যোগ দিতে চাইলে তার সেলার কোড বসান। রেফারেল লিংক দিয়ে এলেও টিমে যোগ হবে — কোড বসালে কোডটাই প্রাধান্য পাবে। কোড না থাকলেও আবেদন সম্পূর্ণ ফ্রি।</p>
+                    {sellerCodeMsg && <p className="mt-1 text-[11px] font-semibold text-orange-700">{sellerCodeMsg}</p>}
+                  </div>
                   <label className="flex items-start gap-2.5 rounded-lg border border-border bg-background p-3 text-sm text-foreground cursor-pointer">
                     <input
                       type="checkbox"
