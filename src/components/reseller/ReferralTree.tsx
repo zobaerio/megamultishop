@@ -4,7 +4,7 @@ import {
   Users, CheckCircle2, ChevronDown, Plus, Network, ListTree,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { LOGO_192_URL } from "@/lib/brandAssets";
+import { LOGO_192_URL, LOGO_HEADER_URL } from "@/lib/brandAssets";
 import { fmtTk, fmtNum } from "@/components/reseller/resellerUi";
 
 /**
@@ -267,9 +267,10 @@ export function ReferralTreeHero() {
       <div className="relative px-3 pb-4 pt-4 sm:px-6 sm:pb-6 sm:pt-6">
         {/* Header: logo left, crown badge right */}
         <div className="relative z-20 flex flex-wrap items-start justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <img src={LOGO_192_URL} alt="Mega Multi Shop" width={56} height={56}
-              className="h-12 w-12 shrink-0 rounded-2xl bg-white/90 object-contain p-1 shadow sm:h-16 sm:w-16" />
+          <div className="flex min-w-0 items-center gap-2.5">
+            <img src={LOGO_192_URL} alt="Mega Multi Shop" width={56} height={56} loading="eager" decoding="async"
+              onError={(e) => { const img = e.currentTarget; if (!img.dataset.fallback) { img.dataset.fallback = "1"; img.src = LOGO_HEADER_URL; } }}
+              className="h-12 w-12 shrink-0 overflow-hidden rounded-2xl bg-white/90 object-contain p-1 text-transparent shadow sm:h-16 sm:w-16" />
             <div>
               <p className="text-xl font-extrabold leading-none sm:text-3xl">
                 <span className="text-[#0d47a1]">Mega </span>
@@ -279,17 +280,17 @@ export function ReferralTreeHero() {
               <p className="mt-1 text-[11px] font-bold tracking-wide text-[#37474f] sm:text-sm">— Shop • Refer • Earn —</p>
             </div>
           </div>
-          <div className="max-w-full">
+          <div className="w-full min-w-0 max-w-full sm:ml-auto sm:w-auto sm:max-w-[430px]">
             <div className="flex items-center gap-2 rounded-xl bg-[#0d2b52] px-3 py-2 text-white shadow-lg sm:px-4">
               <Crown className="h-6 w-6 shrink-0 fill-amber-400 text-amber-400 sm:h-8 sm:w-8" />
-              <p className="text-sm font-extrabold leading-tight sm:text-xl">
+              <p className="min-w-0 break-words text-sm font-extrabold leading-tight sm:text-xl">
                 <span className="text-amber-400">4</span> Generation Referral Tree
               </p>
             </div>
-            <p className="mt-1.5 rounded-lg bg-amber-300 px-3 py-1 text-center text-[11px] font-extrabold text-[#4e342e] shadow sm:text-[13px]">
+            <p className="mt-1.5 whitespace-normal break-words rounded-lg bg-amber-300 px-2 py-1 text-center text-[11px] font-extrabold leading-snug text-[#4e342e] shadow sm:px-3 sm:text-[13px]">
               Invite Friends / Earn Commission for 4 Levels!
             </p>
-            <p className="mt-1 text-center text-[11px] font-bold text-[#0d2b52]">
+            <p className="mt-1.5 whitespace-normal break-words px-1 text-center text-[11px] font-bold leading-snug text-[#0d2b52]">
               বন্ধুদের যোগ করুন — ৪ লেভেল পর্যন্ত কমিশন পান, সম্পূর্ণ ফ্রি
             </p>
           </div>
@@ -532,23 +533,23 @@ export function ReferralTreeDashboard({ team, rates }: { team: TreeTeamData | nu
           </p>
           <div className="overflow-x-auto">
             <table className="w-full table-fixed text-left text-[10px] sm:min-w-[520px] sm:text-sm">
-              <colgroup><col style={{width:"17%"}}/><col style={{width:"25%"}}/><col style={{width:"13%"}}/><col style={{width:"11%"}}/><col style={{width:"15%"}}/><col style={{width:"19%"}}/></colgroup>
+              <colgroup><col style={{width:"15%"}}/><col style={{width:"20%"}}/><col style={{width:"14%"}}/><col style={{width:"11%"}}/><col style={{width:"16%"}}/><col style={{width:"24%"}}/></colgroup>
               <thead>
-                <tr className="border-b border-sky-100 text-[10px] uppercase tracking-wide text-slate-500 sm:text-[11px]">
-                  <th className="px-1.5 py-2 font-bold sm:px-2 sm:px-3">Level</th>
-                  <th className="px-1.5 py-2 font-bold sm:px-2">Referrer</th>
-                  <th className="px-1.5 py-2 font-bold sm:px-2">Joined<span className="hidden sm:inline"> Members</span></th>
-                  <th className="px-1.5 py-2 font-bold sm:px-2"><span className="hidden sm:inline">Commission </span>Rate</th>
-                  <th className="px-1.5 py-2 font-bold sm:px-2"><span className="hidden sm:inline">Commission </span>Amount</th>
-                  <th className="px-2 py-2 text-right font-bold sm:px-3">Details</th>
+                <tr className="border-b border-sky-100 text-[9px] uppercase tracking-normal text-slate-500 sm:text-[11px] sm:tracking-wide">
+                  <th className="px-1 py-2 font-bold sm:px-3">Level</th>
+                  <th className="px-1 py-2 font-bold sm:px-2">Referrer</th>
+                  <th className="px-1 py-2 font-bold sm:px-2">Joined<span className="hidden sm:inline"> Members</span></th>
+                  <th className="px-1 py-2 font-bold sm:px-2"><span className="hidden sm:inline">Commission </span>Rate</th>
+                  <th className="px-1 py-2 font-bold sm:px-2"><span className="hidden sm:inline">Commission </span>Amount</th>
+                  <th className="px-1 py-2 text-right font-bold sm:px-3">Details</th>
                 </tr>
               </thead>
               <tbody>
                 {referrers.map((r, i) => (
                   <Fragment key={i}>
                     <tr className="border-b border-sky-50">
-                      <td className="px-2 py-2.5 sm:px-3">
-                        <span className="flex items-center gap-1.5 font-bold text-slate-700">
+                      <td className="px-1 py-2.5 sm:px-3">
+                        <span className="flex items-center gap-1 font-bold leading-tight text-slate-700 sm:gap-1.5">
                           <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: LEVEL_COLORS[r.level - 1] }} />
                           Level {r.level}
                           <span className="hidden font-medium text-muted-foreground sm:inline">
@@ -556,16 +557,16 @@ export function ReferralTreeDashboard({ team, rates }: { team: TreeTeamData | nu
                           </span>
                         </span>
                       </td>
-                      <td className="max-w-[68px] truncate px-1.5 py-2.5 font-semibold sm:px-2 text-slate-700 sm:max-w-[140px]">
+                      <td className="truncate px-1 py-2.5 font-semibold text-slate-700 sm:px-2">
                         {r.level === 1 ? `You (${r.referrer_name})` : r.referrer_name}
                       </td>
-                      <td className="px-1.5 py-2.5 font-semibold sm:px-2">{fmtNum(r.joined_members)}<span className="hidden sm:inline"> {r.joined_members === 1 ? "Member" : "Members"}</span></td>
-                      <td className="px-1.5 py-2.5 font-semibold sm:px-2">{fmtRate(rates[r.level - 1])}</td>
-                      <td className="px-2 py-2.5 font-extrabold text-green-700">{fmtTk(r.commission_amount)}</td>
-                      <td className="px-2 py-2.5 text-right sm:px-3">
+                      <td className="px-1 py-2.5 font-semibold sm:px-2">{fmtNum(r.joined_members)}<span className="hidden sm:inline"> {r.joined_members === 1 ? "Member" : "Members"}</span></td>
+                      <td className="px-1 py-2.5 font-semibold sm:px-2">{fmtRate(rates[r.level - 1])}</td>
+                      <td className="px-1 py-2.5 font-extrabold text-green-700 sm:px-2">{fmtTk(r.commission_amount)}</td>
+                      <td className="px-1 py-2.5 text-right sm:px-3">
                         <button type="button" onClick={() => setOpenRow(openRow === i ? null : i)}
                           className="inline-flex items-center gap-0.5 whitespace-nowrap rounded-lg bg-[#1565c0] px-1.5 py-1.5 text-[10px] sm:text-[11px] font-bold text-white shadow-sm hover:opacity-90 sm:px-2.5">
-                          <span className="hidden sm:inline">View&nbsp;</span>Details <ChevronDown className={`h-3.5 w-3.5 transition-transform ${openRow === i ? "rotate-180" : ""}`} />
+                          <span className="hidden sm:inline">View&nbsp;</span>Details <ChevronDown className={`h-3 w-3 shrink-0 transition-transform sm:h-3.5 sm:w-3.5 ${openRow === i ? "rotate-180" : ""}`} />
                         </button>
                       </td>
                     </tr>
