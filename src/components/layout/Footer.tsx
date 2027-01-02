@@ -33,10 +33,10 @@ export default function Footer() {
   };
 
   return (
-    <footer className="mt-12 bg-gradient-dark pb-16 text-white/75 lg:pb-0">
+    <footer className="mt-5 bg-gradient-dark pb-16 text-white/75 lg:pb-0">
       {/* Newsletter band */}
       <div className="border-b border-white/10">
-        <div className="container flex flex-col items-center gap-4 py-8 sm:flex-row sm:justify-between">
+        <div className="container flex flex-col items-center gap-4 py-3 sm:flex-row sm:justify-between">
           <div className="text-center sm:text-left">
             <h3 className="font-display text-lg font-extrabold text-white sm:text-xl">
               অফার আর নতুন প্রোডাক্টের খবর পান প্রথমে
@@ -65,8 +65,8 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="container py-10">
-        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+      <div className="container py-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
           {/* Brand */}
           <div className="lg:col-span-2">
             <Link to="/" className="flex items-center gap-3" aria-label="Mega Multi Shop — হোম">
@@ -103,7 +103,7 @@ export default function Footer() {
                 </a>
               ))}
             </div>
-            <div className="mt-5">
+            <div className="mt-3">
               <AppDownloadButton showInstalled className="inline-flex items-center gap-2 rounded-xl bg-gradient-primary px-4 py-2.5 text-sm font-bold text-white transition-opacity hover:opacity-90" />
             </div>
           </div>
@@ -160,7 +160,7 @@ export default function Footer() {
                 <span>সাতক্ষীরা, খুলনা, বাংলাদেশ</span>
               </li>
             </ul>
-            <h4 className="mb-2 mt-5 font-display font-bold text-white">Payment Methods</h4>
+            <h4 className="mb-2 mt-3 font-display font-bold text-white">Payment Methods</h4>
             <div className="flex flex-wrap gap-2 text-xs font-bold">
               {["bKash", "Nagad", "Rocket", "COD"].map((p) => (
                 <span key={p} className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-white/85">
@@ -172,7 +172,7 @@ export default function Footer() {
         </div>
 
         {/* Trust strip */}
-        <div className="mt-10 grid grid-cols-2 gap-3 border-t border-white/10 pt-6 md:grid-cols-4">
+        <div className="mt-4 grid grid-cols-2 gap-3 border-t border-white/10 pt-3 md:grid-cols-4">
           {[
             { icon: Truck, title: "Fast Delivery", desc: "সারাদেশে ২–৫ দিনে" },
             { icon: ShieldCheck, title: "Secure Payment", desc: "bKash, Nagad & COD" },
@@ -189,7 +189,7 @@ export default function Footer() {
           ))}
         </div>
 
-        <div className="mt-8 flex flex-col items-center justify-between gap-2 border-t border-white/10 pt-6 text-center text-xs text-white/50 sm:flex-row sm:text-left">
+        <div className="mt-3 flex flex-col items-center justify-between gap-2 border-t border-white/10 pt-3 text-center text-xs text-white/50 sm:flex-row sm:text-left">
           <p>
             <Link to="/admin" className="transition-colors hover:text-amber-400">©</Link> 2026 Mega Multi Shop. All rights reserved.
           </p>

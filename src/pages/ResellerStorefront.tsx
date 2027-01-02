@@ -212,7 +212,7 @@ export default function ResellerStorefront() {
 
   if (isLoading) {
     return (
-      <div className="container py-16 flex items-center justify-center">
+      <div className="container py-6 flex items-center justify-center">
         <Loader2 className="w-8 h-8 animate-spin text-primary" />
       </div>
     );
@@ -221,9 +221,9 @@ export default function ResellerStorefront() {
   // Suspended shop: honest unavailable message, no products, no share.
   if (shop?.is_suspended) {
     return (
-      <div className="container py-10 overflow-x-clip">
+      <div className="container py-4 overflow-x-clip">
         <BackButton />
-        <div className="mx-auto mt-6 max-w-md rounded-2xl border border-border bg-card p-8 text-center shadow-card">
+        <div className="mx-auto mt-3 max-w-md rounded-2xl border border-border bg-card p-4 text-center shadow-card">
           <Ban className="mx-auto h-12 w-12 text-muted-foreground/50" />
           <h1 className="mt-4 font-display text-xl font-bold text-foreground">
             এই শপটি সাময়িকভাবে বন্ধ আছে
@@ -234,7 +234,7 @@ export default function ResellerStorefront() {
           </p>
           <Link
             to="/products"
-            className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#FF5722] px-6 py-2.5 text-sm font-bold text-white hover:opacity-90"
+            className="mt-3 inline-flex items-center gap-2 rounded-full bg-[#FF5722] px-6 py-2.5 text-sm font-bold text-white hover:opacity-90"
           >
             সব প্রোডাক্ট দেখুন
           </Link>
@@ -246,9 +246,9 @@ export default function ResellerStorefront() {
   // Unknown shop with no products: not-found state (not a fake shop).
   if (!shop && products.length === 0) {
     return (
-      <div className="container py-10 overflow-x-clip">
+      <div className="container py-4 overflow-x-clip">
         <BackButton />
-        <div className="mx-auto mt-6 max-w-md rounded-2xl border border-border bg-card p-8 text-center shadow-card">
+        <div className="mx-auto mt-3 max-w-md rounded-2xl border border-border bg-card p-4 text-center shadow-card">
           <SearchX className="mx-auto h-12 w-12 text-muted-foreground/50" />
           <h1 className="mt-4 font-display text-xl font-bold text-foreground">
             শপটি খুঁজে পাওয়া যায়নি
@@ -259,7 +259,7 @@ export default function ResellerStorefront() {
           </p>
           <Link
             to="/products"
-            className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#FF5722] px-6 py-2.5 text-sm font-bold text-white hover:opacity-90"
+            className="mt-3 inline-flex items-center gap-2 rounded-full bg-[#FF5722] px-6 py-2.5 text-sm font-bold text-white hover:opacity-90"
           >
             সব প্রোডাক্ট দেখুন
           </Link>
@@ -279,7 +279,7 @@ export default function ResellerStorefront() {
         path={`/reseller/${encodeURIComponent(ref)}`}
         image={shop?.banner_url || shop?.avatar_url || undefined}
       />
-      <div className="container pt-6">
+      <div className="container pt-3">
         <BackButton />
       </div>
 
@@ -295,7 +295,7 @@ export default function ResellerStorefront() {
           ) : (
             <div className="h-20 w-full bg-[linear-gradient(120deg,#FF5722,#e53935)] sm:h-28" />
           )}
-          <div className="px-5 pb-5 sm:px-7 sm:pb-6">
+          <div className="px-5 pb-3 sm:px-7 sm:pb-3">
             <div className="flex items-start gap-4">
               {shop?.avatar_url ? (
                 <img
@@ -363,7 +363,7 @@ export default function ResellerStorefront() {
 
       {/* Category chips */}
       {categoryChips.length > 1 && (
-        <section className="container pt-5">
+        <section className="container pt-3">
           <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
             <button
               onClick={() => setActiveCategory("all")}
@@ -393,7 +393,7 @@ export default function ResellerStorefront() {
       )}
 
       {/* Product grid: 3-col phone → 6-col desktop */}
-      <section className="container px-2 sm:px-4 py-6 pb-12">
+      <section className="container px-2 sm:px-4 py-3 pb-5">
         {visible.length > 0 ? (
           <div className="grid grid-cols-3 gap-1 sm:gap-3 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
             {visible.map((p) => {
@@ -456,7 +456,7 @@ export default function ResellerStorefront() {
             })}
           </div>
         ) : (
-          <div className="rounded-2xl border border-border bg-card py-16 text-center">
+          <div className="rounded-2xl border border-border bg-card py-6 text-center">
             <Package className="mx-auto mb-3 h-12 w-12 text-muted-foreground/50" />
             <p className="text-sm text-muted-foreground">
               {products.length === 0

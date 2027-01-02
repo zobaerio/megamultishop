@@ -25,22 +25,22 @@ export default function ContactUs() {
   return (
     <div className="min-h-[60vh]">
       <SEO title="যোগাযোগ করুন — Contact Us" description="Mega Multi Shop-এর সাথে যোগাযোগ করুন — অর্ডার, ডেলিভারি বা যেকোনো সহায়তার জন্য ফোন, ইমেইল ও WhatsApp-এ আমরা আছি।" path="/contact" />
-      <div className="container pt-6">
+      <div className="container pt-3">
         <BackButton />
       </div>
       {/* Hero */}
-      <section className="bg-gradient-primary text-primary-foreground py-16">
+      <section className="bg-gradient-primary text-primary-foreground py-6">
         <div className="container text-center">
           <h1 className="text-3xl md:text-4xl font-display font-bold mb-4">যোগাযোগ করুন</h1>
           <p className="text-lg opacity-90">আমরা সবসময় আপনাকে সাহায্য করতে প্রস্তুত</p>
         </div>
       </section>
 
-      <section className="container py-12">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 max-w-5xl mx-auto">
+      <section className="container py-5">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 max-w-5xl mx-auto">
           {/* Contact Info */}
-          <div className="space-y-6">
-            <h2 className="text-xl font-display font-bold text-foreground mb-6">যোগাযোগের তথ্য</h2>
+          <div className="space-y-3">
+            <h2 className="text-xl font-display font-bold text-foreground mb-3">যোগাযোগের তথ্য</h2>
             
             {[
               { icon: Phone, label: "ফোন", values: ["+880 1623-334842", "018 3231 3998"] },
@@ -63,8 +63,8 @@ export default function ContactUs() {
           </div>
 
           {/* Contact Form */}
-          <div className="bg-card border border-border rounded-xl p-6">
-            <h2 className="text-xl font-display font-bold text-foreground mb-6">মেসেজ পাঠান</h2>
+          <div className="bg-card border border-border rounded-xl p-4">
+            <h2 className="text-xl font-display font-bold text-foreground mb-3">মেসেজ পাঠান</h2>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-foreground mb-1">নাম *</label>

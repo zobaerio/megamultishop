@@ -46,8 +46,8 @@ export default function BundlesSection() {
   };
 
   return (
-    <section className="container py-8">
-      <div className="mb-5">
+    <section className="container py-3">
+      <div className="mb-3">
         <p className="mb-1 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-primary">
           <Package className="h-3.5 w-3.5" />
           Bundle Offers
@@ -61,7 +61,7 @@ export default function BundlesSection() {
         {bundles.map((bundle) => {
           const saving = Math.max(0, bundle.regularTotal - bundle.bundlePrice);
           return (
-            <div key={bundle.id} className="rounded-3xl border border-border bg-card p-4 shadow-card sm:p-5">
+            <div key={bundle.id} className="rounded-3xl border border-border bg-card p-4 shadow-card sm:p-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <h3 className="font-display text-base font-bold text-foreground">{bundle.name}</h3>

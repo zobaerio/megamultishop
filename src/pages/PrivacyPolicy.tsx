@@ -36,18 +36,18 @@ export default function PrivacyPolicy() {
   return (
     <div className="min-h-[60vh]">
       <SEO title="প্রাইভেসি পলিসি — Privacy Policy" description="Mega Multi Shop আপনার ব্যক্তিগত তথ্য কীভাবে সংগ্রহ, ব্যবহার ও সুরক্ষা করে — প্রাইভেসি পলিসি পড়ুন।" path="/privacy-policy" />
-      <div className="container pt-6">
+      <div className="container pt-3">
         <BackButton />
       </div>
-      <section className="bg-gradient-primary text-primary-foreground py-14">
+      <section className="bg-gradient-primary text-primary-foreground py-5">
         <div className="container text-center">
           <h1 className="text-3xl md:text-4xl font-display font-bold mb-3">প্রাইভেসি পলিসি</h1>
           <p className="opacity-90">Privacy Policy — Mega Multi Shop (megamultishop.vercel.app)</p>
         </div>
       </section>
-      <section className="container py-10 max-w-3xl">
+      <section className="container py-4 max-w-3xl">
         {sections.map((s) => (
-          <div key={s.title} className="mb-7">
+          <div key={s.title} className="mb-3">
             <h2 className="text-lg font-display font-bold text-foreground mb-2">{s.title}</h2>
             <p className="text-sm text-muted-foreground leading-relaxed">{s.body}</p>
           </div>

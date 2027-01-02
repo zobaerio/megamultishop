@@ -31,10 +31,10 @@ export default function ForgotPassword() {
   };
 
   return (
-    <div className="container py-12 sm:py-16 max-w-md mx-auto">
+    <div className="container py-5 sm:py-6 max-w-md mx-auto">
       <SEO title="পাসওয়ার্ড রিসেট" description="Mega Multi Shop অ্যাকাউন্টের পাসওয়ার্ড রিসেট করুন।" noindex />
       <BackButton />
-      <div className="bg-card rounded-xl border border-border p-6 sm:p-8 shadow-card">
+      <div className="bg-card rounded-xl border border-border p-4 sm:p-4 shadow-card">
         {sent ? (
           <div className="text-center space-y-3">
             <MailCheck className="w-10 h-10 text-success mx-auto" />
@@ -51,7 +51,7 @@ export default function ForgotPassword() {
             <h1 className="text-2xl font-display font-bold text-foreground text-center mb-2">
               পাসওয়ার্ড ভুলে গেছেন?
             </h1>
-            <p className="text-sm text-muted-foreground text-center mb-6">
+            <p className="text-sm text-muted-foreground text-center mb-3">
               আপনার ইমেইল দিন — রিসেট লিংক পাঠিয়ে দেব।
             </p>
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -76,7 +76,7 @@ export default function ForgotPassword() {
                 {loading ? "পাঠানো হচ্ছে..." : "রিসেট লিংক পাঠান"}
               </button>
             </form>
-            <p className="mt-6 text-center text-sm text-muted-foreground">
+            <p className="mt-3 text-center text-sm text-muted-foreground">
               <Link to="/login" className="text-primary hover:underline font-medium">
                 লগইনে ফিরে যান
               </Link>

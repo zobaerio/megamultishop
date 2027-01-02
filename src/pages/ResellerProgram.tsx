@@ -170,7 +170,7 @@ export default function ResellerProgram() {
         description="Mega Multi Shop রিসেলার প্রোগ্রাম: ফ্রি আবেদন, নিজের দাম বসিয়ে লাভ, নিজের অনলাইন শপের লিংক, ডেলিভারি হলে ওয়ালেটে লাভ। বিকাশ/নগদ/রকেট/ব্যাংকে উইথড্র।"
         path="/reseller-program"
       />
-      <div className="container pt-6">
+      <div className="container pt-3">
         <BackButton />
       </div>
 
@@ -183,14 +183,14 @@ export default function ResellerProgram() {
 
       {/* Hero */}
       <section className="bg-[linear-gradient(120deg,#FF5722,#e53935)] text-white">
-        <div className="container py-12 sm:py-16 text-center">
+        <div className="container py-5 sm:py-6 text-center">
           <img
             src={RESELLER_ICON_URL}
             alt="Mega Multi Shop Reseller"
             width={220}
             height={196}
             fetchPriority="high"
-            className="mx-auto mb-5 w-44 rounded-3xl bg-white object-contain p-2 shadow-2xl sm:w-56"
+            className="mx-auto mb-3 w-44 rounded-3xl bg-white object-contain p-2 shadow-2xl sm:w-56"
           />
           <p className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] text-white/85">
             Mega Multi Shop Reseller Program
@@ -204,7 +204,7 @@ export default function ResellerProgram() {
             বিক্রি করুন। শপের দামের উপরে যত দাম বসাবেন, পার্থক্যটাই আপনার লাভ —
             ডেলিভারি সম্পন্ন হলে ওয়ালেটে জমা হবে।
           </p>
-          <div className="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <div className="mt-3 flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link
               to="/become-reseller"
               className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-white px-7 py-3 text-sm font-bold text-[#e64a19] shadow transition-transform hover:-translate-y-0.5"
@@ -225,10 +225,10 @@ export default function ResellerProgram() {
       </section>
 
       {/* Monthly campaign banner (auto-generated) */}
-      <section className="container pt-8 sm:pt-10"><CampaignBanner /></section>
+      <section className="container pt-3 sm:pt-4"><CampaignBanner /></section>
 
       {/* How it works */}
-      <section className="container py-10 sm:py-14">
+      <section className="container py-4 sm:py-5">
         <h2 className="text-center font-display text-xl sm:text-2xl font-bold text-foreground">
           কিভাবে কাজ করে?
         </h2>
@@ -236,14 +236,14 @@ export default function ResellerProgram() {
           ড্রপশিপিং মডেলে স্টক আপনার কাছে থাকে না — নিচের ছবিতেই পুরো
           ব্যবসাটা বোঝা যাবে।
         </p>
-        <div className="mx-auto mt-7 max-w-4xl">
+        <div className="mx-auto mt-3 max-w-4xl">
           <DropshippingDiagramWide />
         </div>
-        <div className="mt-5 grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-4">
+        <div className="mt-3 grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-4">
           {steps.map((s) => (
             <div
               key={s.title}
-              className="rounded-xl border border-border bg-card p-3 shadow-card sm:rounded-2xl sm:p-5"
+              className="rounded-xl border border-border bg-card p-3 shadow-card sm:rounded-2xl sm:p-4"
             >
               <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#FF5722]/10 text-[#FF5722] sm:h-11 sm:w-11">
                 <s.icon className="h-4 w-4 sm:h-5 sm:w-5" />
@@ -261,12 +261,12 @@ export default function ResellerProgram() {
 
       {/* Earning model */}
       <section className="bg-[#fff7f2] dark:bg-card/40">
-        <div className="container py-10 sm:py-14">
+        <div className="container py-4 sm:py-5">
           <h2 className="text-center font-display text-xl sm:text-2xl font-bold text-foreground">
             আয় কিভাবে হয়?
           </h2>
-          <div className="mx-auto mt-7 grid max-w-4xl grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card">
+          <div className="mx-auto mt-3 grid max-w-4xl grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="rounded-2xl border border-border bg-card p-4 sm:p-4 shadow-card">
               <h3 className="font-display text-base font-bold text-foreground">
                 নিজের দাম বসিয়ে লাভ
               </h3>
@@ -289,7 +289,7 @@ export default function ResellerProgram() {
                 </li>
               </ul>
             </div>
-            <div className="rounded-2xl border-2 border-dashed border-[#FF5722]/40 bg-card p-5 sm:p-6">
+            <div className="rounded-2xl border-2 border-dashed border-[#FF5722]/40 bg-card p-4 sm:p-4">
               <p className="inline-block rounded-full bg-[#FF5722]/10 px-3 py-1 text-xs font-bold text-[#e64a19]">
                 উদাহরণ (শুধু হিসাব বোঝার জন্য)
               </p>
@@ -318,27 +318,27 @@ export default function ResellerProgram() {
       </section>
 
       {/* Interactive team-commission demo — learn by tapping */}
-      <section id="team-demo" className="container scroll-mt-24 px-3 pt-10 sm:px-4 sm:pt-14">
+      <section id="team-demo" className="container scroll-mt-24 px-3 pt-4 sm:px-4 sm:pt-5">
         <div className="mx-auto max-w-5xl px-3 sm:px-0">
-          <Suspense fallback={<div className="rounded-3xl border border-orange-100 bg-orange-50/60 p-8 text-center text-sm text-muted-foreground">লোড হচ্ছে…</div>}>
+          <Suspense fallback={<div className="rounded-3xl border border-orange-100 bg-orange-50/60 p-4 text-center text-sm text-muted-foreground">লোড হচ্ছে…</div>}>
             <TeamCommissionDemo />
           </Suspense>
         </div>
       </section>
 
       {/* Detailed how-to guide */}
-      <section id="guide" className="container py-10 sm:py-14 scroll-mt-24"><ResellerGuide /></section>
+      <section id="guide" className="container py-4 sm:py-5 scroll-mt-24"><ResellerGuide /></section>
 
       {/* Benefits */}
-      <section className="container py-10 sm:py-14">
+      <section className="container py-4 sm:py-5">
         <h2 className="text-center font-display text-xl sm:text-2xl font-bold text-foreground">
           সুবিধাসমূহ
         </h2>
-        <div className="mt-7 grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3">
+        <div className="mt-3 grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3">
           {benefits.map((b) => (
             <div
               key={b.title}
-              className="rounded-xl border border-border bg-card p-3 shadow-card sm:rounded-2xl sm:p-5"
+              className="rounded-xl border border-border bg-card p-3 shadow-card sm:rounded-2xl sm:p-4"
             >
               <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#FF5722]/10 text-[#FF5722] sm:h-11 sm:w-11">
                 <b.icon className="h-4 w-4 sm:h-5 sm:w-5" />
@@ -355,8 +355,8 @@ export default function ResellerProgram() {
       </section>
 
       {/* Guidelines */}
-      <section className="container pb-10 sm:pb-14">
-        <div className="mx-auto max-w-3xl rounded-2xl border border-border bg-card p-5 sm:p-7 shadow-card">
+      <section className="container pb-4 sm:pb-5">
+        <div className="mx-auto max-w-3xl rounded-2xl border border-border bg-card p-4 sm:p-4 shadow-card">
           <h2 className="font-display text-lg sm:text-xl font-bold text-foreground">
             রিসেলার নির্দেশিকা
           </h2>
@@ -372,8 +372,8 @@ export default function ResellerProgram() {
       </section>
 
       {/* Terms summary */}
-      <section id="terms" className="container pb-10 sm:pb-14 scroll-mt-24">
-        <div className="mx-auto max-w-3xl rounded-2xl border border-border bg-card p-5 sm:p-7 shadow-card">
+      <section id="terms" className="container pb-4 sm:pb-5 scroll-mt-24">
+        <div className="mx-auto max-w-3xl rounded-2xl border border-border bg-card p-4 sm:p-4 shadow-card">
           <h2 className="font-display text-lg sm:text-xl font-bold text-foreground">
             শর্তাবলি (সংক্ষেপে)
           </h2>
@@ -393,14 +393,14 @@ export default function ResellerProgram() {
       </section>
 
       {/* FAQ */}
-      <section className="container pb-10 sm:pb-14">
+      <section className="container pb-4 sm:pb-5">
         <h2 className="text-center font-display text-xl sm:text-2xl font-bold text-foreground">
           সচরাচর জিজ্ঞাসা
         </h2>
         <Accordion
           type="single"
           collapsible
-          className="mx-auto mt-6 max-w-3xl space-y-2"
+          className="mx-auto mt-3 max-w-3xl space-y-2"
         >
           {faqs.map((faq, i) => (
             <AccordionItem
@@ -420,8 +420,8 @@ export default function ResellerProgram() {
       </section>
 
       {/* Bottom CTA */}
-      <section className="container pb-12 sm:pb-16">
-        <div className="rounded-3xl bg-[linear-gradient(120deg,#FF5722,#e53935)] p-7 sm:p-10 text-center text-white">
+      <section className="container pb-5 sm:pb-6">
+        <div className="rounded-3xl bg-[linear-gradient(120deg,#FF5722,#e53935)] p-4 sm:p-5 text-center text-white">
           <h2 className="font-display text-xl sm:text-2xl font-extrabold">
             আজই আপনার শপ শুরু করুন
           </h2>
@@ -429,7 +429,7 @@ export default function ResellerProgram() {
             আবেদন সম্পূর্ণ ফ্রি। অনুমোদনের পর নিজের শপের লিংক ও ড্যাশবোর্ড পেয়ে
             যাবেন।
           </p>
-          <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <div className="mt-3 flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link
               to="/become-reseller"
               className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-white px-7 py-3 text-sm font-bold text-[#e64a19] shadow transition-transform hover:-translate-y-0.5"

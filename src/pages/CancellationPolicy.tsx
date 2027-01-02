@@ -28,18 +28,18 @@ export default function CancellationPolicy() {
   return (
     <div className="min-h-[60vh]">
       <SEO title="অর্ডার বাতিল পলিসি — Cancellation Policy" description="Mega Multi Shop-এ অর্ডার বাতিলের নিয়ম ও প্রক্রিয়া — কখন ও কীভাবে অর্ডার বাতিল করা যায়।" path="/cancellation-policy" />
-      <div className="container pt-6">
+      <div className="container pt-3">
         <BackButton />
       </div>
-      <section className="bg-gradient-primary text-primary-foreground py-14">
+      <section className="bg-gradient-primary text-primary-foreground py-5">
         <div className="container text-center">
           <h1 className="text-3xl md:text-4xl font-display font-bold mb-3">অর্ডার বাতিল পলিসি</h1>
           <p className="opacity-90">Cancellation Policy — Mega Multi Shop (megamultishop.vercel.app)</p>
         </div>
       </section>
-      <section className="container py-10 max-w-3xl">
+      <section className="container py-4 max-w-3xl">
         {sections.map((s) => (
-          <div key={s.title} className="mb-7">
+          <div key={s.title} className="mb-3">
             <h2 className="text-lg font-display font-bold text-foreground mb-2">{s.title}</h2>
             <p className="text-sm text-muted-foreground leading-relaxed">{s.body}</p>
           </div>

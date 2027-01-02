@@ -74,7 +74,7 @@ function GroupSection({
   if (query && subs.length === 0) return null;
 
   return (
-    <section id={`cat-${group.slug}`} className="mb-7 scroll-mt-32 sm:mb-9">
+    <section id={`cat-${group.slug}`} className="mb-3 scroll-mt-32 sm:mb-4">
       <div ref={headingRef}>
         <Link
           to={`/category/${group.slug}`}
@@ -183,13 +183,13 @@ export default function Categories() {
 
   return (
     <div className="bg-gradient-to-b from-pink-50/60 via-white to-sky-50/50">
-      <div className="container px-3 py-4 sm:px-4 sm:py-8">
+      <div className="container px-3 py-4 sm:px-4 sm:py-3">
         <SEO
           title="প্রোডাক্ট — সব ক্যাটাগরি"
           description="Mega Multi Shop-এর সব ক্যাটাগরি ও সাব-ক্যাটাগরি এক জায়গায় — পছন্দের ক্যাটাগরি বেছে নিয়ে সেরা দামে কিনুন, ক্যাশ অন ডেলিভারিসহ সারা বাংলাদেশে।"
           path="/categories"
         />
-        <div className="mb-4 text-center sm:mb-6">
+        <div className="mb-4 text-center sm:mb-3">
           <h1 className="font-display text-[22px] font-extrabold tracking-tight text-purple-800 sm:text-3xl">
             প্রোডাক্ট
           </h1>
@@ -225,7 +225,7 @@ export default function Categories() {
 
         {/* Group jump chips */}
         {!q && (
-          <div className="-mx-3 mb-5 flex gap-1.5 overflow-x-auto px-3 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:flex-wrap sm:justify-center sm:px-0">
+          <div className="-mx-3 mb-3 flex gap-1.5 overflow-x-auto px-3 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:flex-wrap sm:justify-center sm:px-0">
             {categories.map((g) => (
               <button
                 key={g.id}
@@ -240,7 +240,7 @@ export default function Categories() {
         )}
 
         {q && matchCount === 0 ? (
-          <div className="py-16 text-center">
+          <div className="py-6 text-center">
             <p className="text-4xl">🔍</p>
             <p className="mt-3 font-semibold text-purple-900">
               “{q}” নামে কোনো ক্যাটাগরি পাওয়া যায়নি

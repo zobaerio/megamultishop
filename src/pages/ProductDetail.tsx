@@ -136,7 +136,7 @@ export default function ProductDetail() {
 
   if (loading) {
     return (
-      <div className="container py-16 flex justify-center">
+      <div className="container py-6 flex justify-center">
         <Loader2 className="w-6 h-6 animate-spin text-primary" />
       </div>
     );
@@ -144,7 +144,7 @@ export default function ProductDetail() {
 
   if (!product) {
     return (
-      <div className="container py-16 text-center">
+      <div className="container py-6 text-center">
         <h1 className="text-2xl font-bold mb-4">Product not found</h1>
         <Link to="/products" className="text-primary hover:underline">Browse products</Link>
       </div>
@@ -285,7 +285,7 @@ export default function ProductDetail() {
   ]);
 
   return (
-    <div className="container overflow-x-clip pt-3 pb-28 sm:pt-4 lg:pt-6 lg:pb-10">
+    <div className="container overflow-x-clip pt-3 pb-28 sm:pt-4 lg:pt-3 lg:pb-4">
       <SEO
         title={product.name}
         description={seoDesc}
@@ -316,7 +316,7 @@ export default function ProductDetail() {
         </nav>
       </div>
 
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-2 md:gap-8 [&>*]:min-w-0">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2 md:gap-3 [&>*]:min-w-0">
         <div className="min-w-0">
           <div
             className="relative aspect-square touch-pan-y overflow-hidden rounded-3xl border border-border bg-muted shadow-card"
@@ -370,7 +370,7 @@ export default function ProductDetail() {
                 className="h-full w-full animate-fade-in-up object-cover"
               />
             ) : (
-              <span className="flex h-full items-center justify-center p-8 text-center font-display text-lg text-muted-foreground">{product.name}</span>
+              <span className="flex h-full items-center justify-center p-4 text-center font-display text-lg text-muted-foreground">{product.name}</span>
             )}
             {discount > 0 && (
               <span className="absolute left-3 top-3 rounded-full bg-gradient-primary px-3 py-1 text-xs font-extrabold text-white shadow">
@@ -556,7 +556,7 @@ export default function ProductDetail() {
                 MegaMultiShop-এর প্রোডাক্ট
               </span>
             </div>
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
               <span className="text-base text-foreground">
                 প্রাইসঃ{" "}
                 <span className="font-display text-2xl font-extrabold text-pink-600">
@@ -697,7 +697,7 @@ export default function ProductDetail() {
           )}
 
           {product.stock > 0 && (
-            <div className="mb-6 flex flex-wrap items-center gap-3">
+            <div className="mb-3 flex flex-wrap items-center gap-3">
               <div className="flex shrink-0 items-center border border-border rounded-lg">
                 <button onClick={() => setQty(Math.max(1, qty - 1))} aria-label="পরিমাণ কমান" className="grid h-11 w-11 place-items-center hover:bg-muted transition-colors">
                   <Minus className="w-4 h-4" />
@@ -810,7 +810,7 @@ export default function ProductDetail() {
       {/* Step 10: specifications table — renders only when the admin
           has filled real specs for this product. */}
       {product.specifications && product.specifications.length > 0 && (
-        <section className="mb-12">
+        <section className="mb-5">
           <h2 className="mb-4 font-display text-lg font-bold text-foreground">
             স্পেসিফিকেশন — Specifications
           </h2>
@@ -963,7 +963,7 @@ function ReviewsSection({ productId }: { productId: string }) {
   };
 
   return (
-    <section className="mb-12" id="reviews">
+    <section className="mb-5" id="reviews">
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-lg font-display font-bold text-foreground">
           Customer Reviews ({reviews.length})
@@ -1073,7 +1073,7 @@ function ReviewsSection({ productId }: { productId: string }) {
           ))}
         </div>
       ) : reviews.length === 0 ? (
-        <p className="text-sm text-muted-foreground text-center py-6">No reviews yet. Be the first to review!</p>
+        <p className="text-sm text-muted-foreground text-center py-3">No reviews yet. Be the first to review!</p>
       ) : (
         <div className="space-y-3">
           {reviews.map((review) => (

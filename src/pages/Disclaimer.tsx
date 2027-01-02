@@ -28,18 +28,18 @@ export default function Disclaimer() {
   return (
     <div className="min-h-[60vh]">
       <SEO title="দায়স্বীকার — Disclaimer" description="Mega Multi Shop ওয়েবসাইটের তথ্য ও প্রোডাক্ট সম্পর্কিত দায়স্বীকার বিবৃতি।" path="/disclaimer" />
-      <div className="container pt-6">
+      <div className="container pt-3">
         <BackButton />
       </div>
-      <section className="bg-gradient-primary text-primary-foreground py-14">
+      <section className="bg-gradient-primary text-primary-foreground py-5">
         <div className="container text-center">
           <h1 className="text-3xl md:text-4xl font-display font-bold mb-3">দায়স্বীকার</h1>
           <p className="opacity-90">Disclaimer — Mega Multi Shop (megamultishop.vercel.app)</p>
         </div>
       </section>
-      <section className="container py-10 max-w-3xl">
+      <section className="container py-4 max-w-3xl">
         {sections.map((s) => (
-          <div key={s.title} className="mb-7">
+          <div key={s.title} className="mb-3">
             <h2 className="text-lg font-display font-bold text-foreground mb-2">{s.title}</h2>
             <p className="text-sm text-muted-foreground leading-relaxed">{s.body}</p>
           </div>

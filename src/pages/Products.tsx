@@ -574,7 +574,7 @@ export default function Products() {
 
       {/* Sub-category boxes for a top-level category */}
       {activeGroup?.subcategories && activeGroup.subcategories.length > 0 && (
-        <section className="mb-5">
+        <section className="mb-3">
           <h2 className="mb-3 font-display text-base font-extrabold text-foreground sm:text-lg">
             সাব-ক্যাটাগরি বেছে নিন
           </h2>
@@ -633,7 +633,7 @@ export default function Products() {
       {/* Category chips row removed (owner) — category navigation lives in
           the প্রোডাক্ট tab + homepage; desktop keeps the sidebar. */}
 
-      <div className="flex flex-col lg:flex-row gap-6">
+      <div className="flex flex-col lg:flex-row gap-3">
         <aside className="hidden lg:block lg:w-56 flex-shrink-0">
 
           <div className="rounded-2xl border border-border bg-card p-4 shadow-card sticky top-[98px]">
@@ -776,7 +776,7 @@ export default function Products() {
               ))}
             </div>
           ) : visibleProducts.length === 0 ? (
-            <div className="rounded-3xl border border-dashed border-border bg-card px-4 py-16 text-center shadow-card">
+            <div className="rounded-3xl border border-dashed border-border bg-card px-4 py-6 text-center shadow-card">
               <PackageSearch className="w-12 h-12 mx-auto mb-3 text-muted-foreground/60" />
               <p className="text-base sm:text-lg font-medium text-foreground">No products found</p>
               <p className="text-sm text-muted-foreground mt-1">

@@ -19,8 +19,8 @@ export default function ProductRail({ eyebrow, title, products, viewAllHref, loa
   const headingRef = useReveal<HTMLDivElement>();
   if (!loading && products.length === 0) return null;
   return (
-    <section className="container px-2 sm:px-4 py-10 sm:py-14 lg:py-16">
-      <div ref={headingRef} className="mb-7 flex items-end justify-between gap-3 sm:mb-9">
+    <section className="container px-2 sm:px-4 py-4 sm:py-5 lg:py-6">
+      <div ref={headingRef} className="mb-3 flex items-end justify-between gap-3 sm:mb-4">
         <div>
           <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-primary">{eyebrow}</p>
           <h2 className="mt-1.5 font-display text-[22px] font-extrabold tracking-tight text-foreground sm:text-3xl">
@@ -37,7 +37,7 @@ export default function ProductRail({ eyebrow, title, products, viewAllHref, loa
         )}
       </div>
       {loading ? (
-        <div className="grid grid-cols-3 gap-1 sm:grid-cols-4 sm:gap-5 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-6">
+        <div className="grid grid-cols-3 gap-1 sm:grid-cols-4 sm:gap-3 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-6">
           {Array.from({ length: 12 }).map((_, i) => (
             <div key={i} className="animate-pulse space-y-2.5 rounded-3xl bg-card p-2.5">
               <div className="aspect-square rounded-2xl bg-muted" />
@@ -47,7 +47,7 @@ export default function ProductRail({ eyebrow, title, products, viewAllHref, loa
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-3 gap-1 sm:grid-cols-4 sm:gap-5 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-6">
+        <div className="grid grid-cols-3 gap-1 sm:grid-cols-4 sm:gap-3 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-6">
           {products.map((product) => (
             <ProductCard
               key={product.id}

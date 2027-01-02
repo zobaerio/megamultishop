@@ -58,8 +58,8 @@ export default function HeroBanner() {
       <div className="absolute -top-32 right-[-6rem] hidden h-80 w-80 rounded-full bg-orange-200/40 blur-3xl sm:block" aria-hidden />
       <div className="absolute -bottom-40 left-[-4rem] hidden h-72 w-72 rounded-full bg-rose-200/40 blur-3xl sm:block" aria-hidden />
 
-      <div className="relative container py-8 sm:py-12 md:py-16 lg:py-20">
-        <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-8 md:grid-cols-2 md:gap-10 lg:gap-14">
+      <div className="relative container py-3 sm:py-5 md:py-6 lg:py-6">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-3 md:grid-cols-2 md:gap-4 lg:gap-5">
           {/* Copy */}
           <div className="text-center md:text-left">
             <p className="hero-anim-slide text-[11px] font-bold uppercase tracking-normal text-primary sm:text-xs">
@@ -73,7 +73,7 @@ export default function HeroBanner() {
               {PRODUCT_COUNT_LABEL} প্রোডাক্ট — পোশাক, উইন্টার কালেকশন, ব্যাগ, হোম ডেকোরসহ
               সবকিছু, ক্যাশ অন ডেলিভারিতে সারা দেশে।
             </p>
-            <div className="hero-anim hero-d4 mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 md:justify-start">
+            <div className="hero-anim hero-d4 mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-3 md:justify-start">
               <Link
                 to="/products"
                 className="inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3.5 text-sm font-bold text-white shadow-[0_12px_28px_-8px_hsl(16_100%_52%/0.55)] transition-transform hover:-translate-y-0.5"
@@ -92,7 +92,7 @@ export default function HeroBanner() {
 
           {/* Real catalogue photography composition */}
           <div className="relative mx-auto w-full max-w-[26rem] md:max-w-none" aria-hidden={photos.every((photo) => !photo)}>
-            <div className="flex items-end justify-center gap-4 sm:gap-5">
+            <div className="flex items-end justify-center gap-4 sm:gap-3">
               {/* main arch photo */}
               <div className="relative h-52 w-[58%] overflow-hidden rounded-b-[1.75rem] rounded-t-[9rem] bg-orange-100 shadow-[0_24px_48px_-16px_hsl(20_20%_10%/0.25)] sm:h-[17rem] md:h-[21rem] lg:h-[26rem]">
                 {photos[0] ? (
@@ -110,7 +110,7 @@ export default function HeroBanner() {
                 )}
               </div>
               {/* side column: two smaller rounded photos */}
-              <div className="flex w-[38%] flex-col gap-4 sm:gap-5">
+              <div className="flex w-[38%] flex-col gap-4 sm:gap-3">
                 <div className="relative h-28 overflow-hidden rounded-[1.75rem] bg-rose-100 shadow-[0_18px_36px_-14px_hsl(20_20%_10%/0.25)] sm:h-36 md:h-44 lg:h-52">
                   {photos[1] ? (
                     <img

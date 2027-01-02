@@ -339,7 +339,7 @@ export default function ResellerDashboard() {
 
   const sidebar = (
     <div className="flex h-full flex-col bg-gradient-to-b from-zinc-950 via-zinc-900 to-[#2a0e04] text-white">
-      <div className="flex items-center gap-3 px-5 pb-4 pt-6">
+      <div className="flex items-center gap-3 px-5 pb-4 pt-3">
         <img
           src={RESELLER_ICON_URL}
           alt="Mega Multi Shop Reseller"
@@ -462,7 +462,7 @@ export default function ResellerDashboard() {
                         <p className="mt-0.5 text-xs text-muted-foreground">{new Date(n.created_at).toLocaleString("bn-BD")}</p>
                       </div>
                     )) : (
-                      <p className="p-6 text-center text-sm text-muted-foreground">এখনো কোনো নোটিফিকেশন নেই</p>
+                      <p className="p-4 text-center text-sm text-muted-foreground">এখনো কোনো নোটিফিকেশন নেই</p>
                     )}
                   </div>
                 </div>
@@ -479,7 +479,7 @@ export default function ResellerDashboard() {
           </div>
         </header>
 
-        <main className="mx-auto w-full min-w-0 max-w-6xl space-y-4 overflow-x-clip px-4 py-5 [&>*]:min-w-0">
+        <main className="mx-auto w-full min-w-0 max-w-6xl space-y-4 overflow-x-clip px-4 py-3 [&>*]:min-w-0">
           {shop?.is_suspended && (
             <div className="flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
               <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0" />
@@ -490,7 +490,7 @@ export default function ResellerDashboard() {
           {section === "overview" && (
             <>
               {/* সহজ শুরু — ধাপে ধাপে */}
-              <div className="w-full max-w-full overflow-hidden rounded-3xl border-2 border-orange-200 bg-white p-4 shadow-sm sm:p-5">
+              <div className="w-full max-w-full overflow-hidden rounded-3xl border-2 border-orange-200 bg-white p-4 shadow-sm sm:p-4">
                 <h2 className="font-display text-base font-bold text-foreground sm:text-lg">কীভাবে বিক্রি শুরু করবেন? মাত্র ৪টি ধাপ 👇</h2>
                 {productCounts.priced + productCounts.own === 0 && (
                   <p className="mt-1 text-sm font-semibold text-orange-600">আপনি এখনো কোনো প্রোডাক্ট যোগ করেননি — নিচের ১ নম্বর বাটনে চাপ দিন, ১ মিনিটেই হয়ে যাবে।</p>
@@ -537,7 +537,7 @@ export default function ResellerDashboard() {
                 </button>
               )}
               <CampaignBanner />
-              <div className="overflow-hidden rounded-3xl bg-gradient-to-r from-orange-500 via-red-500 to-rose-500 p-5 text-white shadow-lg shadow-orange-500/25 sm:p-6">
+              <div className="overflow-hidden rounded-3xl bg-gradient-to-r from-orange-500 via-red-500 to-rose-500 p-4 text-white shadow-lg shadow-orange-500/25 sm:p-4">
                 <p className="text-xs font-medium text-orange-100">স্বাগতম{shop?.full_name ? `, ${shop.full_name}` : ""} 👋</p>
                 <h2 className="mt-1 truncate font-display text-xl font-bold sm:text-2xl">{shop?.shop_name || "আমার রিসেলার শপ"}</h2>
                 <p className="mt-1 text-xs text-orange-100">
@@ -633,7 +633,7 @@ export default function ResellerDashboard() {
               <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
                 <SectionCard icon={TrendingUp} chip={CHIPS[2]} title="সেরা বিক্রিত পণ্য" sub={rangeText}>
                   {topProducts.length === 0 ? (
-                    <p className="py-6 text-center text-sm text-muted-foreground">এই সময়ে বিক্রি হয়নি — রেফারেল লিংক শেয়ার করুন!</p>
+                    <p className="py-3 text-center text-sm text-muted-foreground">এই সময়ে বিক্রি হয়নি — রেফারেল লিংক শেয়ার করুন!</p>
                   ) : (
                     <div className="space-y-2">
                       {topProducts.map((p, i) => (
@@ -654,7 +654,7 @@ export default function ResellerDashboard() {
                 <SectionCard icon={Clock} chip={CHIPS[3]} title="সাম্প্রতিক অর্ডার"
                   action={<button onClick={() => go("orders")} className="text-xs font-semibold text-orange-600 hover:underline">সব অর্ডার</button>}>
                   {orders.length === 0 ? (
-                    <p className="py-6 text-center text-sm text-muted-foreground">এখনো কোনো অর্ডার নেই</p>
+                    <p className="py-3 text-center text-sm text-muted-foreground">এখনো কোনো অর্ডার নেই</p>
                   ) : (
                     <div className="space-y-2">
                       {orders.slice(0, 5).map((o) => (
@@ -679,7 +679,7 @@ export default function ResellerDashboard() {
               <SectionCard icon={Wallet} chip={CHIPS[4]} title="সাম্প্রতিক লেনদেন"
                 action={<button onClick={() => go("earnings")} className="text-xs font-semibold text-orange-600 hover:underline">ওয়ালেট দেখুন</button>}>
                 {walletTxns.length === 0 && commissions.length === 0 ? (
-                  <p className="py-6 text-center text-sm text-muted-foreground">এখনো কোনো লেনদেন নেই</p>
+                  <p className="py-3 text-center text-sm text-muted-foreground">এখনো কোনো লেনদেন নেই</p>
                 ) : (
                   <div className="space-y-2">
                     {walletTxns.slice(0, 5).map((t) => (
@@ -772,7 +772,7 @@ export default function ResellerDashboard() {
               <Suspense fallback={<Fallback />}><ResellerOrders userId={user!.id} /></Suspense>
               <SectionCard icon={ShoppingCart} chip={CHIPS[0]} title="রেফারেল অর্ডারের বিক্রির বিবরণ" sub={rangeText}>
                 {filteredSales.length === 0 ? (
-                  <p className="py-6 text-center text-sm text-muted-foreground">এই সময়ে কোনো বিক্রি হয়নি</p>
+                  <p className="py-3 text-center text-sm text-muted-foreground">এই সময়ে কোনো বিক্রি হয়নি</p>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full min-w-[520px] text-sm">

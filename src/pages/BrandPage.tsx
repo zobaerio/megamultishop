@@ -22,7 +22,7 @@ export default function BrandPage() {
 
   if (brandLoading) {
     return (
-      <div className="container py-16 flex items-center justify-center">
+      <div className="container py-6 flex items-center justify-center">
         <Loader2 className="w-8 h-8 animate-spin text-primary" />
       </div>
     );
@@ -30,9 +30,9 @@ export default function BrandPage() {
 
   if (!brand) {
     return (
-      <div className="container py-6">
+      <div className="container py-3">
         <BackButton />
-        <div className="text-center py-16 bg-card rounded-lg border border-border">
+        <div className="text-center py-6 bg-card rounded-lg border border-border">
           <Package className="w-12 h-12 mx-auto text-muted-foreground/50 mb-3" />
           <p className="text-foreground font-medium">এই ব্র্যান্ডটি পাওয়া যায়নি</p>
           <p className="text-sm text-muted-foreground mt-1">ব্র্যান্ডটি সরানো হয়েছে বা নিষ্ক্রিয় করা হয়েছে।</p>
@@ -45,7 +45,7 @@ export default function BrandPage() {
   }
 
   return (
-    <div className="container py-6">
+    <div className="container py-3">
       <SEO
         title={`${brand.name} — ব্র্যান্ডের প্রোডাক্ট`}
         description={
@@ -69,7 +69,7 @@ export default function BrandPage() {
         <span className="min-w-0 truncate text-foreground">{brand.name}</span>
       </div>
 
-      <div className="relative mb-6 overflow-hidden rounded-3xl bg-gradient-hero px-5 py-6 text-white shadow-elevated sm:px-7">
+      <div className="relative mb-3 overflow-hidden rounded-3xl bg-gradient-hero px-5 py-3 text-white shadow-elevated sm:px-7">
         <div className="absolute inset-0 bg-dots opacity-40" aria-hidden />
         <div className="relative flex items-center gap-4">
           {brand.logoUrl ? (
@@ -124,7 +124,7 @@ export default function BrandPage() {
           ))}
         </div>
       ) : (
-        <div className="text-center py-16 bg-card rounded-lg border border-border">
+        <div className="text-center py-6 bg-card rounded-lg border border-border">
           <Package className="w-12 h-12 mx-auto text-muted-foreground/50 mb-3" />
           <p className="text-muted-foreground">এই ব্র্যান্ডের কোনো প্রোডাক্ট এখনো যোগ করা হয়নি</p>
           <Link to="/products" className="mt-3 inline-block text-primary hover:underline text-sm">

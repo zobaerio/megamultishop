@@ -99,7 +99,7 @@ export default function BoughtTogether({ product, mainSize }: BoughtTogetherProp
 
   if (coLoading) {
     return (
-      <section className="mb-12 flex items-center gap-2 text-sm text-muted-foreground">
+      <section className="mb-5 flex items-center gap-2 text-sm text-muted-foreground">
         <Loader2 className="h-4 w-4 animate-spin" /> লোড হচ্ছে…
       </section>
     );
@@ -183,7 +183,7 @@ export default function BoughtTogether({ product, mainSize }: BoughtTogetherProp
   );
 
   return (
-    <section className="mb-12">
+    <section className="mb-5">
       <h2 className="mb-1 font-display text-lg font-bold text-foreground">
         {isReal ? "একসাথে প্রায়ই কেনা হয় — Frequently Bought Together" : "একই ক্যাটাগরির জনপ্রিয় পণ্য"}
       </h2>

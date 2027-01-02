@@ -55,9 +55,9 @@ export default function ResetPassword() {
   }
 
   return (
-    <div className="container py-12 sm:py-16 max-w-md mx-auto">
+    <div className="container py-5 sm:py-6 max-w-md mx-auto">
       <SEO title="নতুন পাসওয়ার্ড সেট করুন" description="Mega Multi Shop অ্যাকাউন্টের নতুন পাসওয়ার্ড সেট করুন।" noindex />
-      <div className="bg-card rounded-xl border border-border p-6 sm:p-8 shadow-card">
+      <div className="bg-card rounded-xl border border-border p-4 sm:p-4 shadow-card">
         <ShieldCheck className="w-10 h-10 text-primary mx-auto mb-3" />
         <h1 className="text-2xl font-display font-bold text-foreground text-center mb-2">নতুন পাসওয়ার্ড</h1>
 

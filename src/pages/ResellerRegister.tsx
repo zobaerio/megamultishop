@@ -178,11 +178,11 @@ export default function ResellerRegister() {
 
   if (!user) {
     return (
-      <div className="container py-10 sm:py-16 text-center">
+      <div className="container py-4 sm:py-6 text-center">
         <h1 className="text-2xl font-display font-bold mb-4">রিসেলার হিসেবে যোগ দিন</h1>
         <p className="text-muted-foreground mb-4">রিসেলার হতে প্রথমে লগইন করুন।</p>
         <Link to="/login" className="text-primary hover:underline">লগইন করুন</Link>
-        <div className="mx-auto mt-8 max-w-md text-left">
+        <div className="mx-auto mt-3 max-w-md text-left">
           <DropshippingDiagramSquare />
         </div>
         <p className="mt-4 text-sm text-muted-foreground">
@@ -198,16 +198,16 @@ export default function ResellerRegister() {
 
   return (
     <div className="min-h-screen">
-      <div className="container pt-6">
+      <div className="container pt-3">
         <BackButton />
       </div>
       {/* Hero / Application Card */}
-      <section className="container py-8 sm:py-16">
-        <div className="max-w-md mx-auto bg-card rounded-xl border border-border p-6 sm:p-8 shadow-card">
+      <section className="container py-3 sm:py-6">
+        <div className="max-w-md mx-auto bg-card rounded-xl border border-border p-4 sm:p-4 shadow-card">
           <h1 className="text-xl sm:text-2xl font-display font-bold text-foreground mb-2 text-center">
             🎯 রিসেলার হিসেবে যোগ দিন
           </h1>
-          <p className="text-sm text-muted-foreground mb-6 text-center">
+          <p className="text-sm text-muted-foreground mb-3 text-center">
             নিজের দাম বসিয়ে লাভ করুন — আবেদন জমা দিন, অ্যাডমিন রিভিউ করে অনুমোদন দিলেই ড্যাশবোর্ড চালু হবে।{" "}
             <Link to="/reseller-program" className="font-semibold text-primary hover:underline">
               প্রোগ্রাম সম্পর্কে জানুন →
@@ -221,12 +221,12 @@ export default function ResellerRegister() {
           )}
 
           {!regLoaded ? (
-            <p className="text-center text-sm text-muted-foreground py-6">লোড হচ্ছে...</p>
+            <p className="text-center text-sm text-muted-foreground py-3">লোড হচ্ছে...</p>
           ) : reg?.status === "approved" ? (
             <div className="text-center py-4">
               <p className="text-4xl mb-3">🎉</p>
               <p className="font-semibold text-foreground mb-2">আপনি একজন অনুমোদিত রিসেলার!</p>
-              <p className="text-sm text-muted-foreground mb-5">আপনার ড্যাশবোর্ড থেকে প্রোডাক্ট শেয়ার করে আয় শুরু করুন।</p>
+              <p className="text-sm text-muted-foreground mb-3">আপনার ড্যাশবোর্ড থেকে প্রোডাক্ট শেয়ার করে আয় শুরু করুন।</p>
               <button
                 onClick={() => navigate("/reseller")}
                 className="w-full px-6 py-3 rounded-lg bg-gradient-primary text-primary-foreground font-bold text-sm hover:opacity-90 transition-opacity"
@@ -393,8 +393,8 @@ export default function ResellerRegister() {
       </section>
 
       {/* Benefits Grid */}
-      <section className="container py-8 sm:py-10">
-        <h2 className="text-lg sm:text-2xl font-display font-bold text-foreground text-center mb-6">
+      <section className="container py-3 sm:py-4">
+        <h2 className="text-lg sm:text-2xl font-display font-bold text-foreground text-center mb-3">
           🚀 ড্রপশিপিং এর সুবিধাসমূহ
         </h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
@@ -409,11 +409,11 @@ export default function ResellerRegister() {
       </section>
 
       {/* How it works */}
-      <section className="container py-8 sm:py-10">
-        <h2 className="text-lg sm:text-2xl font-display font-bold text-foreground text-center mb-6">
+      <section className="container py-3 sm:py-4">
+        <h2 className="text-lg sm:text-2xl font-display font-bold text-foreground text-center mb-3">
           📋 কিভাবে কাজ করে?
         </h2>
-        <div className="mx-auto mb-6 max-w-md">
+        <div className="mx-auto mb-3 max-w-md">
           <DropshippingDiagramSquare />
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 max-w-3xl mx-auto">
@@ -436,8 +436,8 @@ export default function ResellerRegister() {
       </section>
 
       {/* FAQ */}
-      <section className="container py-8 sm:py-10 max-w-2xl mx-auto">
-        <h2 className="text-lg sm:text-2xl font-display font-bold text-foreground text-center mb-6">
+      <section className="container py-3 sm:py-4 max-w-2xl mx-auto">
+        <h2 className="text-lg sm:text-2xl font-display font-bold text-foreground text-center mb-3">
           ❓ সচরাচর জিজ্ঞাসা (FAQ)
         </h2>
         <Accordion type="single" collapsible className="space-y-2">
@@ -455,8 +455,8 @@ export default function ResellerRegister() {
       </section>
 
       {/* Bottom CTA */}
-      <section className="container py-8 sm:py-10">
-        <div className="bg-gradient-primary rounded-xl p-6 sm:p-10 text-center text-primary-foreground">
+      <section className="container py-3 sm:py-4">
+        <div className="bg-gradient-primary rounded-xl p-4 sm:p-5 text-center text-primary-foreground">
           <h2 className="text-lg sm:text-2xl font-display font-extrabold mb-2">
             আর দেরি না করে আজই শুরু করুন!
           </h2>

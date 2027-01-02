@@ -67,7 +67,7 @@ const Index = () => {
           2026-12-14) — interleaved feed with load-more. */}
       <Suspense
         fallback={
-          <div className="container min-h-[60rem] py-10 sm:min-h-[48rem] lg:min-h-[36rem]" aria-hidden />
+          <div className="container min-h-[60rem] py-4 sm:min-h-[48rem] lg:min-h-[36rem]" aria-hidden />
         }
       >
         <MixedSection />

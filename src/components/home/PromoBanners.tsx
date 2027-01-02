@@ -19,13 +19,13 @@ export default function PromoBanners() {
 
   return (
     <section className="container py-2 sm:py-4">
-      <div ref={revealRef} className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:gap-5 md:grid-cols-2">
+      <div ref={revealRef} className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:gap-3 md:grid-cols-2">
         {/* Winter collection */}
         <Link
           to="/category/gents-winter"
           className="group relative flex min-h-[11rem] overflow-hidden rounded-[1.75rem] bg-[linear-gradient(120deg,#fff1e6,#ffe4e6)] sm:min-h-[13rem]"
         >
-          <div className="relative z-10 flex max-w-[62%] flex-col justify-center p-6 sm:p-8">
+          <div className="relative z-10 flex max-w-[62%] flex-col justify-center p-4 sm:p-4">
             <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-primary">
               Winter Collection
             </p>
@@ -61,7 +61,7 @@ export default function PromoBanners() {
           to="/reseller-program"
           className="group relative flex min-h-[11rem] overflow-hidden rounded-[1.75rem] bg-[linear-gradient(120deg,#fffaf0,#ffedd5)] sm:min-h-[13rem]"
         >
-          <div className="relative z-10 flex max-w-[78%] flex-col justify-center p-6 sm:p-8">
+          <div className="relative z-10 flex max-w-[78%] flex-col justify-center p-4 sm:p-4">
             <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-primary">
               Reseller Programme
             </p>

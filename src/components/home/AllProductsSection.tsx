@@ -79,7 +79,7 @@ export default function AllProductsSection() {
   const resetPaging = () => setVisible(PAGE_SIZE);
 
   return (
-    <section className="container px-2 sm:px-4 py-8">
+    <section className="container px-2 sm:px-4 py-3">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="mb-1 text-xs font-bold uppercase tracking-wider text-primary">Browse Everything</p>
@@ -183,7 +183,7 @@ export default function AllProductsSection() {
             ))}
           </div>
           {visible < filtered.length && (
-            <div className="flex justify-center mt-6">
+            <div className="flex justify-center mt-3">
               <button
                 onClick={() => setVisible((v) => v + PAGE_SIZE)}
                 className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-gradient-primary text-primary-foreground font-bold text-sm hover:opacity-90 transition-opacity"
@@ -195,7 +195,7 @@ export default function AllProductsSection() {
           )}
         </>
       ) : (
-        <div className="text-center py-12 bg-card rounded-lg border border-border">
+        <div className="text-center py-5 bg-card rounded-lg border border-border">
           <p className="text-muted-foreground text-sm">
             {search ? `No matches for "${search}"` : "No products found."}
           </p>

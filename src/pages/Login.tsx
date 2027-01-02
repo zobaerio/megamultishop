@@ -152,9 +152,9 @@ export default function Login() {
 
   if (pendingVerification) {
     return (
-      <div className="container py-16 max-w-md mx-auto">
+      <div className="container py-6 max-w-md mx-auto">
         <SEO title="ইমেইল ভেরিফাই করুন | Mega Multi Shop" description="আপনার অ্যাকাউন্ট সক্রিয় করতে ইমেইল ভেরিফাই করুন।" noindex />
-        <div className="bg-card rounded-xl border border-border p-8 shadow-card text-center space-y-3">
+        <div className="bg-card rounded-xl border border-border p-4 shadow-card text-center space-y-3">
           <h1 className="text-xl font-display font-bold text-foreground">ইমেইল চেক করুন 📧</h1>
           <p className="text-sm text-muted-foreground">
             <span className="font-medium text-foreground">{email}</span> ঠিকানায় একটি ভেরিফিকেশন লিংক পাঠানো হয়েছে। লিংকে ক্লিক করে অ্যাকাউন্ট সক্রিয় করুন, এরপর লগইন করুন।
@@ -174,24 +174,24 @@ export default function Login() {
   }
 
   return (
-    <div className="container py-10 sm:py-16 max-w-md mx-auto">
+    <div className="container py-4 sm:py-6 max-w-md mx-auto">
       <SEO
         title={isSignUp ? "রেজিস্ট্রেশন | Mega Multi Shop" : "লগইন | Mega Multi Shop"}
         description={isSignUp ? "Mega Multi Shop-এ ফ্রি অ্যাকাউন্ট খুলুন এবং অর্ডার ট্র্যাক করুন।" : "Mega Multi Shop অ্যাকাউন্টে লগইন করুন।"}
         noindex
       />
       <BackButton />
-      <div className="bg-card rounded-xl border border-border p-6 sm:p-8 shadow-card">
+      <div className="bg-card rounded-xl border border-border p-4 sm:p-4 shadow-card">
         <h1 className="text-2xl font-display font-bold text-foreground text-center mb-2">
           {isSignUp ? "অ্যাকাউন্ট তৈরি করুন" : "আবার স্বাগতম"}
         </h1>
-        <p className="text-sm text-muted-foreground text-center mb-6">
+        <p className="text-sm text-muted-foreground text-center mb-3">
           {isSignUp ? "আজই Mega Multi Shop-এ যোগ দিন" : "আপনার অ্যাকাউন্টে সাইন ইন করুন"}
         </p>
 
         <GoogleButton onClick={handleGoogle} disabled={googleLoading || loading} />
 
-        <div className="flex items-center gap-3 my-5">
+        <div className="flex items-center gap-3 my-3">
           <span className="h-px flex-1 bg-border" />
           <span className="text-xs text-muted-foreground">অথবা ইমেইল দিয়ে</span>
           <span className="h-px flex-1 bg-border" />
@@ -359,7 +359,7 @@ export default function Login() {
           </button>
         </form>
 
-        <div className="mt-6 text-center text-sm text-muted-foreground">
+        <div className="mt-3 text-center text-sm text-muted-foreground">
           <p>
             {isSignUp ? "আগেই অ্যাকাউন্ট আছে?" : "অ্যাকাউন্ট নেই?"}{" "}
             <button onClick={() => setIsSignUp(!isSignUp)} className="text-primary hover:underline font-medium">

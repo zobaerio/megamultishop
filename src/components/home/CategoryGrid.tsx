@@ -88,8 +88,8 @@ export default function CategoryGrid() {
   }, []);
 
   return (
-    <section className="container py-10 sm:py-14 lg:py-16">
-      <div ref={headingRef} className="mb-7 flex items-end justify-between gap-3 sm:mb-9">
+    <section className="container py-4 sm:py-5 lg:py-6">
+      <div ref={headingRef} className="mb-3 flex items-end justify-between gap-3 sm:mb-4">
         <div>
           <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-primary">
             Shop by Category
@@ -113,7 +113,7 @@ export default function CategoryGrid() {
           for a seamless loop). Desktop: wrapped grid, single set. */}
       <div
         ref={stripRef}
-        className="-mx-4 flex gap-5 overflow-x-auto px-4 pb-2 scrollbar-hide sm:mx-0 sm:grid sm:grid-cols-5 sm:gap-x-4 sm:gap-y-8 sm:overflow-visible sm:px-0 sm:pb-0 md:grid-cols-6 lg:grid-cols-7"
+        className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-2 scrollbar-hide sm:mx-0 sm:grid sm:grid-cols-5 sm:gap-x-4 sm:gap-y-3 sm:overflow-visible sm:px-0 sm:pb-0 md:grid-cols-6 lg:grid-cols-7"
       >
         {[0, 1].map((pass) =>
           categories.map((cat, idx) => {

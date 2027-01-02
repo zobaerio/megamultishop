@@ -36,18 +36,18 @@ export default function TermsConditions() {
   return (
     <div className="min-h-[60vh]">
       <SEO title="শর্তাবলি — Terms & Conditions" description="Mega Multi Shop ব্যবহারের শর্তাবলি — অর্ডার, পেমেন্ট, ডেলিভারি ও রিটার্ন সংক্রান্ত নিয়মকানুন।" path="/terms" />
-      <div className="container pt-6">
+      <div className="container pt-3">
         <BackButton />
       </div>
-      <section className="bg-gradient-primary text-primary-foreground py-14">
+      <section className="bg-gradient-primary text-primary-foreground py-5">
         <div className="container text-center">
           <h1 className="text-3xl md:text-4xl font-display font-bold mb-3">শর্তাবলি</h1>
           <p className="opacity-90">Terms &amp; Conditions — Mega Multi Shop (megamultishop.vercel.app)</p>
         </div>
       </section>
-      <section className="container py-10 max-w-3xl">
+      <section className="container py-4 max-w-3xl">
         {sections.map((s) => (
-          <div key={s.title} className="mb-7">
+          <div key={s.title} className="mb-3">
             <h2 className="text-lg font-display font-bold text-foreground mb-2">{s.title}</h2>
             <p className="text-sm text-muted-foreground leading-relaxed">{s.body}</p>
           </div>

@@ -57,16 +57,16 @@ export default function Wishlist() {
   if (authLoading || !user) return null;
 
   return (
-    <div className="container px-2 sm:px-4 py-8 max-w-5xl mx-auto">
+    <div className="container px-2 sm:px-4 py-3 max-w-5xl mx-auto">
       <BackButton />
-      <h1 className="text-2xl font-display font-bold text-foreground mb-6 flex items-center gap-2">
+      <h1 className="text-2xl font-display font-bold text-foreground mb-3 flex items-center gap-2">
         <Heart className="w-6 h-6 text-destructive" /> My Wishlist
       </h1>
 
       {loading ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>
+        <div className="flex justify-center py-6"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>
       ) : products.length === 0 ? (
-        <div className="bg-card rounded-xl border border-border p-12 text-center shadow-card">
+        <div className="bg-card rounded-xl border border-border p-5 text-center shadow-card">
           <Heart className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
           <p className="text-foreground font-medium">Your wishlist is empty</p>
           <p className="text-sm text-muted-foreground mt-1 mb-4">Save products you love for later</p>

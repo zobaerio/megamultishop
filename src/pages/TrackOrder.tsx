@@ -250,9 +250,9 @@ export default function TrackOrder() {
   }, [order, items]);
 
   return (
-    <div className="container py-6 sm:py-8 max-w-3xl">
+    <div className="container py-3 sm:py-3 max-w-3xl">
       <BackButton />
-      <div className="text-center mb-6">
+      <div className="text-center mb-3">
         <h1 className="text-2xl sm:text-3xl font-display font-bold text-foreground mb-2">
           📦 Track Your Order
         </h1>
@@ -262,7 +262,7 @@ export default function TrackOrder() {
       </div>
 
       {/* Smart search with autocomplete */}
-      <div ref={wrapRef} className="relative mb-8">
+      <div ref={wrapRef} className="relative mb-3">
         <form onSubmit={handleSearch} className="flex gap-2">
           <input
             type="text"
@@ -311,11 +311,11 @@ export default function TrackOrder() {
       </div>
 
       {loading && (
-        <div className="text-center py-8 text-muted-foreground text-sm">Loading...</div>
+        <div className="text-center py-3 text-muted-foreground text-sm">Loading...</div>
       )}
 
       {error && !loading && (
-        <div className="text-center py-8 text-muted-foreground">
+        <div className="text-center py-3 text-muted-foreground">
           <XCircle className="w-12 h-12 mx-auto mb-3 text-destructive/50" />
           <p>{error}</p>
         </div>
@@ -324,7 +324,7 @@ export default function TrackOrder() {
       {order && (
         <div className="space-y-4">
           {/* Section 1: Order header + WhatsApp share */}
-          <section className="bg-card border border-border rounded-xl p-5">
+          <section className="bg-card border border-border rounded-xl p-4">
             <div className="flex items-start justify-between gap-3 flex-wrap">
               <div>
                 <p className="text-xs text-muted-foreground">Tracking ID</p>
@@ -353,7 +353,7 @@ export default function TrackOrder() {
           </section>
 
           {/* Section 2: Status tracker */}
-          <section className="bg-card border border-border rounded-xl p-5">
+          <section className="bg-card border border-border rounded-xl p-4">
             <h2 className="text-sm font-semibold text-foreground mb-4 flex items-center gap-2">
               <Truck className="w-4 h-4 text-primary" /> Delivery Status
             </h2>
@@ -405,7 +405,7 @@ export default function TrackOrder() {
           </section>
 
           {/* Section 3: Customer details */}
-          <section className="bg-card border border-border rounded-xl p-5">
+          <section className="bg-card border border-border rounded-xl p-4">
             <h2 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
               <User className="w-4 h-4 text-primary" /> Customer Details
             </h2>
@@ -436,7 +436,7 @@ export default function TrackOrder() {
           </section>
 
           {/* Section 4: Items with product links */}
-          <section className="bg-card border border-border rounded-xl p-5">
+          <section className="bg-card border border-border rounded-xl p-4">
             <h2 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
               <ShoppingBag className="w-4 h-4 text-primary" /> Items ({items.length})
             </h2>
@@ -489,7 +489,7 @@ export default function TrackOrder() {
           </section>
 
           {/* Section 5: Payment & delivery summary */}
-          <section className="bg-card border border-border rounded-xl p-5">
+          <section className="bg-card border border-border rounded-xl p-4">
             <h2 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
               <CreditCard className="w-4 h-4 text-primary" /> Payment & Delivery
             </h2>

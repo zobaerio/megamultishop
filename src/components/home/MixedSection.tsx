@@ -34,8 +34,8 @@ export default function MixedSection() {
   if (!loading && products.length <= RAIL_COUNT) return null;
 
   return (
-    <section className="container px-2 sm:px-4 py-10 sm:py-14 lg:py-16">
-      <div ref={headingRef} className="mb-7 flex items-end justify-between gap-3 sm:mb-9">
+    <section className="container px-2 sm:px-4 py-4 sm:py-5 lg:py-6">
+      <div ref={headingRef} className="mb-3 flex items-end justify-between gap-3 sm:mb-4">
         <div>
           <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-primary">
             Mixed Collection
@@ -52,7 +52,7 @@ export default function MixedSection() {
       </div>
 
       {loading ? (
-        <div className="grid grid-cols-3 gap-1 sm:grid-cols-4 sm:gap-5 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-6">
+        <div className="grid grid-cols-3 gap-1 sm:grid-cols-4 sm:gap-3 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-6">
           {Array.from({ length: 12 }).map((_, i) => (
             <div key={i} className="animate-pulse space-y-2.5 rounded-3xl bg-card p-2.5">
               <div className="aspect-square rounded-2xl bg-muted" />
@@ -63,7 +63,7 @@ export default function MixedSection() {
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-3 gap-1 sm:grid-cols-4 sm:gap-5 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-6">
+          <div className="grid grid-cols-3 gap-1 sm:grid-cols-4 sm:gap-3 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-6">
             {gridProducts.map((product) => (
               <ProductCard
                 key={product.id}
@@ -74,7 +74,7 @@ export default function MixedSection() {
             ))}
           </div>
 
-          <div className="mt-8 flex flex-col items-center gap-2">
+          <div className="mt-3 flex flex-col items-center gap-2">
             {exhausted ? (
               <p className="text-sm text-muted-foreground">সব প্রোডাক্ট দেখা হয়ে গেছে 🎉</p>
             ) : (

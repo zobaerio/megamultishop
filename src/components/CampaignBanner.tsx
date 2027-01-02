@@ -91,7 +91,7 @@ export default function CampaignBanner({
   return (
     <section
       aria-label={campaign.title}
-      className="relative w-full max-w-full overflow-hidden rounded-3xl bg-[linear-gradient(160deg,#ffb03a_0%,#ff5722_45%,#f32d45_100%)] p-4 text-white shadow-xl shadow-orange-500/30 sm:p-6"
+      className="relative w-full max-w-full overflow-hidden rounded-3xl bg-[linear-gradient(160deg,#ffb03a_0%,#ff5722_45%,#f32d45_100%)] p-4 text-white shadow-xl shadow-orange-500/30 sm:p-4"
     >
       {/* decorative glows / confetti dots */}
       <div className="pointer-events-none absolute -left-10 -top-14 h-44 w-44 rounded-full bg-white/20 blur-2xl" />

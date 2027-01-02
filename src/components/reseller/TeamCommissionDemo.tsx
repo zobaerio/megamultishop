@@ -101,7 +101,7 @@ export default function TeamCommissionDemo({ compact = false }: { compact?: bool
         @media (prefers-reduced-motion: reduce){.tcd-pop,.tcd-rise,.tcd-ring{animation:none}}
       `}</style>
 
-      <div className="p-4 sm:p-6">
+      <div className="p-4 sm:p-4">
         <p className="block px-2 text-center font-display text-base font-extrabold leading-snug text-foreground sm:text-xl">
           <Hand className="mr-1 inline h-5 w-5 align-[-3px] text-[#FF4B12]" /> নিজে টিপে দেখুন — টিম কমিশন কিভাবে আসে
         </p>
@@ -125,7 +125,7 @@ export default function TeamCommissionDemo({ compact = false }: { compact?: bool
           ))}
         </div>
 
-        <div className={`mt-5 grid gap-5 ${compact ? "" : "md:grid-cols-2 md:items-start"}`}>
+        <div className={`mt-3 grid gap-3 ${compact ? "" : "md:grid-cols-2 md:items-start"}`}>
           {/* Team tree */}
           <div className="mx-auto w-full max-w-sm">
             {NODES.map((node, i) => (

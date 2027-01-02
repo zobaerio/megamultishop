@@ -25,7 +25,7 @@ export default function Brands() {
   const loading = isLoading || countsLoading;
 
   return (
-    <div className="container py-6">
+    <div className="container py-3">
       <SEO
         title="সব ব্র্যান্ড — Brands"
         description="Mega Multi Shop-এ পাওয়া যাচ্ছে এমন সব ব্র্যান্ডের প্রোডাক্ট কিনুন সেরা দামে, ক্যাশ অন ডেলিভারিসহ সারা বাংলাদেশে।"
@@ -42,7 +42,7 @@ export default function Brands() {
         <span className="text-foreground">Brands</span>
       </div>
 
-      <div className="relative mb-5 overflow-hidden rounded-3xl bg-gradient-hero px-5 py-6 text-white shadow-elevated sm:px-7">
+      <div className="relative mb-3 overflow-hidden rounded-3xl bg-gradient-hero px-5 py-3 text-white shadow-elevated sm:px-7">
         <div className="absolute inset-0 bg-dots opacity-40" aria-hidden />
         <div className="relative">
           <h1 className="font-display text-xl font-extrabold sm:text-2xl">সব ব্র্যান্ড</h1>
@@ -61,7 +61,7 @@ export default function Brands() {
           ))}
         </div>
       ) : visible.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-border bg-card px-4 py-16 text-center shadow-card">
+        <div className="rounded-3xl border border-dashed border-border bg-card px-4 py-6 text-center shadow-card">
           <PackageSearch className="w-12 h-12 mx-auto mb-3 text-muted-foreground/60" />
           <p className="text-base sm:text-lg font-medium text-foreground">এখনো কোনো ব্র্যান্ডের প্রোডাক্ট যোগ করা হয়নি</p>
           <p className="text-sm text-muted-foreground mt-1">

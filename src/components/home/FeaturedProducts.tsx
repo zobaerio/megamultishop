@@ -11,8 +11,8 @@ export default function FeaturedProducts() {
   if (!loading && featured.length === 0) return null;
 
   return (
-    <section className="container px-2 sm:px-4 py-8">
-      <div className="mb-5 flex items-end justify-between gap-3">
+    <section className="container px-2 sm:px-4 py-3">
+      <div className="mb-3 flex items-end justify-between gap-3">
         <div>
           <p className="mb-1 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-primary">
             <Flame className="h-3.5 w-3.5" />

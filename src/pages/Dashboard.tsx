@@ -135,17 +135,17 @@ export default function Dashboard() {
   ];
 
   return (
-    <div className="container mx-auto max-w-6xl py-4 sm:py-6">
+    <div className="container mx-auto max-w-6xl py-4 sm:py-3">
       <SEO
         title="My Dashboard | Mega Multi Shop"
         description="অর্ডার, উইশলিস্ট, অ্যাড্রেস ও অ্যাকাউন্ট সেটিংস এক জায়গায় ম্যানেজ করুন।"
         noindex
       />
-      <div className="mms-account p-3 pb-6 sm:p-5 sm:pb-8">
+      <div className="mms-account p-3 pb-3 sm:p-4 sm:pb-3">
         <BackButton />
 
         {/* Premium welcome header */}
-        <div className="mms-rise relative mb-4 overflow-hidden rounded-3xl bg-gradient-to-br from-[#ff7a2f] via-[#ff4b12] to-[#f32d45] p-5 text-white shadow-xl shadow-orange-500/30 sm:p-6">
+        <div className="mms-rise relative mb-4 overflow-hidden rounded-3xl bg-gradient-to-br from-[#ff7a2f] via-[#ff4b12] to-[#f32d45] p-4 text-white shadow-xl shadow-orange-500/30 sm:p-4">
           <div
             className="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full bg-white/15 blur-2xl"
             aria-hidden
@@ -244,7 +244,7 @@ export default function Dashboard() {
           </button>
         </nav>
 
-        <div className="flex items-start gap-5">
+        <div className="flex items-start gap-3">
           {/* Desktop sidebar */}
           <aside className="mms-account-card mms-rise sticky top-24 hidden w-64 shrink-0 rounded-3xl bg-white p-4 lg:block" style={{ animationDelay: "80ms" }}>
             <div className="mb-4 flex items-center gap-3 border-b border-orange-100 pb-4">
@@ -317,7 +317,7 @@ export default function Dashboard() {
           <section className="min-w-0 flex-1">
             <Suspense
               fallback={
-                <div className="flex justify-center py-12">
+                <div className="flex justify-center py-5">
                   <Loader2 className="h-6 w-6 animate-spin text-primary" />
                 </div>
               }

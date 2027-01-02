@@ -105,13 +105,13 @@ export default function GiftCards() {
   };
 
   return (
-    <div className="container max-w-3xl py-6">
+    <div className="container max-w-3xl py-3">
       <SEO title="Gift Cards — গিফট কার্ড" description="Mega Multi Shop গিফট কার্ড কিনুন প্রিয়জনের জন্য।" path="/gift-cards" />
       <BackButton />
       <h1 className="mb-2 flex items-center gap-2 font-display text-2xl font-bold text-foreground">
         <Gift className="h-6 w-6 text-primary" /> গিফট কার্ড
       </h1>
-      <p className="mb-6 text-sm leading-relaxed text-muted-foreground">
+      <p className="mb-3 text-sm leading-relaxed text-muted-foreground">
         প্রিয়জনের জন্য গিফট কার্ড কিনুন — কার্ডের কোডটি চেকআউটে ব্যবহার করলেই অর্ডারের
         মূল্য থেকে সেই পরিমাণ কমে যাবে। কেনার ধাপ: নিচে পরিমাণ বেছে bKash/Nagad/ব্যাংকে টাকা
         পাঠিয়ে TrxID দিন। <strong className="text-foreground">আমরা পেমেন্ট যাচাই করার পর
@@ -119,7 +119,7 @@ export default function GiftCards() {
       </p>
 
       {issuedCode && (
-        <div className="mb-6 rounded-xl border border-success/30 bg-success/10 p-4">
+        <div className="mb-3 rounded-xl border border-success/30 bg-success/10 p-4">
           <p className="text-sm font-semibold text-foreground">আপনার গিফট কার্ডের কোড (সংরক্ষণ করুন):</p>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <code className="rounded-lg bg-background px-3 py-2 font-mono text-base font-bold tracking-wider text-foreground">
@@ -141,9 +141,9 @@ export default function GiftCards() {
         </div>
       )}
 
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-2">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
         {/* Buy */}
-        <section className="rounded-xl border border-border bg-card p-5">
+        <section className="rounded-xl border border-border bg-card p-4">
           <h2 className="mb-4 font-display text-base font-bold text-foreground">কার্ড কিনুন</h2>
           {user ? (
             <form onSubmit={handleBuy} className="space-y-3">
@@ -242,8 +242,8 @@ export default function GiftCards() {
         </section>
 
         {/* Balance check + my cards */}
-        <section className="space-y-6">
-          <div className="rounded-xl border border-border bg-card p-5">
+        <section className="space-y-3">
+          <div className="rounded-xl border border-border bg-card p-4">
             <h2 className="mb-3 font-display text-base font-bold text-foreground">ব্যালেন্স যাচাই</h2>
             <div className="flex gap-2">
               <input
@@ -277,7 +277,7 @@ export default function GiftCards() {
           </div>
 
           {user && (
-            <div className="rounded-xl border border-border bg-card p-5">
+            <div className="rounded-xl border border-border bg-card p-4">
               <h2 className="mb-3 font-display text-base font-bold text-foreground">আমার কেনা কার্ড</h2>
               {myCards.length === 0 ? (
                 <p className="text-sm text-muted-foreground">এখনো কোনো কার্ড কেনেননি।</p>

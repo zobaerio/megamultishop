@@ -71,11 +71,11 @@ export default function ResellerGuide() {
   const poster = useB64Media("/reseller-live-demo-poster.b64.txt", "image/jpeg");
   useEffect(() => { poster.load(); }, []);
   return (
-    <div className="space-y-12">
+    <div className="space-y-5">
       <section className="text-center">
         <h2 className="font-display text-xl font-bold text-foreground sm:text-2xl">🎬 ভিডিওতে দেখুন — কিভাবে অর্ডার ও কমিশন</h2>
         <p className="mx-auto mt-2 max-w-xl text-sm text-muted-foreground">আসল ওয়েবসাইটে লাইভ ডেমো — প্রোডাক্ট খুলে লিংক শেয়ার, ৫% কমিশন আর অর্ডার করা পর্যন্ত ধাপে ধাপে দেখুন।</p>
-        <div className="mx-auto mt-6 grid max-w-2xl grid-cols-1 gap-6 sm:grid-cols-2">
+        <div className="mx-auto mt-3 grid max-w-2xl grid-cols-1 gap-3 sm:grid-cols-2">
           <figure>
             <video controls preload="none" playsInline poster={poster.src || undefined} onPlay={liveDemo.load} onClick={liveDemo.load} className="mx-auto aspect-[9/16] w-full max-w-[320px] rounded-3xl border-2 border-[#FF5722]/50 bg-black object-cover shadow-card" src={liveDemo.src || undefined} />
             <figcaption className="mt-2 text-sm font-bold text-foreground">🔴 লাইভ ডেমো — ওয়েবসাইটে অর্ডার ও লিংক শেয়ার (৭৯ সেকেন্ড)</figcaption>
@@ -90,7 +90,7 @@ export default function ResellerGuide() {
       <section>
         <h2 className="text-center font-display text-xl font-bold text-foreground sm:text-2xl">🛍️ কাস্টমার কিভাবে অর্ডার করবেন?</h2>
         <p className="mx-auto mt-2 max-w-xl text-center text-sm text-muted-foreground">মাত্র ৫ ধাপে অর্ডার — অগ্রিম টাকা ছাড়াই, পণ্য হাতে পেয়ে মূল্য পরিশোধ।</p>
-        <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+        <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
           {customerSteps.map((s) => <StepCard key={s.title} s={s} />)}
         </div>
       </section>
@@ -99,7 +99,7 @@ export default function ResellerGuide() {
       <section>
         <h2 className="text-center font-display text-xl font-bold text-foreground sm:text-2xl">📦 রিসেলার কিভাবে অর্ডার সাবমিট করবেন?</h2>
         <p className="mx-auto mt-2 max-w-xl text-center text-sm text-muted-foreground">স্টক রাখতে হয় না — আপনি বিক্রি করুন, ডেলিভারি আমরা করব।</p>
-        <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
+        <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
           {resellerSteps.map((s) => <StepCard key={s.title} s={s} />)}
         </div>
       </section>
@@ -107,20 +107,20 @@ export default function ResellerGuide() {
       {/* Commission / profit */}
       <section>
         <h2 className="text-center font-display text-xl font-bold text-foreground sm:text-2xl">💰 কমিশন ও লাভ কিভাবে পাবেন?</h2>
-        <div className="mx-auto mt-7 grid max-w-5xl grid-cols-1 gap-4 md:grid-cols-3">
-          <div className="rounded-2xl border-2 border-[#FF5722]/40 bg-card p-5 shadow-card">
+        <div className="mx-auto mt-3 grid max-w-5xl grid-cols-1 gap-4 md:grid-cols-3">
+          <div className="rounded-2xl border-2 border-[#FF5722]/40 bg-card p-4 shadow-card">
             <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#FF5722]/10 text-[#FF5722]"><Percent className="h-5 w-5" /></span>
             <h3 className="mt-3 font-display text-base font-bold">উপায় ১: লিংক শেয়ারে ৫% কমিশন</h3>
             <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">সাধারণ ইউজার হিসেবেও আয় করা যায়! সাইনআপ করে যেকোনো প্রোডাক্টের লিংক কপি করে সোশ্যাল মিডিয়ায় শেয়ার করুন। আপনার লিংক থেকে কেউ কিনলেই <b className="text-foreground">প্রোডাক্টের দামের ৫% কমিশন</b> (ডেলিভারি চার্জ বাদে) আপনার ওয়ালেটে জমা হবে।</p>
             <p className="mt-2 rounded-lg bg-orange-50 px-3 py-2 text-xs font-semibold text-orange-700 dark:bg-card">উদাহরণ: ৳১,০০০ টাকার প্রোডাক্ট বিক্রি হলে কমিশন ৳৫০</p>
           </div>
-          <div className="rounded-2xl border-2 border-green-500/40 bg-card p-5 shadow-card">
+          <div className="rounded-2xl border-2 border-green-500/40 bg-card p-4 shadow-card">
             <span className="flex h-11 w-11 items-center justify-center rounded-full bg-green-500/10 text-green-600"><Store className="h-5 w-5" /></span>
             <h3 className="mt-3 font-display text-base font-bold">উপায় ২: রিসেলার লাভ (নিজের দাম)</h3>
             <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">রিসেলার হলে নিজের দাম বসাতে পারবেন। <b className="text-foreground">লাভ = আপনার দাম − শপের দাম।</b> যত বেশি দামে বিক্রি, তত বেশি লাভ — কোনো সীমা নেই।</p>
             <p className="mt-2 rounded-lg bg-green-50 px-3 py-2 text-xs font-semibold text-green-700 dark:bg-card">উদাহরণ: শপের দাম ৳৮০০, আপনি বিক্রি করলেন ৳১,০০০ → লাভ ৳২০০</p>
           </div>
-          <div className="rounded-2xl border-2 border-purple-500/40 bg-card p-5 shadow-card">
+          <div className="rounded-2xl border-2 border-purple-500/40 bg-card p-4 shadow-card">
             <span className="flex h-11 w-11 items-center justify-center rounded-full bg-purple-500/10 text-purple-600"><Banknote className="h-5 w-5" /></span>
             <h3 className="mt-3 font-display text-base font-bold">টাকা কিভাবে তুলবেন?</h3>
             <ul className="mt-1.5 space-y-1.5 text-sm leading-relaxed text-muted-foreground">
@@ -131,7 +131,7 @@ export default function ResellerGuide() {
             </ul>
           </div>
         </div>
-        <div className="mx-auto mt-4 max-w-5xl rounded-2xl border-2 border-[#FF4B12]/40 bg-card p-5 shadow-card">
+        <div className="mx-auto mt-4 max-w-5xl rounded-2xl border-2 border-[#FF4B12]/40 bg-card p-4 shadow-card">
           <h3 className="font-display text-base font-bold">👥 উপায় ৩: টিম বানিয়ে কমিশন (৪ জেনারেশন)</h3>
           <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
             আপনার <b className="text-foreground">রেফারেল লিংক</b> দিয়ে জয়েন করলেও মেম্বার আপনার টিমে আসবে, আবার রেজিস্ট্রেশনের সময় আপনার <b className="text-foreground">সেলার কোড</b> বসালেও টিমে আসবে — দুটোতেই যোগ দেওয়া <b className="text-foreground">সম্পূর্ণ ফ্রি</b>, মেম্বারের কোনো টাকা লাগবে না।

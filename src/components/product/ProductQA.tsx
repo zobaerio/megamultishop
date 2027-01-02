@@ -82,7 +82,7 @@ export default function ProductQA({ productId }: { productId: string }) {
   };
 
   return (
-    <section className="mb-12">
+    <section className="mb-5">
       <h2 className="mb-4 flex items-center gap-2 text-lg font-display font-bold text-foreground">
         <MessageCircleQuestion className="h-5 w-5 text-primary" />
         প্রশ্নোত্তর ({questions.length})
@@ -123,7 +123,7 @@ export default function ProductQA({ productId }: { productId: string }) {
           ))}
         </div>
       ) : questions.length === 0 ? (
-        <p className="py-6 text-center text-sm text-muted-foreground">এখনো কোনো প্রশ্ন নেই। প্রথম প্রশ্নটি আপনিই করুন!</p>
+        <p className="py-3 text-center text-sm text-muted-foreground">এখনো কোনো প্রশ্ন নেই। প্রথম প্রশ্নটি আপনিই করুন!</p>
       ) : (
         <div className="space-y-3">
           {questions.map((q) => (

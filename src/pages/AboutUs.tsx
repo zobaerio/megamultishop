@@ -24,11 +24,11 @@ export default function AboutUs() {
   return (
     <div className="min-h-[60vh]">
       <SEO title="আমাদের সম্পর্কে — About Us" description="Mega Multi Shop সম্পর্কে জানুন — সাশ্রয়ী দামে মানসম্মত প্রোডাক্ট, দ্রুত ডেলিভারি ও ক্যাশ অন ডেলিভারি সুবিধা সারা বাংলাদেশে।" path="/about" />
-      <div className="container pt-6">
+      <div className="container pt-3">
         <BackButton />
       </div>
       {/* Hero */}
-      <section className="bg-gradient-primary text-primary-foreground py-16">
+      <section className="bg-gradient-primary text-primary-foreground py-6">
         <div className="container text-center">
           <h1 className="text-3xl md:text-4xl font-display font-bold mb-4">আমাদের সম্পর্কে</h1>
           <p className="text-lg opacity-90 max-w-3xl mx-auto leading-relaxed">
@@ -39,11 +39,11 @@ export default function AboutUs() {
       </section>
 
       {/* Features */}
-      <section className="container py-12">
-        <h2 className="text-2xl font-display font-bold text-foreground text-center mb-8">অত্যাধুনিক সকল সুবিধা</h2>
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-12">
+      <section className="container py-5">
+        <h2 className="text-2xl font-display font-bold text-foreground text-center mb-3">অত্যাধুনিক সকল সুবিধা</h2>
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-5">
           {features.map((item) => (
-            <div key={item.title} className="bg-card border border-border rounded-xl p-5 text-center hover:shadow-lg transition-shadow">
+            <div key={item.title} className="bg-card border border-border rounded-xl p-4 text-center hover:shadow-lg transition-shadow">
               <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-3">
                 <item.icon className="w-6 h-6 text-primary" />
               </div>
@@ -55,17 +55,17 @@ export default function AboutUs() {
       </section>
 
       {/* How it works */}
-      <section className="bg-muted/50 py-12">
+      <section className="bg-muted/50 py-5">
         <div className="container">
           <h2 className="text-2xl font-display font-bold text-foreground text-center mb-3">
             কিভাবে আমাদের মাধ্যমে বিজনেস করবেন
           </h2>
-          <p className="text-muted-foreground text-center mb-10 max-w-xl mx-auto">
+          <p className="text-muted-foreground text-center mb-4 max-w-xl mx-auto">
             কোনরকম ঝুঁকি বা ঝামেলা ছাড়া সহজে অনলাইনে বিজনেস করুন ড্রপ শিপিং মডেলে।
           </p>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 max-w-4xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 max-w-4xl mx-auto">
             {steps.map((step) => (
-              <div key={step.num} className="bg-card border border-border rounded-xl p-5 flex gap-4 items-start hover:shadow-md transition-shadow">
+              <div key={step.num} className="bg-card border border-border rounded-xl p-4 flex gap-4 items-start hover:shadow-md transition-shadow">
                 <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold text-lg flex-shrink-0">
                   {step.num}
                 </div>
@@ -77,8 +77,8 @@ export default function AboutUs() {
       </section>
 
       {/* Story */}
-      <section className="container py-12">
-        <div className="bg-card border border-border rounded-xl p-8 max-w-3xl mx-auto">
+      <section className="container py-5">
+        <div className="bg-card border border-border rounded-xl p-4 max-w-3xl mx-auto">
           <div className="flex items-center gap-3 mb-4">
             <Store className="w-6 h-6 text-primary" />
             <h2 className="text-xl font-display font-bold text-foreground">আমাদের গল্প</h2>

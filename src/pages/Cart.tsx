@@ -9,10 +9,10 @@ export default function Cart() {
 
   if (items.length === 0) {
     return (
-      <div className="container py-16 text-center">
+      <div className="container py-6 text-center">
         <ShoppingCart className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
         <h1 className="text-2xl font-display font-bold mb-2">Your cart is empty</h1>
-        <p className="text-muted-foreground mb-6">Add some products to get started!</p>
+        <p className="text-muted-foreground mb-3">Add some products to get started!</p>
         <Link
           to="/products"
           className="inline-block px-6 py-3 rounded-lg bg-gradient-primary text-primary-foreground font-bold text-sm hover:opacity-90 transition-opacity"
@@ -24,13 +24,13 @@ export default function Cart() {
   }
 
   return (
-    <div className="container py-6">
+    <div className="container py-3">
       <BackButton />
-      <h1 className="text-xl sm:text-2xl font-display font-bold text-foreground mb-6">
+      <h1 className="text-xl sm:text-2xl font-display font-bold text-foreground mb-3">
         Shopping Cart ({totalItems} items)
       </h1>
 
-      <div className="grid grid-cols-[minmax(0,1fr)] md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-[minmax(0,1fr)] md:grid-cols-3 gap-3">
         {/* Items */}
         <div className="md:col-span-2 space-y-3">
           {items.map(({ product, quantity, selectedSize, selectedImage }) => (
@@ -92,7 +92,7 @@ export default function Cart() {
         </div>
 
         {/* Summary */}
-        <div className="bg-card rounded-lg border border-border p-5 h-fit sticky top-[98px]">
+        <div className="bg-card rounded-lg border border-border p-4 h-fit sticky top-[98px]">
           <h2 className="font-display font-bold text-foreground mb-4">Order Summary</h2>
           <div className="space-y-2 text-sm">
             <div className="flex justify-between">

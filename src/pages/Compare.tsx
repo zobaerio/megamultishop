@@ -92,10 +92,10 @@ export default function Compare() {
       : null;
 
   return (
-    <div className="container overflow-x-clip py-6 pb-28 lg:pb-10">
+    <div className="container overflow-x-clip py-3 pb-28 lg:pb-4">
       <SEO title="পণ্য তুলনা" description="Mega Multi Shop-এ পণ্যের পাশাপাশি তুলনা করুন — দাম, রেটিং, সাইজ, স্টক।" path="/compare" />
       <BackButton />
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <h1 className="flex items-center gap-2 font-display text-xl font-extrabold text-foreground sm:text-2xl">
           <ArrowLeftRight className="h-6 w-6 text-primary" />
           পণ্য তুলনা
@@ -111,10 +111,10 @@ export default function Compare() {
       </div>
 
       {items.length === 0 ? (
-        <div className="rounded-2xl border border-border bg-card p-8 text-center shadow-card">
+        <div className="rounded-2xl border border-border bg-card p-4 text-center shadow-card">
           <ArrowLeftRight className="mx-auto mb-3 h-10 w-10 text-muted-foreground opacity-50" />
           <p className="mb-1 font-display text-lg font-bold text-foreground">তুলনার তালিকা খালি</p>
-          <p className="mx-auto mb-5 max-w-sm text-sm text-muted-foreground">
+          <p className="mx-auto mb-3 max-w-sm text-sm text-muted-foreground">
             যেকোনো পণ্যের কার্ডে থাকা তুলনা (⇄) বোতামে চাপ দিয়ে সর্বোচ্চ ৪টি পণ্য যোগ করুন, তারপর এখানে পাশাপাশি তুলনা করুন।
           </p>
           <Link

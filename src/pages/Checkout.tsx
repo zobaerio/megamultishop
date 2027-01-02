@@ -304,7 +304,7 @@ export default function Checkout() {
 
   if (items.length === 0) {
     return (
-      <div className="container py-16 text-center">
+      <div className="container py-6 text-center">
         <h1 className="text-2xl font-display font-bold mb-4">No items to checkout</h1>
         <Link to="/products" className="text-primary hover:underline">Browse products</Link>
       </div>
@@ -535,9 +535,9 @@ export default function Checkout() {
   );
 
   return (
-    <div className="container py-6 max-w-3xl">
+    <div className="container py-3 max-w-3xl">
       <BackButton />
-      <h1 className="text-xl sm:text-2xl font-display font-bold text-foreground mb-6">Checkout</h1>
+      <h1 className="text-xl sm:text-2xl font-display font-bold text-foreground mb-3">Checkout</h1>
 
       {referralCode && (
         <div className="mb-4 px-4 py-2 rounded-lg bg-success/10 border border-success/20 text-success text-sm">
@@ -545,7 +545,7 @@ export default function Checkout() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="grid grid-cols-[minmax(0,1fr)] md:grid-cols-2 gap-6">
+      <form onSubmit={handleSubmit} className="grid grid-cols-[minmax(0,1fr)] md:grid-cols-2 gap-3">
         <div className="space-y-4">
           <h2 className="font-display font-bold text-foreground">Delivery Information</h2>
           <div>
@@ -690,7 +690,7 @@ export default function Checkout() {
         </div>
 
         <div>
-          <div className="bg-card rounded-lg border border-border p-5 sticky top-[98px]">
+          <div className="bg-card rounded-lg border border-border p-4 sticky top-[98px]">
             <h2 className="font-display font-bold text-foreground mb-4">Order Summary</h2>
             <div className="space-y-2 max-h-60 overflow-y-auto mb-4">
               {items.map(({ product, quantity, selectedSize }) => (

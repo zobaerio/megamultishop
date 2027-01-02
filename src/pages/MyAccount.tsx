@@ -105,11 +105,11 @@ export default function MyAccount() {
   ];
 
   return (
-    <div className="container py-4 sm:py-6 max-w-4xl mx-auto">
-     <div className="mms-account p-3 pb-6 sm:p-5 sm:pb-8">
+    <div className="container py-4 sm:py-3 max-w-4xl mx-auto">
+     <div className="mms-account p-3 pb-3 sm:p-4 sm:pb-3">
       <BackButton />
       {/* Premium header card */}
-      <div className="mms-rise relative mb-4 overflow-hidden rounded-3xl bg-gradient-to-br from-[#ff7a2f] via-[#ff4b12] to-[#f32d45] p-5 text-white shadow-xl shadow-orange-500/30 sm:p-6">
+      <div className="mms-rise relative mb-4 overflow-hidden rounded-3xl bg-gradient-to-br from-[#ff7a2f] via-[#ff4b12] to-[#f32d45] p-4 text-white shadow-xl shadow-orange-500/30 sm:p-4">
         <div className="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full bg-white/15 blur-2xl" aria-hidden />
         <div className="pointer-events-none absolute -bottom-20 left-1/3 h-44 w-44 rounded-full bg-rose-300/25 blur-2xl" aria-hidden />
         <div className="relative flex flex-wrap items-center gap-4">
@@ -221,8 +221,8 @@ export default function MyAccount() {
       />
 
       <div ref={tabsRef} className="scroll-mt-24">
-        <h2 className="mb-3 mt-6 font-display text-base font-extrabold text-foreground">সেটিংস ও ইতিহাস</h2>
-        <div className="mms-no-scrollbar -mx-3 mb-5 flex gap-2 overflow-x-auto px-3 pb-1 sm:-mx-5 sm:px-5">
+        <h2 className="mb-3 mt-3 font-display text-base font-extrabold text-foreground">সেটিংস ও ইতিহাস</h2>
+        <div className="mms-no-scrollbar -mx-3 mb-3 flex gap-2 overflow-x-auto px-3 pb-1 sm:-mx-5 sm:px-5">
           {[
             { id: "profile" as const, label: "প্রোফাইল সম্পাদনা", icon: User },
             { id: "orders" as const, label: "অর্ডারের ইতিহাস", icon: Package },
@@ -254,7 +254,7 @@ export default function MyAccount() {
 
       <button
         onClick={handleLogout}
-        className="mt-6 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-extrabold text-rose-600 shadow-sm transition hover:bg-rose-100"
+        className="mt-3 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-extrabold text-rose-600 shadow-sm transition hover:bg-rose-100"
       >
         <LogOut className="h-4 w-4" /> লগআউট করুন
       </button>
@@ -270,7 +270,7 @@ function SectionCard({ title, icon: Icon, action, children }: {
   children: React.ReactNode;
 }) {
   return (
-    <section className="mms-account-card mms-rise mb-4 rounded-3xl border border-orange-100 bg-white p-4 sm:p-5">
+    <section className="mms-account-card mms-rise mb-4 rounded-3xl border border-orange-100 bg-white p-4 sm:p-4">
       <div className="mb-3 flex items-center gap-2">
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#ff7a2f] to-[#f32d45] text-white shadow-md shadow-orange-500/30">
           <Icon className="h-4 w-4" />
@@ -590,7 +590,7 @@ function AccountOverview({ user, profile, isReseller, onEdit, onNotifications }:
 
       {/* Notification preferences summary */}
       <button onClick={onNotifications}
-        className="mms-account-card mms-rise mb-4 flex w-full items-center gap-3 rounded-3xl border border-orange-100 bg-white p-4 text-left transition hover:-translate-y-0.5 sm:p-5">
+        className="mms-account-card mms-rise mb-4 flex w-full items-center gap-3 rounded-3xl border border-orange-100 bg-white p-4 text-left transition hover:-translate-y-0.5 sm:p-4">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-blue-600 text-white shadow-md">
           <Bell className="h-5 w-5" />
         </span>
@@ -726,8 +726,8 @@ function ProfileTab({ user, profile }: { user: any; profile: any }) {
   const field = "w-full px-3.5 py-2.5 rounded-xl border border-orange-100 bg-white text-foreground shadow-sm focus:outline-none text-sm";
 
   return (
-    <div className="space-y-6">
-      <div className="mms-account-card mms-rise bg-white rounded-3xl border border-orange-100 p-4 sm:p-6 space-y-5">
+    <div className="space-y-3">
+      <div className="mms-account-card mms-rise bg-white rounded-3xl border border-orange-100 p-4 sm:p-4 space-y-3">
         <div className="flex items-center gap-3 pb-4 border-b border-border">
           <button
             type="button"
@@ -877,7 +877,7 @@ function ProfileTab({ user, profile }: { user: any; profile: any }) {
         </button>
       </div>
 
-      <div className="mms-account-card mms-rise bg-white rounded-3xl border border-orange-100 p-4 sm:p-6 space-y-4">
+      <div className="mms-account-card mms-rise bg-white rounded-3xl border border-orange-100 p-4 sm:p-4 space-y-4">
         <div className="flex items-center gap-2">
           <Lock className="w-4 h-4 text-primary" />
           <h2 className="font-display font-bold text-foreground">পাসওয়ার্ড পরিবর্তন</h2>
@@ -965,7 +965,7 @@ function OrdersTab({ userId }: { userId: string }) {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-12">
+      <div className="flex items-center justify-center py-5">
         <Loader2 className="w-6 h-6 animate-spin text-primary" />
       </div>
     );
@@ -973,7 +973,7 @@ function OrdersTab({ userId }: { userId: string }) {
 
   if (orders.length === 0) {
     return (
-      <div className="mms-account-card bg-white rounded-3xl border border-orange-100 p-12 text-center">
+      <div className="mms-account-card bg-white rounded-3xl border border-orange-100 p-5 text-center">
         <Package className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
         <p className="text-foreground font-medium">No orders yet</p>
         <p className="text-sm text-muted-foreground mt-1">Your order history will appear here</p>
@@ -989,7 +989,7 @@ function OrdersTab({ userId }: { userId: string }) {
             onClick={() => loadItems(order.id)}
             className="w-full p-4 flex items-center justify-between hover:bg-muted/30 transition-colors text-left"
           >
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
               <div>
                 <p className="text-xs text-muted-foreground">Tracking ID</p>
                 <p className="font-mono text-sm font-medium text-primary">{order.tracking_id || "—"}</p>
